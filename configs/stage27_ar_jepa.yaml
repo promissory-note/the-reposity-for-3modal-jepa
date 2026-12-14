@@ -1,0 +1,12 @@
+model:
+  ar_rollout: true
+  d_model: 128
+  d_shared: 128
+  d_private: 64
+  attention_heads: 4
+  dim_feedforward: 512
+  predictor_layers: 2
+  fusion_layers: 2
+  fusion_queries: 8
+  video_encoder_layers: 2
+  time_encoding_bands: 64

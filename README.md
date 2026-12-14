@@ -1,1 +1,152 @@
-# the-reposity-for-3modal-jepa
+# TAV-JEPA-C 最佳模型打包（2026-12-14）
+
+来源项目：`/home/promissory/Documents/TAV-JEPA-C`
+内容：当前性能最好的 JEPA 模型代码、权重（3 个模型家族 × 3 seeds，共 9 个 JEPA `best.pt` + 1 个辅助原生 LM）+ 关键报告与评测结果。
+环境：conda `tav-jepa-c`（`/home/promissory/miniconda3/envs/tav-jepa-c`），单卡 RTX 5070 Laptop 8GB。
+
+> 指标说明：`U = predicted`（uncentered，L2 归一化后的 cosine loss + SmoothL1），`C = centered_predicted`（减去全局 target 均值）。越低越好。这不是分类正确率。
+
+## 1. 模型家族与排名
+
+| 排名/角色 | 权重目录 | stage26 test (372) U / C | stage32 test (382) U / C | 新参与者 audit (118) U / C | 备注 |
+|---|---|---|---|---|---|
+| 1. 最佳候选（action_short） | `weights/action_short_421_s42..44/` | **0.034155 / 0.049569** | **0.039567 / 0.054439** | **0.058592 / 0.066316** | 使用 context 最后 1.5s 的 verb/noun 动作条件；需 action 标签 |
+| 2. 参数高效候选（loop2） | `weights/art_p1_loop2_421_s42..44/` | 0.035343 / 0.052604 | 0.040087 / 0.056956 | — | shared predictor 2 层块×2，online 参数 12.65M（-7.3%）；stage32 centered 略差 |
+| 3. 正式默认（fixed baseline） | `weights/stage26_jepa26m4_expanded_s42..44/` | 0.036381 ± 0.000422 / 0.054321 ± 0.003081 | 0.041820 / 0.054890 | 0.062404 / 0.072400 | 标准 26M 三模态 JEPA；无额外条件，部署默认更安全 |
+| 辅助 | `weights/aux_stage26_native_lm_9m/` | — | — | — | 原生 LM（9.16M，非 JEPA 预测头） |
+
+> 除 fixed 行的 `stage32 test` 为报告值（0.041820 / 0.054890）外，其余指标均为 3-seed 均值；fixed 的 stage26 与 new audit 均值由 3 个 seed 结果计算得出。
+
+相对 fixed 基线的改善（3-seed 均值）：
+
+```text
+action_short: stage26 U -6.1% / C -8.7%；stage32 U -5.4% / C -0.8%；新参与者 U -6.1% / C -8.4%
+loop2:        stage26 U -2.9% / C -3.2%；stage32 U -4.1% / C +3.8%（centered 退化）
+```
+
+### 各 seed 明细
+
+action_short（`config.json` 中 `context_action_condition=true`）：
+
+| seed | ckpt step | stage26 U / C | stage32 U / C | new audit U / C |
+|---|---|---|---|---|
+| 42 | 8000 | 0.03234 / 0.04451 | 0.03648 / 0.04846 | 0.05254 / 0.06052 |
+| 43 | 8800 | 0.03174 / 0.05221 | 0.03703 / 0.05667 | 0.06206 / 0.06976 |
+| 44 | 5600 | 0.03839 / 0.05198 | 0.04519 / 0.05819 | 0.06118 / 0.06866 |
+
+loop2（`shared_predictor_loops=2`）：
+
+| seed | ckpt step | stage26 U / C | stage32 U / C |
+|---|---|---|---|
+| 42 | 8400 | 0.03678 / 0.04645 | 0.04189 / 0.05135 |
+| 43 | 7600 | 0.03672 / 0.05698 | 0.04064 / 0.06066 |
+| 44 | 7200 | 0.03253 / 0.05438 | 0.03773 / 0.05885 |
+
+fixed baseline：
+
+| seed | ckpt step | stage26 U / C | new audit U / C |
+|---|---|---|---|
+| 42 | 10400 | 0.03689 / 0.05032 | 0.06266 / 0.07651 |
+| 43 | 8800 | 0.03639 / 0.05483 | 0.04929 / 0.05620 |
+| 44 | 7200 | 0.03586 / 0.05782 | 0.07525 / 0.08449 |
+
+每个权重目录下 `evaluations/` 内含对应的评测 JSON/CSV 原始结果（与上表一致）。`MANIFEST.json` 记录每个 `best.pt` 的 sha256、大小、step 与指标。
+
+## 2. 目录结构
+
+```text
+TAV-JEPA-C_BEST_2026-12-14/
+├── README.md                 # 本文件
+├── MANIFEST.json             # 权重清单：sha256 / 大小 / step / 指标
+├── requirements.txt
+├── src/tav_jepa/             # 模型、数据、训练、评测源码
+├── scripts/                  # 训练/评测/构建脚本（含 evaluate_evolution.py 等）
+├── configs/                  # base.yaml、stage26_jepa_26m.yaml 等
+├── tests/                    # 单元测试
+├── data/
+│   ├── processed/*.model     # SentencePiece tokenizer
+│   └── manifest/             # 已包含评测用 test/audit 清单（小体积，见下）
+├── weights/
+│   ├── action_short_421_s42/{best.pt, config.json, evaluations/}
+│   ├── action_short_421_s43/...
+│   ├── action_short_421_s44/...
+│   ├── art_p1_loop2_421_s42/{best.pt, config.json, evaluations/}
+│   ├── art_p1_loop2_421_s43/...
+│   ├── art_p1_loop2_421_s44/...
+│   ├── stage26_jepa26m4_expanded_s42/{best.pt, config.json, evaluations/}
+│   ├── stage26_jepa26m4_expanded_s43/...
+│   ├── stage26_jepa26m4_expanded_s44/...
+│   └── aux_stage26_native_lm_9m/{best.pt, config.json}
+└── reports/                  # 关键研究报告与审计报告
+    ├── TAV_JEPA_RESEARCH_REPORT_2026-12-13.md
+    ├── SESSION_HANDOFF_ART.md
+    ├── STAGE26_JEPA26M4_3SEED.json
+    ├── art/{ART_P1_LOOP2_REPORT.md, ART_WAVE1_PLAN.md, ART_P0_PERFORMANCE_BASELINE.md}
+    └── hades/{ACTION_CONDITIONING_REPORT.md, AUDIO_TEXT_TARGET_AUDIT.md, ...}
+```
+
+已包含的清单：
+`data/manifest/{stage26_trimodal_test.jsonl, stage32_trimodal_test.jsonl, new_participants_audit.jsonl}`、
+`data/manifest/action/{stage26_action_short_test.jsonl, stage32_action_short_test.jsonl, new_participants_action_short_audit.jsonl}`。
+
+未包含（体积过大）：原始视频、`data/processed/cache/stage26_video_windows.pt`（5.5GB 视频缓存）以及训练全量清单。完整训练/评测需从原项目 `TAV-JEPA-C/data` 引用。
+
+## 3. 快速加载（已验证）
+
+```python
+# 使用 conda 环境: /home/promissory/miniconda3/envs/tav-jepa-c/bin/python
+import sys, torch
+sys.path.insert(0, "src")
+from tav_jepa.models import JepaCore
+from tav_jepa.training import load_checkpoint
+
+path = "weights/action_short_421_s42/best.pt"
+ckpt = torch.load(path, map_location="cpu", weights_only=False)
+model = JepaCore(ckpt["config"])          # checkpoint 内含完整 config
+load_checkpoint(path, model, map_location="cpu")
+model.eval()
+print("step:", ckpt["step"], "seed:", ckpt.get("seed"))
+```
+
+`best.pt` 为 dict，键包括 `format_version, model, config, mode, step, seed, video_cache`。`config.json` 为同份训练配置（含 `model.context_action_condition` 等开关）。
+
+## 4. 复现评测
+
+本目录脚本以自身根目录为 `PROJECT_ROOT`。除已打包的 test 清单外，还需视频缓存与原始视频（默认在 `data/processed/cache/` 与 `data/raw/`）。可先建立软链：
+
+```bash
+ln -s /home/promissory/Documents/TAV-JEPA-C/data/processed/cache data/processed/cache
+ln -s /home/promissory/Documents/TAV-JEPA-C/data/raw data/raw
+```
+
+评测命令（以 action_short 为例）：
+
+```bash
+/home/promissory/miniconda3/envs/tav-jepa-c/bin/python scripts/evaluate_evolution.py \
+  --checkpoint weights/action_short_421_s42/best.pt \
+  --manifest data/manifest/action/stage26_action_short_test.jsonl \
+  --video-cache data/processed/cache/stage26_video_windows.pt \
+  --split test \
+  --output-dir /tmp/eval_action_short_s42_stage26
+```
+
+- fixed 基线 / loop2 评测用 `data/manifest/stage26_trimodal_test.jsonl`（stage32 用 `stage32_trimodal_test.jsonl`）。
+- 新参与者 audit 用 `data/manifest/action/new_participants_action_short_audit.jsonl`（action_short）或 `data/manifest/new_participants_audit.jsonl`（fixed）。
+- 评测器包含 mean / persistence / temporal / random / shuffled baseline、per-source、centered、cluster bootstrap。
+
+## 5. 复现训练
+
+训练脚本：`scripts/train_stage19d_video_pe.py`，配合 `configs/stage26_jepa_26m.yaml`。
+
+- action_short：参考 `scripts/run_action_short_seeds.sh`（注意脚本内为原项目绝对路径）。关键参数：
+  `--train-manifest data/manifest/action/stage26_action_short_train.jsonl --validation-manifest data/manifest/action/stage26_action_short_validation.jsonl --context-action-condition --context-action-mode token --predictor-layers 4 --unified-state --video-loss-weight 5.0 --max-steps 12000 --accum-steps 8 --seed {42,43,44}`
+- loop2：在相同 COMMON 参数基础上加 `--shared-predictor-loops 2`（其余与 fixed 相同，训练清单为 `data/manifest/stage26_trimodal_{train,validation}.jsonl`）。
+- fixed baseline：直接使用 `configs/stage26_jepa_26m.yaml` + 上述 COMMON 参数，不加额外条件。
+
+## 6. 注意事项与已知局限
+
+- `action_short` 依赖推理时的 context action 标签（verb/noun token）；无标签部署场景请使用 fixed baseline。
+- 模型功能上是 video-centric：消融显示 drop video 崩（U 0.0369→0.1505），drop audio/text 几乎无变化；audio/text 尚未被有效利用。
+- 单一 EPIC 子集数据、无外部预训练、cluster bootstrap 下仅 6 个来源，temporal 对比统计功效有限；不是 SOTA。
+- 所有模型权重为研究原型，未 commit/push。
+- 完整结论与失败实验见 `reports/TAV_JEPA_RESEARCH_REPORT_2026-12-13.md`。

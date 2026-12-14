@@ -1,0 +1,14 @@
+paths:
+  tokenizer_model: data/processed/stage17_epic_tokenizer.model
+
+data:
+  vocab_size: 4096
+  max_text_tokens: 128
+
+native_lm:
+  d_model: 256
+  num_layers: 4
+  num_heads: 4
+  dim_feedforward: 1024
+  dropout: 0.1
+  max_seq: 128

@@ -1,0 +1,268 @@
+{
+  "package": "TAV-JEPA-C best models package (2026-12-14)",
+  "source_project": "/home/promissory/Documents/TAV-JEPA-C",
+  "metric_notes": {
+    "predicted": "uncentered prediction error (L2-normalized cosine + SmoothL1), lower is better",
+    "centered_predicted": "centered prediction error (target minus global mean), lower is better",
+    "stage26_test": "data/manifest/stage26_trimodal_test.jsonl, 372 samples / 1488 slots",
+    "stage32_test": "data/manifest/stage32_trimodal_test.jsonl, 382 samples / 1528 slots",
+    "new_participants_audit": "data/manifest/action/new_participants_action_short_audit.jsonl (118 samples; fixed uses expanded2 audit)"
+  },
+  "models": {
+    "action_short_421_s42": {
+      "role": "best_candidate_action_short",
+      "seed": 42,
+      "checkpoint": "weights/action_short_421_s42/best.pt",
+      "config": "weights/action_short_421_s42/config.json",
+      "sha256": "41e16f5ccaa600e08b259164f338ef26a2a2663dc61ed752e7e5c6f8232cd6fa",
+      "size_bytes": 73709102,
+      "checkpoint_step": 8000,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.032341151488243895,
+          "centered_predicted": 0.044512701290909965,
+          "temporal_shifted": 0.16401999008542012,
+          "centered_temporal_shifted": 0.18989628080895293
+        },
+        "stage32_test": {
+          "predicted": 0.036482058211927015,
+          "centered_predicted": 0.04845558687634961,
+          "temporal_shifted": 0.16876804810495807,
+          "centered_temporal_shifted": 0.19536869202561297
+        },
+        "new_participants_audit": {
+          "predicted": 0.052537909566850984,
+          "centered_predicted": 0.06052268850538185,
+          "temporal_shifted": 0.3539785675199355,
+          "centered_temporal_shifted": 0.42628688181324276
+        }
+      },
+      "evaluations_dir": "weights/action_short_421_s42/evaluations"
+    },
+    "action_short_421_s43": {
+      "role": "best_candidate_action_short",
+      "seed": 43,
+      "checkpoint": "weights/action_short_421_s43/best.pt",
+      "config": "weights/action_short_421_s43/config.json",
+      "sha256": "e4dc497c2cfa7130080413feb670a94c1fd2d7541280e2126147b1158a24f4c7",
+      "size_bytes": 73709102,
+      "checkpoint_step": 8800,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.031736266138332504,
+          "centered_predicted": 0.052212019601175864,
+          "temporal_shifted": 0.2112403566560549,
+          "centered_temporal_shifted": 0.2239502739752405
+        },
+        "stage32_test": {
+          "predicted": 0.03702517650553381,
+          "centered_predicted": 0.05666902818331856,
+          "temporal_shifted": 0.2175572440108188,
+          "centered_temporal_shifted": 0.23081575756824296
+        },
+        "new_participants_audit": {
+          "predicted": 0.062058635655853706,
+          "centered_predicted": 0.06976233324888399,
+          "temporal_shifted": 0.4654434806493632,
+          "centered_temporal_shifted": 0.514143449017557
+        }
+      },
+      "evaluations_dir": "weights/action_short_421_s43/evaluations"
+    },
+    "action_short_421_s44": {
+      "role": "best_candidate_action_short",
+      "seed": 44,
+      "checkpoint": "weights/action_short_421_s44/best.pt",
+      "config": "weights/action_short_421_s44/config.json",
+      "sha256": "f1bb4465f9d8a0a5a6a1de49b8f21a612d8848a2d07031cfcbed399a6b2ac8f9",
+      "size_bytes": 73709102,
+      "checkpoint_step": 5600,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.038387259994182854,
+          "centered_predicted": 0.051982628967693095,
+          "temporal_shifted": 0.22823260489769714,
+          "centered_temporal_shifted": 0.2444510213107635
+        },
+        "stage32_test": {
+          "predicted": 0.04519449472329847,
+          "centered_predicted": 0.05819121725291638,
+          "temporal_shifted": 0.23526953456795216,
+          "centered_temporal_shifted": 0.2524065325253857
+        },
+        "new_participants_audit": {
+          "predicted": 0.061178480511752224,
+          "centered_predicted": 0.06866322814534276,
+          "temporal_shifted": 0.4909664703832971,
+          "centered_temporal_shifted": 0.5471438506807563
+        }
+      },
+      "evaluations_dir": "weights/action_short_421_s44/evaluations"
+    },
+    "art_p1_loop2_421_s42": {
+      "role": "parameter_efficient_candidate_loop2",
+      "seed": 42,
+      "checkpoint": "weights/art_p1_loop2_421_s42/best.pt",
+      "config": "weights/art_p1_loop2_421_s42/config.json",
+      "sha256": "be7689424b6701e3e4a8570ce3434abb2eb7c40b2c524e49a3cd7d4bedfd238a",
+      "size_bytes": 69094912,
+      "checkpoint_step": 8400,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.036776039749383926,
+          "centered_predicted": 0.04644886404275894,
+          "temporal_shifted": 0.1846405565738678,
+          "centered_temporal_shifted": 0.2102252095937729
+        },
+        "stage32_test": {
+          "predicted": 0.041888296604156494,
+          "centered_predicted": 0.0513518862426281,
+          "temporal_shifted": 0.18971581757068634,
+          "centered_temporal_shifted": 0.2164212167263031
+        }
+      },
+      "evaluations_dir": "weights/art_p1_loop2_421_s42/evaluations"
+    },
+    "art_p1_loop2_421_s43": {
+      "role": "parameter_efficient_candidate_loop2",
+      "seed": 43,
+      "checkpoint": "weights/art_p1_loop2_421_s43/best.pt",
+      "config": "weights/art_p1_loop2_421_s43/config.json",
+      "sha256": "3c09cf298d057cd53749767ca429d0beda2580fd5046cd979a4e6c82f95e8ea2",
+      "size_bytes": 69094912,
+      "checkpoint_step": 7600,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.03672307729721069,
+          "centered_predicted": 0.056980811059474945,
+          "temporal_shifted": 0.13970476388931274,
+          "centered_temporal_shifted": 0.165094256401062
+        },
+        "stage32_test": {
+          "predicted": 0.040639907121658325,
+          "centered_predicted": 0.06066484376788139,
+          "temporal_shifted": 0.14442317187786102,
+          "centered_temporal_shifted": 0.17041358351707458
+        }
+      },
+      "evaluations_dir": "weights/art_p1_loop2_421_s43/evaluations"
+    },
+    "art_p1_loop2_421_s44": {
+      "role": "parameter_efficient_candidate_loop2",
+      "seed": 44,
+      "checkpoint": "weights/art_p1_loop2_421_s44/best.pt",
+      "config": "weights/art_p1_loop2_421_s44/config.json",
+      "sha256": "8cda053eb996a0751877f2ddfd2b8c3aa89a8ca94798a523fd7e53383a2d5197",
+      "size_bytes": 69094912,
+      "checkpoint_step": 7200,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.03252974525094032,
+          "centered_predicted": 0.05438294634222984,
+          "temporal_shifted": 0.22570548951625824,
+          "centered_temporal_shifted": 0.2392059862613678
+        },
+        "stage32_test": {
+          "predicted": 0.03773273155093193,
+          "centered_predicted": 0.05885247886180878,
+          "temporal_shifted": 0.2317228466272354,
+          "centered_temporal_shifted": 0.24625751376152039
+        }
+      },
+      "evaluations_dir": "weights/art_p1_loop2_421_s44/evaluations"
+    },
+    "stage26_jepa26m4_expanded_s42": {
+      "role": "official_default_fixed_baseline",
+      "seed": 42,
+      "checkpoint": "weights/stage26_jepa26m4_expanded_s42/best.pt",
+      "config": "weights/stage26_jepa26m4_expanded_s42/config.json",
+      "sha256": "a9abbc4fa8a4ac7d2a8d9f9ffd0c6768e74f743d690008c55f4bc77c0c3d5d62",
+      "size_bytes": 73065804,
+      "checkpoint_step": 10400,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.036891106496094374,
+          "centered_predicted": 0.05031958561871321,
+          "temporal_shifted": 0.1837819506089672,
+          "centered_temporal_shifted": 0.2160739690403442
+        },
+        "new_participants_audit": {
+          "predicted": 0.06266316440019568,
+          "centered_predicted": 0.07651359436370558,
+          "temporal_shifted": 0.3903088212186881,
+          "centered_temporal_shifted": 0.4794281137144288
+        }
+      },
+      "evaluations_dir": "weights/stage26_jepa26m4_expanded_s42/evaluations"
+    },
+    "stage26_jepa26m4_expanded_s43": {
+      "role": "official_default_fixed_baseline",
+      "seed": 43,
+      "checkpoint": "weights/stage26_jepa26m4_expanded_s43/best.pt",
+      "config": "weights/stage26_jepa26m4_expanded_s43/config.json",
+      "sha256": "97f475abdafa74d91b26af38a82d215c3ad3b7144bd2afed48e370aa3457227f",
+      "size_bytes": 73065804,
+      "checkpoint_step": 8800,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.03639272227883339,
+          "centered_predicted": 0.0548270158469677,
+          "temporal_shifted": 0.14130224287509918,
+          "centered_temporal_shifted": 0.16661733388900757
+        },
+        "new_participants_audit": {
+          "predicted": 0.04929392855866986,
+          "centered_predicted": 0.05619891627170777,
+          "temporal_shifted": 0.2933896312300684,
+          "centered_temporal_shifted": 0.3514894374914594
+        }
+      },
+      "evaluations_dir": "weights/stage26_jepa26m4_expanded_s43/evaluations"
+    },
+    "stage26_jepa26m4_expanded_s44": {
+      "role": "official_default_fixed_baseline",
+      "seed": 44,
+      "checkpoint": "weights/stage26_jepa26m4_expanded_s44/best.pt",
+      "config": "weights/stage26_jepa26m4_expanded_s44/config.json",
+      "sha256": "756f0b15f3c5aeebaf2ed4fd9e9d48c59105c75a414aa0a38cf6575a378165d4",
+      "size_bytes": 73065804,
+      "checkpoint_step": 7200,
+      "checkpoint_format": 1,
+      "metrics": {
+        "stage26_test": {
+          "predicted": 0.035858456045389175,
+          "centered_predicted": 0.05781624838709831,
+          "temporal_shifted": 0.22313612699508667,
+          "centered_temporal_shifted": 0.2386399358510971
+        },
+        "new_participants_audit": {
+          "predicted": 0.07525479905622995,
+          "centered_predicted": 0.0844870354443536,
+          "temporal_shifted": 0.47249582291470243,
+          "centered_temporal_shifted": 0.525844091218028
+        }
+      },
+      "evaluations_dir": "weights/stage26_jepa26m4_expanded_s44/evaluations"
+    },
+    "aux_stage26_native_lm_9m": {
+      "role": "auxiliary_native_lm_not_jepa",
+      "seed": null,
+      "checkpoint": "weights/aux_stage26_native_lm_9m/best.pt",
+      "config": "weights/aux_stage26_native_lm_9m/config.json",
+      "sha256": "17b0bba5c7fed577464b84076e2bb416a71bae8b826dd6b3bcbf5e40fb78ac8a",
+      "size_bytes": 36676133,
+      "checkpoint_step": 2250,
+      "checkpoint_format": 1,
+      "metrics": {},
+      "evaluations_dir": null
+    }
+  }
+}

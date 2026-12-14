@@ -1,0 +1,14 @@
+--extra-index-url https://download.pytorch.org/whl/cu132
+
+torch==2.13.0+cu132
+torchaudio==2.11.1+cu132
+numpy>=1.26,<3
+PyYAML>=6.0
+pytest>=8.0
+av>=14.0
+opencv-python>=4.10
+sentencepiece>=0.2.0
+tensorboard>=2.15
+matplotlib>=3.8
+gradio>=5.0
+python-dotenv>=1.0

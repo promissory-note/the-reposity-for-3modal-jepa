@@ -1,0 +1,11 @@
+[Unit]
+Description=TAV-JEPA-C nightly continuous update
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/promissory/Documents/TAV-JEPA-C
+ExecStart=/home/promissory/miniconda3/envs/tav-jepa-c/bin/python scripts/continuous_update.py --incoming-manifest data/online/incoming_manifest.jsonl --incoming-cache data/processed/cache/online_incoming_video_windows.pt --split train --steps 3000 --skip-cache-merge
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

@@ -1,0 +1,27 @@
+online:
+  current_checkpoint: checkpoints/stage26_jepa26m4_expanded_s42/checkpoints/best.pt
+  replay_pool: data/online/replay_pool.jsonl
+  pool_cache: data/processed/cache/stage26_video_windows.pt
+  daily_manifest: data/manifest/daily_train.jsonl
+  daily_cache: data/processed/cache/daily_video_windows.pt
+  fixed_validation_manifest: data/manifest/stage26_trimodal_validation.jsonl
+  fixed_test_manifest: data/manifest/stage26_trimodal_test.jsonl
+  candidate_dir: checkpoints/online/candidates
+  current_metrics: checkpoints/online/current_metrics.json
+  excluded_participants:
+    - P05
+    - P07
+    - P22
+    - P24
+    - P29
+    - P30
+    - P31
+    - P35
+    - P37
+  motion_min_fraction: 0.5
+  target_min_rank: 4.0
+  target_min_temporal: 0.01
+  replay_ratio: 1.0
+  nightly_steps: 3000
+  accum_steps: 8
+  gate_margin: 0.05
