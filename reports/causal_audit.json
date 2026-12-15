@@ -1,0 +1,164 @@
+{
+  "action/new_participants_action_short_audit.jsonl": {
+    "windows": 118,
+    "participants": 2,
+    "unique": 118,
+    "text_present": 118,
+    "text_crossing": 57,
+    "text_completed": 101,
+    "text_verified": 0,
+    "actions_present": 104,
+    "actions_crossing": 56,
+    "actions_completed": 77,
+    "actions_verified": 0,
+    "future_completed": 16,
+    "paired_text_completed": 14,
+    "paired_text_verified": 0,
+    "future_beyond_horizon": 118,
+    "action_examples": [
+      {
+        "sample": "epic_P18_01_000029.000",
+        "t": 29.0,
+        "stop": 29.84
+      },
+      {
+        "sample": "epic_P18_01_000037.000",
+        "t": 37.0,
+        "stop": 37.536
+      },
+      {
+        "sample": "epic_P18_01_000043.000",
+        "t": 43.0,
+        "stop": 43.34
+      }
+    ],
+    "sha256": "c54e46c85d6e0e1b56ce3633923b21b1b37daa6979c89acd24fdf8fa97d07d0d"
+  },
+  "action/stage26_action_short_test.jsonl": {
+    "windows": 372,
+    "participants": 6,
+    "unique": 372,
+    "text_present": 372,
+    "text_crossing": 259,
+    "text_completed": 319,
+    "text_verified": 0,
+    "actions_present": 347,
+    "actions_crossing": 250,
+    "actions_completed": 243,
+    "actions_verified": 0,
+    "future_completed": 123,
+    "paired_text_completed": 111,
+    "paired_text_verified": 0,
+    "future_beyond_horizon": 366,
+    "action_examples": [
+      {
+        "sample": "epic_P22_115_000009.000",
+        "t": 9.0,
+        "stop": 9.48
+      },
+      {
+        "sample": "epic_P22_115_000016.000",
+        "t": 16.0,
+        "stop": 16.48
+      },
+      {
+        "sample": "epic_P22_115_000042.000",
+        "t": 42.0,
+        "stop": 42.08
+      }
+    ],
+    "sha256": "89bafeb07ce852e4bb49455cde0004af04566c31417085fa6f4d4be5227a941a"
+  },
+  "action/stage32_action_short_test.jsonl": {
+    "windows": 382,
+    "participants": 7,
+    "unique": 382,
+    "text_present": 382,
+    "text_crossing": 264,
+    "text_completed": 325,
+    "text_verified": 0,
+    "actions_present": 352,
+    "actions_crossing": 254,
+    "actions_completed": 245,
+    "actions_verified": 0,
+    "future_completed": 125,
+    "paired_text_completed": 112,
+    "paired_text_verified": 0,
+    "future_beyond_horizon": 376,
+    "action_examples": [
+      {
+        "sample": "epic_P22_115_000009.000",
+        "t": 9.0,
+        "stop": 9.48
+      },
+      {
+        "sample": "epic_P22_115_000016.000",
+        "t": 16.0,
+        "stop": 16.48
+      },
+      {
+        "sample": "epic_P22_115_000042.000",
+        "t": 42.0,
+        "stop": 42.08
+      }
+    ],
+    "sha256": "5569137bf6246f5a1cd7e18150cc9ae1fb6f2483c4d6c1084911f0cf5a192ab3"
+  },
+  "new_participants_audit.jsonl": {
+    "windows": 118,
+    "participants": 2,
+    "unique": 118,
+    "text_present": 118,
+    "text_crossing": 57,
+    "text_completed": 101,
+    "text_verified": 0,
+    "actions_present": 0,
+    "actions_crossing": 0,
+    "actions_completed": 0,
+    "actions_verified": 0,
+    "future_completed": 16,
+    "paired_text_completed": 14,
+    "paired_text_verified": 0,
+    "future_beyond_horizon": 118,
+    "action_examples": [],
+    "sha256": "d073f29431646330a387f499b7a05a3f7468b4c7590c2165b2e837d0ee55c552"
+  },
+  "stage26_trimodal_test.jsonl": {
+    "windows": 372,
+    "participants": 6,
+    "unique": 372,
+    "text_present": 372,
+    "text_crossing": 259,
+    "text_completed": 319,
+    "text_verified": 0,
+    "actions_present": 0,
+    "actions_crossing": 0,
+    "actions_completed": 0,
+    "actions_verified": 0,
+    "future_completed": 123,
+    "paired_text_completed": 111,
+    "paired_text_verified": 0,
+    "future_beyond_horizon": 366,
+    "action_examples": [],
+    "sha256": "52d705c3ccf3b4524716ab449790b52cdff62a772bd7449a55caeb351b927f54"
+  },
+  "stage32_trimodal_test.jsonl": {
+    "windows": 382,
+    "participants": 7,
+    "unique": 382,
+    "text_present": 382,
+    "text_crossing": 264,
+    "text_completed": 325,
+    "text_verified": 0,
+    "actions_present": 0,
+    "actions_crossing": 0,
+    "actions_completed": 0,
+    "actions_verified": 0,
+    "future_completed": 125,
+    "paired_text_completed": 112,
+    "paired_text_verified": 0,
+    "future_beyond_horizon": 376,
+    "action_examples": [],
+    "sha256": "c11be6918a8b2e2b94437636be91db913fab687e13fea07a2e38a0e3aaee615e"
+  }
+}

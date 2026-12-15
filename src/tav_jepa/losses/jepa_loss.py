@@ -48,6 +48,7 @@ def _masked_centered_prediction_loss(
     mask: Tensor,
     running_mean: Tensor | None,
     momentum: float,
+    update: bool = True,
 ) -> tuple[Tensor, int, Tensor | None]:
     """Prediction loss after removing the running target feature mean."""
     if prediction.shape != target.shape:
@@ -60,11 +61,13 @@ def _masked_centered_prediction_loss(
         return prediction.sum() * 0.0, 0, running_mean
     selected = target.detach()[mask]
     batch_mean = selected.mean(dim=0)
-    if running_mean is None:
+    if not update:
+        updated_mean = torch.zeros_like(batch_mean) if running_mean is None else running_mean.to(batch_mean)
+    elif running_mean is None:
         updated_mean = batch_mean
     else:
         updated_mean = (
-            float(momentum) * running_mean
+            float(momentum) * running_mean.to(batch_mean)
             + (1.0 - float(momentum)) * batch_mean
         )
     updated_mean = updated_mean.detach()
@@ -144,6 +147,13 @@ class JepaLoss(nn.Module):
             if self.modality_weights.get(name, 1.0) < 0:
                 raise ValueError("modality loss weights must be non-negative")
         self._centered_means: dict[tuple[str, str], Tensor] = {}
+
+    def get_extra_state(self):
+        return dict(unified=self._unified_centered_mean, channels=self._centered_means)
+
+    def set_extra_state(self, state):
+        self._unified_centered_mean = state["unified"]
+        self._centered_means = state["channels"]
 
     @classmethod
     def from_config(cls, config: Mapping[str, Any]) -> "JepaLoss":
@@ -236,7 +246,7 @@ class JepaLoss(nn.Module):
                     targets.unified,
                     targets.unified_mask,
                     self._unified_centered_mean,
-                    self.centered_momentum,
+                    self.centered_momentum, update=self.training,
                 )
                 if self.training and updated_unified_mean is not None:
                     self._unified_centered_mean = updated_unified_mean
@@ -311,7 +321,7 @@ class JepaLoss(nn.Module):
                     target_field[modality],
                     effective_masks[modality],
                     running,
-                    self.centered_momentum,
+                    self.centered_momentum, update=self.training,
                 )
                 if self.training and updated is not None:
                     self._centered_means[(modality, field)] = updated

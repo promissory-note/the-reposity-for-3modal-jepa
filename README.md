@@ -1,3 +1,26 @@
+# TAV-JEPA-C · 预测时序与三模态实验版 v2
+
+本版基于 GitHub 的部分源码快照 `d4f6856` 重建训练主链。先读 [中文审查、实验结果与接入指南](reports/CAUSAL_LIQUID_V2.md)。下方旧版打包说明记录原机产物，本次 GitHub 快照不含其中列出的 best.pt、原始视频、训练清单及完整历史脚本。请使用新版入口。旧权重与重建模块的对应关系尚未核实。
+
+## 从空环境运行
+
+Python 3.12。CPU 验证版使用 PyTorch 2.8.0+cpu。已有兼容 PyTorch 的 GPU 环境可省略安装 CPU wheel 的命令。
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-cpu.txt
+export PYTHONPATH=src
+python -m tav_jepa.evaluation.timing data/manifest
+python -m tav_jepa.experiment --demo --small --steps 12 --cross 0.1 --shadow --out runs/first
+bash scripts/test_core.sh
+```
+
+输出目录需为新目录。示例自动生成小型三模态数据，读取仓库已附的分词器，不需要下载 EPIC。验证结果和每窗口指标见 `runs/first/metrics.json`、`runs/first/validation.jsonl`。[可复现实验结果](reports/v2/summary.json) 与 [原清单审计](reports/causal_audit.json) 已随附。历史数据源、对话与推理系统测试依赖这次未上传的模块，核心测试命令明确列出了本次验证范围。
+
+---
+
 # TAV-JEPA-C 最佳模型打包（2026-12-14）
 
 来源项目：`/home/promissory/Documents/TAV-JEPA-C`

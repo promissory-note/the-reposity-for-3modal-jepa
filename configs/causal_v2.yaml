@@ -1,0 +1,16 @@
+# Overlay on base + data + stage26_jepa_26m. Strict context timing by default.
+data:
+  annotation_policy: verified
+paths:
+  tokenizer_model: data/processed/stage17_epic_tokenizer.model
+model:
+  shared_predictor_mode: unified
+  time_memory: liquid
+  unified_fusion_weights: {text: 0.2, audio: 0.2, video: 0.6}
+  context_action_condition: false
+loss:
+  unified: 1.0
+  observation: 0.5
+  cross: 0.0
+training:
+  gradient_accumulation_steps: 8

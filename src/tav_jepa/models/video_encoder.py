@@ -294,6 +294,7 @@ class VideoEncoder(nn.Module):
             raise ValueError("attention_mask must be [B, T]")
         if attention_mask.dtype != torch.bool:
             raise ValueError("attention_mask must be bool")
+        frames = frames.masked_fill(~attention_mask[:, :, None, None, None], 0.)
         frames = self._input_frames(frames, attention_mask)
         frames = frames * (
             attention_mask.unsqueeze(2)

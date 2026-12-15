@@ -16,6 +16,7 @@ from .baselines import (
 )
 from .metrics import (
     aggregate_metrics,
+    masked_latent_error,
     prediction_error_summary,
 )
 
@@ -121,27 +122,48 @@ def evaluate_jepa(
                     output.predictions, output.targets, prefix="predicted"
                 )
             )
-            entry.update(
-                prediction_error_summary(
-                    persistence_predictions(output.context, output.targets),
-                    output.targets,
-                    prefix="persistence",
+            if output.predictions.unified is not None:
+                # The joint-mode shared/private totals are in a different space.
+                # Use the same fused target and intersection masks for each control.
+                predicted = output.predictions.unified
+                y, ok = output.targets.unified, output.targets.unified_mask
+                noise = torch.randn(y.shape, generator=generator, device=y.device, dtype=y.dtype)
+                old = persistence_predictions(output.context, output.targets)
+                seen = {
+                    key: latent.token_mask.any(1, keepdim=True).expand_as(ok)
+                    for key, latent in output.context.latents.items() if key in old.shared
+                }
+                if seen:
+                    last, last_mask = model._fuse_targets({key: old.shared[key] for key in seen}, seen)
+                    value, count = masked_latent_error(last, y, ok & last_mask)
+                    entry.update(persistence_unified=value, persistence_unified_count=count)
+                value, count = masked_latent_error(noise, y, ok)
+                entry.update(random_unified=value, random_unified_count=count)
+                if len(y) > 1:
+                    value, count = masked_latent_error(predicted, y.roll(1, 0), ok & ok.roll(1, 0))
+                    entry.update(shuffled_target_unified=value, shuffled_target_unified_count=count)
+            else:
+                entry.update(
+                    prediction_error_summary(
+                        persistence_predictions(output.context, output.targets),
+                        output.targets,
+                        prefix="persistence",
+                    )
                 )
-            )
-            entry.update(
-                prediction_error_summary(
-                    random_predictions(output.targets, generator),
-                    output.targets,
-                    prefix="random",
+                entry.update(
+                    prediction_error_summary(
+                        random_predictions(output.targets, generator),
+                        output.targets,
+                        prefix="random",
+                    )
                 )
-            )
-            entry.update(
-                prediction_error_summary(
-                    shuffled_targets(output.targets),
-                    output.targets,
-                    prefix="shuffled_target",
+                entry.update(
+                    prediction_error_summary(
+                        shuffled_targets(output.targets),
+                        output.targets,
+                        prefix="shuffled_target",
+                    )
                 )
-            )
             shared_features = masked_latent_features(
                 output.context.latents, "shared"
             )

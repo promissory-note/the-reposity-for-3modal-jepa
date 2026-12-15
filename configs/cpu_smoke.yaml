@@ -1,0 +1,22 @@
+data:
+  video_width: 32
+  video_height: 32
+  max_text_tokens: 24
+  vocab_size: 4096
+model:
+  d_model: 32
+  d_shared: 32
+  d_private: 16
+  dim_feedforward: 64
+  time_encoding_bands: 16
+  text_encoder_layers: 1
+  audio_encoder_layers: 1
+  video_encoder_layers: 1
+  video_cnn_channels: [8, 16, 32]
+  audio_cnn_channels: [8, 16, 32]
+  fusion_layers: 1
+  predictor_layers: 1
+  fusion_queries: 4
+  dropout: 0.0
+training:
+  gradient_accumulation_steps: 1

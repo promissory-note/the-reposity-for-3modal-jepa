@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Mapping
 
-import torch
 from torch import Tensor
 import torch.nn.functional as F
 
@@ -75,6 +74,8 @@ def centered_prediction_error_summary(
     the supplied (normally full-split) tensors, separately for every modality
     and shared/private field. The previous uncentered metrics are unchanged.
     """
+    if predictions.unified is not None:
+        raise ValueError("centered unified evaluation requires a frozen training center; use evaluation.paired")
     shared_errors = []
     private_errors = []
     shared_counts = []
@@ -145,6 +146,9 @@ def prediction_error_summary(
     targets: JepaTargets,
     prefix: str,
 ) -> dict[str, float]:
+    if predictions.unified is not None:
+        value, count = masked_latent_error(predictions.unified, targets.unified, targets.unified_mask)
+        return {prefix+"_unified": value, prefix+"_unified_count": count, prefix+"_total": value}
     shared_errors = []
     private_errors = []
     shared_counts = []

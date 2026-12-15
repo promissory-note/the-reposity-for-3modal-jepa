@@ -1,0 +1,162 @@
+{
+  "train_seconds": 0.7331903489999831,
+  "policy_params": 85,
+  "checkpoint": "5c5d4802f1b5b87c609880a979698d8287d4816e9f52f527697e1b3dbb1ce1b2",
+  "train_steps": 200,
+  "0.25": {
+    "picard": [
+      {
+        "updates": 1,
+        "mapping_calls": 2,
+        "batch": 96,
+        "median_ms": 0.21141420000105882,
+        "residual_rms": 0.004544406197965145,
+        "p95": 0.006619166117161512,
+        "rejection": 0.0
+      },
+      {
+        "updates": 2,
+        "mapping_calls": 3,
+        "batch": 96,
+        "median_ms": 0.2675558000021283,
+        "residual_rms": 0.0004411721311043948,
+        "p95": 0.0007136836647987366,
+        "rejection": 0.0
+      },
+      {
+        "updates": 3,
+        "mapping_calls": 4,
+        "batch": 96,
+        "median_ms": 0.3303476000013461,
+        "residual_rms": 4.781794632435776e-05,
+        "p95": 8.198559226002544e-05,
+        "rejection": 0.0
+      },
+      {
+        "updates": 5,
+        "mapping_calls": 6,
+        "batch": 96,
+        "median_ms": 0.5075161999997135,
+        "residual_rms": 4.1180027210430126e-07,
+        "p95": 6.192611863298225e-07,
+        "rejection": 0.0
+      }
+    ],
+    "learned": [
+      {
+        "updates": 1,
+        "mapping_calls": 2,
+        "batch": 96,
+        "median_ms": 0.6741642000008596,
+        "residual_rms": 0.004524709191173315,
+        "p95": 0.006590358447283506,
+        "rejection": 0.0
+      },
+      {
+        "updates": 2,
+        "mapping_calls": 3,
+        "batch": 96,
+        "median_ms": 0.823738299999377,
+        "residual_rms": 0.00044359825551509857,
+        "p95": 0.0007069374551065266,
+        "rejection": 0.0
+      },
+      {
+        "updates": 3,
+        "mapping_calls": 4,
+        "batch": 96,
+        "median_ms": 1.211177299998667,
+        "residual_rms": 4.874273872701451e-05,
+        "p95": 8.310818520840257e-05,
+        "rejection": 0.0
+      },
+      {
+        "updates": 5,
+        "mapping_calls": 6,
+        "batch": 96,
+        "median_ms": 2.1752214000002823,
+        "residual_rms": 4.385253475902573e-07,
+        "p95": 7.154620220717334e-07,
+        "rejection": 0.0
+      }
+    ]
+  },
+  "0.75": {
+    "picard": [
+      {
+        "updates": 1,
+        "mapping_calls": 2,
+        "batch": 96,
+        "median_ms": 0.22806059999993522,
+        "residual_rms": 0.01784238964319229,
+        "p95": 0.025921225547790527,
+        "rejection": 0.0
+      },
+      {
+        "updates": 2,
+        "mapping_calls": 3,
+        "batch": 96,
+        "median_ms": 0.26579609999828335,
+        "residual_rms": 0.0034112678840756416,
+        "p95": 0.005478640552610159,
+        "rejection": 0.0
+      },
+      {
+        "updates": 3,
+        "mapping_calls": 4,
+        "batch": 96,
+        "median_ms": 0.4262578999998823,
+        "residual_rms": 0.0007315002731047571,
+        "p95": 0.0012539331801235676,
+        "rejection": 0.0
+      },
+      {
+        "updates": 5,
+        "mapping_calls": 6,
+        "batch": 96,
+        "median_ms": 0.6693923000000268,
+        "residual_rms": 2.430343556625303e-05,
+        "p95": 3.682610986288637e-05,
+        "rejection": 0.0
+      }
+    ],
+    "learned": [
+      {
+        "updates": 1,
+        "mapping_calls": 2,
+        "batch": 96,
+        "median_ms": 0.4583384999989448,
+        "residual_rms": 0.017589615657925606,
+        "p95": 0.025362754240632057,
+        "rejection": 0.0
+      },
+      {
+        "updates": 2,
+        "mapping_calls": 3,
+        "batch": 96,
+        "median_ms": 0.8979885000002241,
+        "residual_rms": 0.003414482343941927,
+        "p95": 0.005358603782951832,
+        "rejection": 0.0
+      },
+      {
+        "updates": 3,
+        "mapping_calls": 4,
+        "batch": 96,
+        "median_ms": 1.3166114999989986,
+        "residual_rms": 0.0007426489028148353,
+        "p95": 0.0012715492630377412,
+        "rejection": 0.0
+      },
+      {
+        "updates": 5,
+        "mapping_calls": 6,
+        "batch": 96,
+        "median_ms": 2.1972438999995347,
+        "residual_rms": 2.570601827756036e-05,
+        "p95": 4.0367653127759695e-05,
+        "rejection": 0.0
+      }
+    ]
+  }
+}

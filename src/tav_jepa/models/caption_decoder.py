@@ -139,9 +139,9 @@ def select_future_text_latents(
     """
     if source not in DECODER_SOURCES:
         raise ValueError(f"unsupported decoder latent source: {source}")
-    if "text" not in predictions.shared or "text" not in predictions.private:
+    if ("text" not in predictions.shared and predictions.unified is None) or "text" not in predictions.private:
         raise ValueError("predictions must include text shared/private latents")
-    predicted_shared = predictions.shared["text"]
+    predicted_shared = predictions.shared.get("text", predictions.unified)
     predicted_private = predictions.private["text"]
     mask = predictions.mask["text"]
     if source == "predicted":
@@ -264,7 +264,6 @@ class EventTextDecoder(nn.Module):
             raise ValueError("memory_mask must be bool")
         batch_size = future_shared.shape[0]
         device = future_shared.device
-        dtype = future_shared.dtype
         if type_ids is None:
             type_ids = torch.zeros(batch_size, dtype=torch.long, device=device)
         if language_ids is None:

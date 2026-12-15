@@ -1,0 +1,64 @@
+[
+  {
+    "participant": "p4",
+    "video": "s4",
+    "windows": 3,
+    "pred": {
+      "bins": 12,
+      "per_horizon": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "residual_rms": 0.0027521130429211333,
+      "within_horizon_fraction": 1.70308778027235e-05,
+      "residual_effective_rank": 1.2321000322059186,
+      "rank_ceiling": 8
+    },
+    "target": {
+      "bins": 12,
+      "per_horizon": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "residual_rms": 0.009204194571177507,
+      "within_horizon_fraction": 0.009876834446900754,
+      "residual_effective_rank": 2.4877530436123347,
+      "rank_ceiling": 8
+    }
+  },
+  {
+    "participant": "p5",
+    "video": "s5",
+    "windows": 3,
+    "pred": {
+      "bins": 12,
+      "per_horizon": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "residual_rms": 0.00463687457069021,
+      "within_horizon_fraction": 4.608912699570098e-05,
+      "residual_effective_rank": 1.2466703480170749,
+      "rank_ceiling": 8
+    },
+    "target": {
+      "bins": 12,
+      "per_horizon": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "residual_rms": 0.007128033313894524,
+      "within_horizon_fraction": 0.0062694195779358745,
+      "residual_effective_rank": 3.1266914913155324,
+      "rank_ceiling": 8
+    }
+  }
+]

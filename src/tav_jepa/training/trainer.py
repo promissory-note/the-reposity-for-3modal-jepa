@@ -226,6 +226,8 @@ class Trainer:
             self.config,
             modalities=self.modalities,
         )
+        if not bool((prepared["has_context"] & prepared["has_future"]).all()):
+            raise ValueError("empty window after masking, check media paths and timestamps")
         if not bool(prepared["training_eligible"].all()):
             raise PermissionError(
                 "training batch contains records without explicit training approval"
@@ -311,17 +313,25 @@ class Trainer:
         metrics = dict(metrics)
         if self.scaler.is_enabled():
             self.scaler.unscale_(self.optimizer)
-        torch.nn.utils.clip_grad_norm_(
-            self.optimizer.param_groups[0]["params"],
-            self.gradient_clip_norm,
-        )
+        parameters = [p for group in self.optimizer.param_groups for p in group["params"]]
+        correction = self.gradient_accumulation_steps / self._accumulated_micro_steps
+        if correction != 1.0:
+            for param in parameters:
+                if param.grad is not None:
+                    param.grad.mul_(correction)
+        torch.nn.utils.clip_grad_norm_(parameters, self.gradient_clip_norm,
+                                       error_if_nonfinite=not self.scaler.is_enabled())
+        old_scale = self.scaler.get_scale()
         self.scaler.step(self.optimizer)
         self.scaler.update()
         self.optimizer.zero_grad(set_to_none=True)
-        self.scheduler.step()
-        if not self.freeze_jepa:
-            self.model.ema_update(self.ema_decay)
-        self.global_step += 1
+        skipped = self.scaler.get_scale() < old_scale
+        metrics["step_skipped"] = float(skipped)
+        if not skipped:
+            self.scheduler.step()
+            if not self.freeze_jepa:
+                self.model.ema_update(self.ema_decay)
+            self.global_step += 1
         elapsed = max(
             time.perf_counter()
             - (self._step_start if self._step_start is not None else time.perf_counter()),

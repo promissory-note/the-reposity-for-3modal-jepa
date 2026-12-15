@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from typing import Any, Mapping, Sequence
 
 import torch
@@ -12,7 +11,6 @@ from .base import (
     build_transformer,
     ensure_safe_mask,
     masked_zero,
-    normalized_token_positions,
     sinusoidal_position_encoding,
     token_positions_from_frame_times,
 )
@@ -181,7 +179,7 @@ class AudioEncoder(nn.Module):
             raise ValueError("attention_mask must be [B, T]")
         if attention_mask.dtype != torch.bool:
             raise ValueError("attention_mask must be bool")
-        mel = mel * attention_mask.unsqueeze(1).to(mel.dtype)
+        mel = mel.masked_fill(~attention_mask[:, None], 0.)
         if self.input_mode == "mel_diff":
             previous = mel.clone()
             if mel.shape[-1] > 1:
@@ -199,12 +197,7 @@ class AudioEncoder(nn.Module):
                 .contiguous()
                 .view(batch_size, token_count_total, self.d_model)
             )
-            time_mask = (
-                F.adaptive_max_pool1d(
-                    attention_mask.float().unsqueeze(1), token_count
-                ).squeeze(1)
-                > 0.5
-            )
+            time_mask = attention_mask.unfold(1, self.patch_time, self.patch_stride_time).any(-1)
             token_mask = (
                 time_mask.unsqueeze(-1)
                 .expand(batch_size, token_count, freq_bins)
@@ -237,12 +230,7 @@ class AudioEncoder(nn.Module):
                 .view(batch_size, token_count, channels * freq_bins)
             )
             hidden_states = self.freq_projection(features)
-            token_mask = (
-                F.adaptive_max_pool1d(
-                    attention_mask.float().unsqueeze(1), token_count
-                ).squeeze(1)
-                > 0.5
-            )
+            token_mask = F.pad(attention_mask, (0, -time_steps % 8)).unfold(1, 8, 8).any(-1)
             positional = sinusoidal_position_encoding(
                 token_count,
                 self.d_model,
