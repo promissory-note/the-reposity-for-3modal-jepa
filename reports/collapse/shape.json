@@ -1,0 +1,83 @@
+{
+  "shape_check": {
+    "seed": 42,
+    "steps": 1,
+    "synthetic": true,
+    "width": 192,
+    "train_counts": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "validation_bins": 24,
+    "pred_norm": 13.85666561126709,
+    "target_norm": 0.7474938035011292,
+    "oracle_centered_cos_distance": 0.3431800305843353,
+    "pred_unit_dispersion": {
+      "bins": 24,
+      "per_horizon": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "residual_rms": 0.0013774944434976008,
+      "within_horizon_fraction": 0.005948463506837748,
+      "residual_effective_rank": 1.0710365321184323,
+      "rank_ceiling": 20
+    },
+    "target_unit_dispersion": {
+      "bins": 24,
+      "per_horizon": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "residual_rms": 0.00879158863228776,
+      "within_horizon_fraction": 0.03547443041076488,
+      "residual_effective_rank": 2.2835535090044545,
+      "rank_ceiling": 20
+    },
+    "model_U": {
+      "n": 6,
+      "means": {
+        "p4": 0.7745736837387085,
+        "p5": 0.7796648144721985
+      },
+      "macro": 0.7771192491054535,
+      "ci95": [
+        0.7745736837387085,
+        0.7796648144721985
+      ],
+      "exploratory": true
+    },
+    "horizon_only_U": {
+      "n": 6,
+      "means": {
+        "p4": 0.009808838677903017,
+        "p5": 0.014666114623347918
+      },
+      "macro": 0.012237476650625467,
+      "ci95": [
+        0.009808838677903017,
+        0.014666114623347918
+      ],
+      "exploratory": true
+    },
+    "horizon_only_minus_model_U": {
+      "n": 6,
+      "means": {
+        "p4": -0.7647648450608054,
+        "p5": -0.7649986998488506
+      },
+      "macro": -0.764881772454828,
+      "ci95": [
+        -0.7649986998488506,
+        -0.7647648450608054
+      ],
+      "exploratory": true
+    }
+  }
+}
