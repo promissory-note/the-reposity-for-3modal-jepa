@@ -60,8 +60,7 @@ def _resolve_unique_out(out: Path, resume):
         if not resume_path.is_file():
             raise FileNotFoundError(resume_path)
         same_dir = (out / "checkpoints" / "last.pt").is_file() and (
-            resume_path.resolve()
-            == (out / "checkpoints" / "last.pt").resolve()
+            resume_path.resolve() == (out / "checkpoints" / "last.pt").resolve()
         )
         if same_dir:
             return out, resume_path
@@ -99,7 +98,9 @@ def _probe_peak(cfg, tokenizer, train_ds, device, batch_size, use_amp, amp_dtype
         torch.cuda.reset_peak_memory_stats(device)
         with torch.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
             output = net(prepared["context"], prepared["future"])
-            loss = output.loss["total"] if isinstance(output.loss, dict) else output.loss
+            loss = (
+                output.loss["total"] if isinstance(output.loss, dict) else output.loss
+            )
         loss.backward()
         peak = int(torch.cuda.max_memory_allocated(device))
         return peak
@@ -127,9 +128,7 @@ def auto_tune_batch(cfg, tokenizer, manifest, device):
     chosen = None
     peak = None
     for batch in candidates:
-        peak = _probe_peak(
-            cfg, tokenizer, train_ds, device, batch, use_amp, amp_dtype
-        )
+        peak = _probe_peak(cfg, tokenizer, train_ds, device, batch, use_amp, amp_dtype)
         if peak is not None and peak <= int(total_mem * 0.85):
             chosen = batch
             break
@@ -157,6 +156,12 @@ def auto_tune_batch(cfg, tokenizer, manifest, device):
 def run(args):
     seed_everything(args.seed)
     device = torch.device(args.device)
+    if device.type == "cuda" and getattr(args, "max_vram_gib", None) is not None:
+        cap = args.max_vram_gib * 2**30
+        total = torch.cuda.get_device_properties(device).total_memory
+        if not 0 < cap <= total:
+            raise ValueError("invalid allocator budget")
+        torch.cuda.set_per_process_memory_fraction(cap / total, device)
     if device.type == "cpu":
         torch.set_num_threads(1)
     overrides = [
@@ -200,6 +205,11 @@ def run(args):
             path = existing_demo
         else:
             path = demo_files(demo_dir)
+    teacher = None
+    if getattr(args, "teacher_cache", None):
+        from .training.teacher import load_cache
+
+        teacher = load_cache(args.teacher_cache, path, cfg, tokenizer)
     auto_batch_info = {
         "enabled": False,
         "selected_micro_batch": int(cfg["training"]["batch_size"]),
@@ -214,7 +224,12 @@ def run(args):
         auto_batch_info = auto_tune_batch(cfg, tokenizer, path, device)
         seed_everything(args.seed)
     train, val = loaders(path, cfg)
-    net = JepaCore(cfg).to(device)
+    net = JepaCore(cfg)
+    if getattr(args, "frozen_base", None):
+        from .training.adapters import attach
+
+        cfg["base_sha256"] = attach(net, args.frozen_base)
+    net = net.to(device)
     engine = Trainer(
         net,
         None,
@@ -228,8 +243,15 @@ def run(args):
         manifest_path=path,
         max_steps=args.steps,
     )
+    engine.teacher = teacher
     if resume_path is not None:
-        engine.resume(resume_path)
+        saved = engine.resume(resume_path)
+        if (
+            saved["config"] != cfg
+            or saved["manifest_sha256"] != file_sha256(path)
+            or saved["tokenizer_sha256"] != file_sha256(tokenizer.model_path)
+        ):
+            raise ValueError("resume requires identical config, tokenizer and manifest")
     started = time.perf_counter()
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
@@ -245,7 +267,7 @@ def run(args):
         "train_presentations": engine.train_presentations,
         "train_triple_presentations": engine.train_triple_presentations,
         "seed": args.seed,
-        "synthetic": bool(args.demo),
+        "synthetic": bool(args.demo or getattr(args, "synthetic_manifest", False)),
         "device": str(device),
         "torch": str(torch.__version__),
         "online": net.online_parameter_count(),
@@ -272,15 +294,27 @@ def run(args):
         {"model": net.state_dict(), "config": cfg, "metadata": stats},
         args.out / "model.pt",
     )
+    if getattr(args, "frozen_base", None):
+        from .training.adapters import save_adapter
+
+        save_adapter(net, args.out / "adapter.pt")
     if net.memory is not None:
         stats["gain_abs_mean"] = float(net.memory_gain.detach().tanh().abs().mean())
     eval_dir = args.out
     if (eval_dir / "validation.jsonl").exists():
-        eval_dir = (
-            args.out / f"validation_step_{engine.global_step}"
-        )
+        eval_dir = args.out / f"validation_step_{engine.global_step}"
         eval_dir.mkdir(parents=True, exist_ok=True)
-    stats["validation"] = evaluate(net, train, val, tokenizer, device, eval_dir)
+    stats["validation"] = evaluate(
+        net, train, val, tokenizer, device, eval_dir, teacher=teacher
+    )
+    for key in ("window_rank", "semantic"):
+        if key in stats["validation"]:
+            stats[key] = stats["validation"].pop(key)
+    if device.type == "cuda":
+        stats.update(
+            allocated=torch.cuda.max_memory_allocated(device),
+            reserved=torch.cuda.max_memory_reserved(device),
+        )
     if not engine.train_triple_presentations:
         print(
             "Warning: no observed tri-modal training rows. Check media and annotation release times."
@@ -289,9 +323,10 @@ def run(args):
         from .training.shadow import simulate
 
         stats["shadow"] = simulate(net, val.dataset, tokenizer, device)
-    (args.out / "metrics.json").write_text(
-        json.dumps(stats, indent=2, allow_nan=False)
-    )
+    metrics_path = args.out / "metrics.json"
+    temporary = metrics_path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(stats, indent=2, allow_nan=False))
+    temporary.replace(metrics_path)
     print(
         args.out,
         "online",
@@ -318,15 +353,21 @@ def parse_args():
     )
     src.add_argument("--manifest", type=Path)
     p.add_argument("--out", required=True, type=Path)
-    p.add_argument("--memory", choices=("off", "gate", "liquid"), default="liquid")
+    p.add_argument(
+        "--memory", choices=("off", "gate", "liquid", "dual"), default="liquid"
+    )
     p.add_argument("--policy", choices=("verified", "completed"), default="verified")
     p.add_argument("--layers", type=int, choices=range(1, 7))
     p.add_argument("--cross", type=float, default=0.0)
+    p.add_argument("--max-vram-gib", type=float)
     p.add_argument("--device", choices=("cuda", "cpu"), default="cpu")
     p.add_argument("--steps", type=int, default=4)
     p.add_argument("--small", action="store_true")
+    p.add_argument("--synthetic-manifest", action="store_true")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--tokenizer", type=Path)
+    p.add_argument("--teacher-cache", type=Path)
+    p.add_argument("--frozen-base", type=Path)
     p.add_argument("--shadow", action="store_true")
     p.add_argument("--config", action="append", default=[])
     p.add_argument("--val-every", type=int, default=0)

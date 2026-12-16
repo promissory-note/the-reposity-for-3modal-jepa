@@ -49,18 +49,31 @@ def partners(rows, gap=5.0):
 
 
 @torch.no_grad()
-def training_center(model, train, tokenizer, device):
+def training_center(model, train, tokenizer, device, constants=None):
+    counts = defaultdict(int)
     total, count = 0.0, 0
     for batch in train:
         if set(batch["split"]) != {"train"}:
             raise ValueError("centering requires the training split")
         b = prepare_batch(batch, tokenizer, device, model.config)
+        if constants is not None:
+            obs, valid = descriptors(b["future"])
+            for name, v in obs.items():
+                values = v[valid[name]]
+                constants[name] = constants.get(name, 0.0) + values.double().sum(0)
+                counts[name] += len(values)
         target = model.encode_targets(**b["future"])
         active = target.unified[target.unified_mask].double()
         total += active.sum(0)
         count += len(active)
     if not count:
         raise ValueError("no valid training targets")
+    if constants is not None:
+        for name in list(constants):
+            if counts[name]:
+                constants[name] = (constants[name] / counts[name]).float()
+            else:
+                del constants[name]
     return (total / count).float().cpu()
 
 
@@ -73,9 +86,10 @@ def scores(model, output, values, valid):
 
 
 @torch.no_grad()
-def evaluate(model, train, val, tokenizer, device, folder):
+def evaluate(model, train, val, tokenizer, device, folder, teacher=None):
     model.eval()
-    mu = training_center(model, train, tokenizer, device)
+    constants, semantic, windows = {}, {}, defaultdict(list)
+    mu = training_center(model, train, tokenizer, device, constants)
     rows, pred, target, mask = [], [], [], []
     for batch in val:
         if set(batch["split"]) != {"validation"}:
@@ -86,6 +100,45 @@ def evaluate(model, train, val, tokenizer, device, folder):
         output = model(b["context"], b["future"], compute_loss=False)
         y, valid = descriptors(b["future"])
         full = scores(model, output, y, valid)
+        if teacher is not None:
+            semantic.update(
+                zip(
+                    b["sample_id"],
+                    model.semantic(output.predictions).cpu(),
+                    strict=True,
+                )
+            )
+        for name, latent in output.context.latents.items():
+            count = latent.token_mask.sum(1)
+            vec = latent.shared.float().sum(1) / count[:, None].clamp_min(1)
+            windows[name].append(vec[count > 0].cpu())
+        controls = {}
+        if model.reader is not None and model.reader.read_memory:
+            try:
+                for intervention in ("zero", "reverse"):
+                    model.reader.intervention = intervention
+                    alt = model.predict(output.context)
+                    err = model.observations.errors(
+                        model.observations(alt.unified),
+                        y,
+                        valid,
+                        output.context.joint_mask.any(1),
+                    )
+                    controls[intervention] = (
+                        torch.stack([err[m].nanmean(1) for m in FEATURES], 1).cpu()
+                        - full
+                    )
+            finally:
+                model.reader.intervention = "normal"
+        constant = {
+            m: (v - y[m])
+            .square()
+            .mean(-1)
+            .masked_fill(~valid[m], torch.nan)
+            .nanmean(1)
+            .cpu()
+            for m, v in constants.items()
+        }
         dropped = {}
         for key in FEATURES:
             context = {
@@ -114,6 +167,15 @@ def evaluate(model, train, val, tokenizer, device, folder):
                 )
                 row["target_" + key] = int(valid[key][i].sum())
                 row["mse_" + key] = float(full[i, j]) if valid[key][i].any() else None
+                for test, delta in controls.items():
+                    row["memory_" + test + "_minus_full_" + key] = (
+                        float(delta[i, j]) if torch.isfinite(delta[i, j]) else None
+                    )
+                row["constant_" + key] = (
+                    float(constant[key][i])
+                    if key in constant and torch.isfinite(constant[key][i])
+                    else None
+                )
                 for other, delta in dropped.items():
                     row["drop_" + other + "_to_" + key] = (
                         float(delta[i, j]) if torch.isfinite(delta[i, j]) else None
@@ -148,7 +210,7 @@ def evaluate(model, train, val, tokenizer, device, folder):
         train_mean=mu.numpy(),
         sample_id=[r["sample"] for r in rows],
     )
-    return {
+    report = {
         key: {
             group: group_summary([r[key] for r in rows], [r[group] for r in rows])
             for group in ("participant", "video")
@@ -156,3 +218,14 @@ def evaluate(model, train, val, tokenizer, device, folder):
         for key in rows[0]
         if key not in ("sample", "participant", "video", "t", "partner")
     }
+
+    from ..losses.regularization import effective_rank
+
+    report["window_rank"] = {
+        m: float(effective_rank(torch.cat(v))) for m, v in windows.items()
+    }
+    if teacher is not None:
+        from ..training.teacher import retrieval
+
+        report["semantic"] = retrieval(teacher, semantic)
+    return report

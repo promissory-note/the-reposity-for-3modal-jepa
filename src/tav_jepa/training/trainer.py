@@ -37,6 +37,14 @@ def build_optimizer(
 ) -> torch.optim.Optimizer:
     training = config["training"]
     name = str(training.get("optimizer", "AdamW")).lower()
+    if name == "adamw8bit":
+        from bitsandbytes.optim import AdamW8bit
+
+        return AdamW8bit(
+            list(parameters),
+            lr=float(training["learning_rate"]),
+            weight_decay=float(training["weight_decay"]),
+        )
     if name != "adamw":
         raise ValueError(f"unsupported optimizer: {name}")
     return torch.optim.AdamW(
@@ -93,6 +101,7 @@ class Trainer:
         validation_max_batches: int | None = None,
     ) -> None:
         self.model = model
+        self.teacher = None
         self.decoder = decoder
         self.train_loader = train_loader
         self.validation_loader = validation_loader
@@ -112,9 +121,7 @@ class Trainer:
         if self.caption_source not in {"predicted", "true"}:
             raise ValueError("caption_source must be predicted or true")
         self.modalities = (
-            [str(value) for value in modalities]
-            if modalities is not None
-            else None
+            [str(value) for value in modalities] if modalities is not None else None
         )
         if self.modalities is not None:
             unknown = set(self.modalities) - {"text", "audio", "video"}
@@ -123,9 +130,7 @@ class Trainer:
             if not self.modalities:
                 raise ValueError("at least one modality must be selected")
         self.validation_max_batches = (
-            int(validation_max_batches)
-            if validation_max_batches is not None
-            else None
+            int(validation_max_batches) if validation_max_batches is not None else None
         )
         if self.validation_max_batches is not None and self.validation_max_batches <= 0:
             raise ValueError("validation_max_batches must be positive")
@@ -172,9 +177,7 @@ class Trainer:
         self.optimizer = build_optimizer(parameters, self.config)
         if self.max_steps is None:
             estimated = self.epochs * max(1, len(train_loader))
-            self.total_steps = max(
-                1, estimated // self.gradient_accumulation_steps
-            )
+            self.total_steps = max(1, estimated // self.gradient_accumulation_steps)
         else:
             if self.max_steps <= 0:
                 raise ValueError("max_steps must be positive")
@@ -232,7 +235,9 @@ class Trainer:
             modalities=self.modalities,
         )
         if not bool((prepared["has_context"] & prepared["has_future"]).all()):
-            raise ValueError("empty window after masking, check media paths and timestamps")
+            raise ValueError(
+                "empty window after masking, check media paths and timestamps"
+            )
         if not bool(prepared["training_eligible"].all()):
             raise PermissionError(
                 "training batch contains records without explicit training approval"
@@ -273,11 +278,22 @@ class Trainer:
         ):
             if self.freeze_jepa:
                 with torch.no_grad():
-                    output = self.model(
-                        prepared["context"], prepared["future"]
-                    )
+                    output = self.model(prepared["context"], prepared["future"])
             else:
                 output = self.model(prepared["context"], prepared["future"])
+            if self.teacher is not None:
+                from .teacher import training_labels
+
+                labels = training_labels(
+                    self.teacher, prepared["sample_id"], self.device
+                )
+                terms = self.model.semantic.losses(output, labels)
+                output.loss.update(terms)
+                for key, value in terms.items():
+                    output.loss["total"] = (
+                        output.loss["total"]
+                        + self.config["hades"].get(key, 0.05) * value
+                    )
             loss = output.loss["total"]
             metrics = {
                 key: float(value.detach().cpu())
@@ -325,18 +341,28 @@ class Trainer:
             return metrics
         return self._apply_optimizer_step(metrics)
 
-    def _apply_optimizer_step(
-        self, metrics: Mapping[str, float]
-    ) -> dict[str, float]:
+    def _apply_optimizer_step(self, metrics: Mapping[str, float]) -> dict[str, float]:
         metrics = dict(metrics)
         if self.scaler.is_enabled():
             self.scaler.unscale_(self.optimizer)
-        parameters = [p for group in self.optimizer.param_groups for p in group["params"]]
+        parameters = [
+            p for group in self.optimizer.param_groups for p in group["params"]
+        ]
         correction = self.gradient_accumulation_steps / self._accumulated_micro_steps
         if correction != 1.0:
             for param in parameters:
                 if param.grad is not None:
                     param.grad.mul_(correction)
+        if self.config.get("hades"):
+            for m, projection in self.model.projections.items():
+                norms = [
+                    p.grad.detach().float().norm()
+                    for p in projection.shared_head.parameters()
+                    if p.grad is not None
+                ]
+                metrics["grad_shared_" + m] = (
+                    float(torch.stack(norms).norm()) if norms else 0.0
+                )
         total_norm = torch.nn.utils.clip_grad_norm_(
             parameters, self.gradient_clip_norm, error_if_nonfinite=False
         )
@@ -372,12 +398,14 @@ class Trainer:
             self.global_step += 1
         elapsed = max(
             time.perf_counter()
-            - (self._step_start if self._step_start is not None else time.perf_counter()),
+            - (
+                self._step_start
+                if self._step_start is not None
+                else time.perf_counter()
+            ),
             1e-9,
         )
-        metrics["learning_rate"] = float(
-            self.optimizer.param_groups[0]["lr"]
-        )
+        metrics["learning_rate"] = float(self.optimizer.param_groups[0]["lr"])
         metrics["step_time_ms"] = elapsed * 1000.0
         metrics["samples_per_second"] = self._step_samples / elapsed
         if self.device.type == "cuda":
@@ -498,9 +526,7 @@ class Trainer:
         if not self.epoch_history:
             self.epoch_history.append(self._validate(max(0, epoch)))
         train_csv = self.output_dir / "diagnostics" / "train_metrics.csv"
-        validation_csv = (
-            self.output_dir / "diagnostics" / "validation_metrics.csv"
-        )
+        validation_csv = self.output_dir / "diagnostics" / "validation_metrics.csv"
         plot_path = None
         if train_csv.is_file():
             plot_path = plot_training_curves(
@@ -526,12 +552,8 @@ class Trainer:
                 + decoder_parameters,
             },
             "checkpoints": {
-                "last": str(
-                    self.output_dir / "checkpoints" / "last.pt"
-                ),
-                "best": str(
-                    self.output_dir / "checkpoints" / "best.pt"
-                ),
+                "last": str(self.output_dir / "checkpoints" / "last.pt"),
+                "best": str(self.output_dir / "checkpoints" / "best.pt"),
             },
             "training_curves": str(plot_path) if plot_path else None,
         }
@@ -647,7 +669,9 @@ class Trainer:
             self._save("last.pt", max(0, epoch), {"interrupted": True})
 
         if interrupted:
-            final_validation = dict(self.epoch_history[-1]) if self.epoch_history else {}
+            final_validation = (
+                dict(self.epoch_history[-1]) if self.epoch_history else {}
+            )
         elif last_validated_step != self.global_step or not self.epoch_history:
             final_validation = self._validate(max(0, epoch))
             self.epoch_history.append(dict(final_validation))

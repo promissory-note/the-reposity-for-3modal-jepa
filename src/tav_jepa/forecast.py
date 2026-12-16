@@ -26,6 +26,8 @@ def forecast(
         raise ValueError("no observations")
     pred = result.predictions
     output = {"predictions": pred}
+    if world.semantic is not None:
+        output["semantic"] = world.semantic(pred)
     if world.observations is not None:
         output["observations"] = world.observations(pred.unified)
     if native_lm is not None:

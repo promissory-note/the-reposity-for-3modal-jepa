@@ -1,0 +1,66 @@
+{
+  "tie=False,white=False": {
+    "training_bins": 80,
+    "validation_contexts": 68,
+    "forecast": {
+      "single_labels": 15,
+      "seen": 13,
+      "classes": 7,
+      "macro_recall": 0.0
+    },
+    "training_mean": {
+      "single_labels": 15,
+      "seen": 13,
+      "classes": 7,
+      "macro_recall": 0.0
+    }
+  },
+  "tie=False,white=True": {
+    "training_bins": 80,
+    "validation_contexts": 68,
+    "forecast": {
+      "single_labels": 15,
+      "seen": 13,
+      "classes": 7,
+      "macro_recall": 0.14285714285714285
+    },
+    "training_mean": {
+      "single_labels": 15,
+      "seen": 13,
+      "classes": 7,
+      "macro_recall": 0.14285714285714285
+    }
+  },
+  "tie=True,white=False": {
+    "training_bins": 80,
+    "validation_contexts": 68,
+    "forecast": {
+      "single_labels": 15,
+      "seen": 13,
+      "classes": 7,
+      "macro_recall": 0.0
+    },
+    "training_mean": {
+      "single_labels": 15,
+      "seen": 13,
+      "classes": 7,
+      "macro_recall": 0.0
+    }
+  },
+  "tie=True,white=True": {
+    "training_bins": 80,
+    "validation_contexts": 68,
+    "forecast": {
+      "single_labels": 15,
+      "seen": 13,
+      "classes": 7,
+      "macro_recall": 0.07142857142857142
+    },
+    "training_mean": {
+      "single_labels": 15,
+      "seen": 13,
+      "classes": 7,
+      "macro_recall": 0.14285714285714285
+    }
+  }
+}

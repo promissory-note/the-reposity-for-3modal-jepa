@@ -1,4 +1,17 @@
-# TAV-JEPA-C · 预测时序与三模态实验版 v2
+# TAV-JEPA-C · HADES v3
+
+[交给 OpenCode 的训练任务书](OPENCODE_TRAINING.md) · [算法、云端实验和限制](reports/HADES_V3.md)
+
+本分支基于 `c767752`，保留原三模态 JEPA 的历史输入和 EMA 目标，新增冻结文字教师、分路防塌缩、动态模态读取、快慢液态状态、低显存增量训练和有预算的架构搜索。默认脚本只读训练及验证清单，原始 EPIC 视频须在本地。已有 Git LFS 权重仍在原路径。下面两条可在 CPU 上先检查流程，第二条需要下载无记忆权重。
+
+```bash
+bash scripts/train_hades.sh check
+bash scripts/train_hades.sh probe
+```
+
+以下保留 v2 及更早版本的历史说明，当前训练以本页顶部任务书为准。
+
+## TAV-JEPA-C · 预测时序与三模态实验版 v2
 
 [表征塌缩诊断与 18 次合成数据结果](reports/collapse/README.md)
 

@@ -41,9 +41,7 @@ def restore_rng_state(state: Mapping[str, Any] | None) -> None:
     if "torch" in state:
         torch.set_rng_state(state["torch"].cpu())
     if "cuda" in state and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(
-            [value.cpu() for value in state["cuda"]]
-        )
+        torch.cuda.set_rng_state_all([value.cpu() for value in state["cuda"]])
 
 
 def save_checkpoint(
@@ -91,7 +89,9 @@ def save_checkpoint(
         "rng_state": capture_rng_state(),
         "metrics": dict(metrics) if metrics is not None else {},
     }
-    torch.save(payload, target)
+    tmp = target.with_suffix(".tmp")
+    torch.save(payload, tmp)
+    tmp.replace(target)
     return target
 
 

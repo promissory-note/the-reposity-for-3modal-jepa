@@ -1,0 +1,13 @@
+# Apply after causal_v2.yaml. Leave the EMA target definition unchanged.
+hades:
+  routing: dynamic
+  prior: [1.0, 1.0, 1.0]  # text, audio, video
+  floor: 0.10
+  read_history: true
+  window_weight: 0.02
+  queue_size: 128
+  semantic_source: both
+  semantic_past: 0.05
+  semantic_future: 0.05
+loss:
+  modality_weights: {text: 1.0, audio: 1.0, video: 1.0}

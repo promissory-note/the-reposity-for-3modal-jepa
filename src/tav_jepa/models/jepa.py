@@ -9,6 +9,7 @@ from torch import Tensor, nn
 from .audio_encoder import AudioEncoder
 from .base import EncoderOutput, masked_zero
 from .dynamics import TimeMemory
+from .hades import HorizonReader, SemanticHead, WindowQueue
 from .observations import ObservationHeads, descriptors
 from .ema import TargetEncoderBank
 from .fusion import MODALITY_ORDER, SharedFusionTransformer
@@ -29,7 +30,14 @@ from .transformer_utils import (
 from .video_encoder import VideoEncoder
 
 CONTEXT_KEYS = {
-    "text": {"input_ids", "attention_mask", "type_ids", "language_ids", "time_values", "positions"},
+    "text": {
+        "input_ids",
+        "attention_mask",
+        "type_ids",
+        "language_ids",
+        "time_values",
+        "positions",
+    },
     "audio": {"mel", "attention_mask", "frame_times", "positions", "frame_positions"},
     "video": {"frames", "attention_mask", "frame_times", "positions"},
 }
@@ -70,12 +78,8 @@ class JepaCore(nn.Module):
         self.context_action_condition = bool(
             model.get("context_action_condition", False)
         )
-        self.context_action_mode = str(
-            model.get("context_action_mode", "token")
-        )
-        self.context_action_dropout = float(
-            model.get("context_action_dropout", 0.0)
-        )
+        self.context_action_mode = str(model.get("context_action_mode", "token"))
+        self.context_action_dropout = float(model.get("context_action_dropout", 0.0))
         if not 0.0 <= self.context_action_dropout < 1.0:
             raise ValueError("context_action_dropout must be in [0, 1)")
         if self.context_action_mode not in {"token", "film", "both"}:
@@ -86,7 +90,9 @@ class JepaCore(nn.Module):
             self.action_verb_embedding = nn.Embedding(verb_vocab, int(model["d_model"]))
             self.action_noun_embedding = nn.Embedding(noun_vocab, int(model["d_model"]))
             self.action_norm = nn.LayerNorm(int(model["d_model"]))
-            self.action_projection = nn.Linear(int(model["d_model"]), int(model["d_model"]))
+            self.action_projection = nn.Linear(
+                int(model["d_model"]), int(model["d_model"])
+            )
             self.action_film = (
                 nn.Linear(int(model["d_model"]), 2 * int(model["d_model"]))
                 if self.context_action_mode in {"film", "both"}
@@ -111,18 +117,12 @@ class JepaCore(nn.Module):
         self.d_private = int(model["d_private"])
         self.num_future_queries = int(model["future_queries"])
         self.alignment_bins = int(model["alignment_bins"])
-        self.future_spatial_tokens = int(
-            model.get("future_spatial_tokens", 1)
-        )
+        self.future_spatial_tokens = int(model.get("future_spatial_tokens", 1))
         if self.future_spatial_tokens <= 0:
             raise ValueError("future_spatial_tokens must be positive")
-        if (
-            self.num_future_queries
-            != self.alignment_bins * self.future_spatial_tokens
-        ):
+        if self.num_future_queries != self.alignment_bins * self.future_spatial_tokens:
             raise ValueError(
-                "future_queries must equal "
-                "alignment_bins * future_spatial_tokens"
+                "future_queries must equal alignment_bins * future_spatial_tokens"
             )
         if encoders is None:
             encoder_mapping: dict[str, nn.Module] = {
@@ -136,10 +136,7 @@ class JepaCore(nn.Module):
             encoder_mapping = dict(encoders)
         self.encoders = nn.ModuleDict(encoder_mapping)
         self.projections = nn.ModuleDict(
-            {
-                name: ModalityProjection.from_config(config)
-                for name in MODALITY_ORDER
-            }
+            {name: ModalityProjection.from_config(config) for name in MODALITY_ORDER}
         )
         self.fusion = SharedFusionTransformer.from_config(config)
         self.unified_fusion_weights = {
@@ -160,21 +157,15 @@ class JepaCore(nn.Module):
             mode=str(model.get("shared_predictor_mode", "joint")),
             recurrent_loops=int(model.get("shared_predictor_loops", 1)),
         )
-        self.target_fusion_mode = str(
-            model.get("target_fusion_mode", "fixed")
-        )
+        self.target_fusion_mode = str(model.get("target_fusion_mode", "fixed"))
         if self.target_fusion_mode not in {"fixed", "adaptive"}:
-            raise ValueError(
-                "target_fusion_mode must be 'fixed' or 'adaptive'"
-            )
+            raise ValueError("target_fusion_mode must be 'fixed' or 'adaptive'")
         self.target_fusion_temperature = float(
             model.get("target_fusion_temperature", 1.0)
         )
         if self.target_fusion_temperature <= 0:
             raise ValueError("target_fusion_temperature must be positive")
-        self.target_fusion_prior = bool(
-            model.get("target_fusion_prior", False)
-        )
+        self.target_fusion_prior = bool(model.get("target_fusion_prior", False))
         self.residual_target = bool(model.get("residual_target", False))
         if self.residual_target and self.shared_predictor.mode != "unified":
             raise ValueError("residual_target requires unified predictor mode")
@@ -195,20 +186,15 @@ class JepaCore(nn.Module):
             }
         )
         self.target_encoder = TargetEncoderBank(self.encoders, self.projections)
-        target_video_pe = str(
-            model.get("video_target_position_encoding", "same")
-        )
+        target_video_pe = str(model.get("video_target_position_encoding", "same"))
         if target_video_pe != "same":
             if not hasattr(self.target_encoder.encoders["video"], "position_encoding"):
                 raise ValueError("target video encoder has no position_encoding")
             if target_video_pe not in {"index", "continuous", "none"}:
                 raise ValueError(
-                    "video_target_position_encoding must be "
-                    "same/index/continuous/none"
+                    "video_target_position_encoding must be same/index/continuous/none"
                 )
-            self.target_encoder.encoders["video"].position_encoding = (
-                target_video_pe
-            )
+            self.target_encoder.encoders["video"].position_encoding = target_video_pe
         self.register_buffer(
             "future_positions",
             future_slot_positions(self.alignment_bins).repeat_interleave(
@@ -221,18 +207,57 @@ class JepaCore(nn.Module):
         self.criterion = JepaLoss.from_config(config)
         self.sync_target()
         mode = model.get("time_memory", "off")
-        self.observation_weight = float(config["loss"].get("observation", 0.))
-        self.cross_weight = float(config["loss"].get("cross", 0.))
+        self.observation_weight = float(config["loss"].get("observation", 0.0))
+        self.cross_weight = float(config["loss"].get("cross", 0.0))
         self.observations = None
         if self.observation_weight or self.cross_weight:
-            if self.shared_predictor.mode != "unified" or self.num_future_queries != 4 or self.ar_rollout:
-                raise ValueError("observable targets require four unified parallel queries")
+            if (
+                self.shared_predictor.mode != "unified"
+                or self.num_future_queries != 4
+                or self.ar_rollout
+            ):
+                raise ValueError(
+                    "observable targets require four unified parallel queries"
+                )
             self.observations = ObservationHeads(self.d_model)
         # Construct optional parameters last, without perturbing sampler/dropout RNG.
         with torch.random.fork_rng(devices=[]):
             self.memory = None if mode == "off" else TimeMemory(self.d_model, mode)
         if self.memory is not None:
             self.memory_gain = nn.Parameter(torch.zeros(1, 1, self.d_model))
+
+        v3 = config.get("hades", {})
+        self.reader = self.semantic = self.window_queue = None
+        self.window_weight = float(v3.get("window_weight", 0))
+        self.activation_checkpoint = config.get("runtime", {}).get(
+            "gradient_checkpointing", False
+        )
+        if v3:
+            if (
+                self.shared_predictor.mode != "unified"
+                or self.ar_rollout
+                or self.num_future_queries != 4
+            ):
+                raise ValueError("HADES requires four parallel unified queries")
+            with torch.random.fork_rng(devices=[]):
+                if v3.get("routing", "off") != "off" or (
+                    self.memory is not None and v3.get("read_history")
+                ):
+                    self.reader = HorizonReader(
+                        self.d_model, v3, self.memory is not None
+                    )
+            with torch.random.fork_rng(devices=[]):
+                if v3.get("teacher_dim"):
+                    self.semantic = SemanticHead(self.d_model, self.d_private, v3)
+            if self.window_weight:
+                self.window_queue = WindowQueue(self.d_model, v3.get("queue_size", 128))
+
+    def _read(self, pred, latents):
+        if self.reader is None:
+            return pred
+        return self.reader(
+            pred, latents, self.memory, getattr(self, "memory_gain", None)
+        )
 
     @classmethod
     def from_config(cls, config: Mapping[str, Any]) -> "JepaCore":
@@ -241,6 +266,15 @@ class JepaCore(nn.Module):
     def train(self, mode: bool = True) -> "JepaCore":
         super().train(mode)
         self.target_encoder.eval()
+        if getattr(self, "frozen_base", False):
+            for module in (
+                self.encoders,
+                self.projections,
+                self.fusion,
+                self.shared_predictor,
+                self.private_predictors,
+            ):
+                module.eval()
         return self
 
     def _call_encoder(
@@ -288,9 +322,7 @@ class JepaCore(nn.Module):
                     and positions.shape[0] == output.token_mask.shape[0]
                     and output.token_mask.shape[1] % positions.shape[1] == 0
                 ):
-                    factor = (
-                        output.token_mask.shape[1] // positions.shape[1]
-                    )
+                    factor = output.token_mask.shape[1] // positions.shape[1]
                     positions = (
                         positions.unsqueeze(-1)
                         .expand(-1, -1, factor)
@@ -336,7 +368,18 @@ class JepaCore(nn.Module):
                 encoder = self.encoders[modality]
                 projection = self.projections[modality]
             with torch.set_grad_enabled(torch.is_grad_enabled() and not use_target):
-                output = self._call_encoder(modality, bundle, encoder)
+                if self.activation_checkpoint and self.training and not use_target:
+                    from torch.utils.checkpoint import checkpoint
+
+                    output = checkpoint(
+                        self._call_encoder,
+                        modality,
+                        bundle,
+                        encoder,
+                        use_reentrant=False,
+                    )
+                else:
+                    output = self._call_encoder(modality, bundle, encoder)
                 latents[modality] = projection(output)
         if not latents:
             raise ValueError("at least one modality must be provided")
@@ -359,53 +402,51 @@ class JepaCore(nn.Module):
                 (batch, time_steps), dtype=torch.bool, device=frames.device
             )
         if time_steps < 2:
-            return torch.zeros(
-                (batch, 4), dtype=frames.dtype, device=frames.device
-            )
+            return torch.zeros((batch, 4), dtype=frames.dtype, device=frames.device)
         diff = (frames[:, 1:] - frames[:, :-1]).abs().mean(dim=(2, 3, 4))
         diff_mask = attention_mask[:, 1:] & attention_mask[:, :-1]
         counts = diff_mask.to(frames.dtype).sum(dim=1).clamp_min(1.0)
         mean_diff = (diff * diff_mask).sum(dim=1) / counts
-        variance = (
-            (diff - mean_diff.unsqueeze(1)).pow(2) * diff_mask
-        ).sum(dim=1) / counts
+        variance = ((diff - mean_diff.unsqueeze(1)).pow(2) * diff_mask).sum(
+            dim=1
+        ) / counts
         std_diff = variance.clamp_min(0.0).sqrt()
         frame_counts = attention_mask.to(frames.dtype).sum(dim=1).clamp_min(1.0)
-        brightness = (
-            frames.mean(dim=(2, 3, 4)) * attention_mask
-        ).sum(dim=1) / frame_counts
-        spatial_std = (
-            frames.std(dim=(2, 3, 4)) * attention_mask
-        ).sum(dim=1) / frame_counts
-        features = torch.stack(
-            [mean_diff, std_diff, brightness, spatial_std], dim=-1
-        )
+        brightness = (frames.mean(dim=(2, 3, 4)) * attention_mask).sum(
+            dim=1
+        ) / frame_counts
+        spatial_std = (frames.std(dim=(2, 3, 4)) * attention_mask).sum(
+            dim=1
+        ) / frame_counts
+        features = torch.stack([mean_diff, std_diff, brightness, spatial_std], dim=-1)
         return torch.nan_to_num(features)
 
     def _memory(self, latents):
         fusion = self.fusion(latents)
-        if self.memory is None:
+        if self.memory is None or (self.reader is not None and self.reader.read_memory):
             return fusion.joint, fusion.joint_mask
         history, valid = self.memory(latents)
         index = torch.arange(history.size(1), device=history.device)
-        last = (valid.long()*index).amax(1)
+        last = (valid.long() * index).amax(1)
         summary = history[torch.arange(len(history), device=history.device), last]
         # Start exactly at the memory-free function. Never dilute fusion with padding.
-        return fusion.joint + self.memory_gain.tanh().to(summary) * summary[:, None], fusion.joint_mask
+        return fusion.joint + self.memory_gain.tanh().to(summary) * summary[
+            :, None
+        ], fusion.joint_mask
 
     def _observable_loss(self, context, predictions, future):
         # Leave out an entire stream BEFORE any cross-modal fusion. Reuse only unimodal features.
         y, mask = descriptors(future)
         outputs = self.observations(predictions.unified)
         errors = self.observations.errors(outputs, y, mask, context.joint_mask.any(1))
-        zero = predictions.unified.sum()*0.
+        zero = predictions.unified.sum() * 0.0
         full, cross = [], []
         result = {}
         for name, err in errors.items():
             valid = mask[name] & context.joint_mask.any(1, keepdim=True)
             if valid.any():
                 full.append(err[valid].mean())
-                result["obs_"+name] = full[-1]
+                result["obs_" + name] = full[-1]
             others = {k: z for k, z in context.latents.items() if k != name}
             if not self.cross_weight or not others:
                 continue
@@ -415,8 +456,13 @@ class JepaCore(nn.Module):
                 z = self.shared_predictor(memory, active, self.future_positions)
                 if self.residual_target:
                     z = z + self._context_anchor(JepaContext(others, memory, active))
-                cross.append(F.mse_loss(self.observations[name](z)[pairs].float(), y[name][pairs]))
-                result["cross_"+name] = cross[-1]
+                z = self._read(z, others)
+                cross.append(
+                    F.mse_loss(
+                        self.observations[name](z)[pairs].float(), y[name][pairs]
+                    )
+                )
+                result["cross_" + name] = cross[-1]
         result["observation"] = torch.stack(full).mean() if full else zero
         result["cross"] = torch.stack(cross).mean() if cross else zero
         return result
@@ -462,9 +508,7 @@ class JepaCore(nn.Module):
                 joint = joint * (1.0 + gamma.unsqueeze(1)) + beta.unsqueeze(1)
             if self.context_action_mode in {"token", "both"}:
                 joint = torch.cat((joint, action_vector.unsqueeze(1)), dim=1)
-                joint_mask = torch.cat(
-                    (joint_mask, action_valid.unsqueeze(1)), dim=1
-                )
+                joint_mask = torch.cat((joint_mask, action_valid.unsqueeze(1)), dim=1)
         return JepaContext(
             latents=latents,
             joint=joint,
@@ -482,7 +526,10 @@ class JepaCore(nn.Module):
         if verb_ids.ndim != 2:
             raise ValueError("action ids must be [B, A]")
         if self.training and self.context_action_dropout > 0:
-            keep = torch.rand(mask.shape, device=mask.device) >= self.context_action_dropout
+            keep = (
+                torch.rand(mask.shape, device=mask.device)
+                >= self.context_action_dropout
+            )
             mask = mask & keep
         verb = self.action_verb_embedding(verb_ids.masked_fill(~mask, 0))
         noun = self.action_noun_embedding(noun_ids.masked_fill(~mask, 0))
@@ -515,6 +562,7 @@ class JepaCore(nn.Module):
             )
             if self.residual_target:
                 unified = unified + self._context_anchor(context)
+            unified = self._read(unified, context.latents)
             shared: dict[str, Tensor] = {}
         else:
             shared = self.shared_predictor(
@@ -561,9 +609,7 @@ class JepaCore(nn.Module):
         memory = context.joint
         memory_mask = context.joint_mask
         predictions: list[Tensor] = []
-        anchor = (
-            self._context_anchor(context) if self.residual_target else None
-        )
+        anchor = self._context_anchor(context) if self.residual_target else None
         future_embedding = (
             self.ar_future_embedding.to(device=device, dtype=dtype)
             if self.ar_future_embedding is not None
@@ -586,9 +632,7 @@ class JepaCore(nn.Module):
             hidden = predictor.decode(query, memory, memory_mask)
             hidden = predictor.output_norm(predictor.output_head(hidden))
             valid = memory_mask.any(dim=1)
-            hidden = masked_zero(
-                hidden, valid.unsqueeze(1).expand(-1, hidden.shape[1])
-            )
+            hidden = masked_zero(hidden, valid.unsqueeze(1).expand(-1, hidden.shape[1]))
             if anchor is not None:
                 hidden = hidden + anchor
             predictions.append(hidden)
@@ -599,9 +643,7 @@ class JepaCore(nn.Module):
                 memory_mask = torch.cat(
                     (
                         memory_mask,
-                        torch.ones(
-                            (batch_size, 1), dtype=torch.bool, device=device
-                        ),
+                        torch.ones((batch_size, 1), dtype=torch.bool, device=device),
                     ),
                     dim=1,
                 )
@@ -663,44 +705,28 @@ class JepaCore(nn.Module):
     ) -> tuple[Tensor, Tensor]:
         first = next(iter(shared.values()))
         if self.target_fusion_mode == "adaptive":
-            present = [
-                modality
-                for modality in MODALITY_ORDER
-                if modality in shared
-            ]
+            present = [modality for modality in MODALITY_ORDER if modality in shared]
             targets = torch.stack(
                 [
-                    F.normalize(
-                        shared[modality].float(), dim=-1, eps=1e-6
-                    )
+                    F.normalize(shared[modality].float(), dim=-1, eps=1e-6)
                     for modality in present
                 ],
                 dim=0,
             )
-            target_masks = torch.stack(
-                [masks[modality] for modality in present], dim=0
-            )
+            target_masks = torch.stack([masks[modality] for modality in present], dim=0)
             counts = target_masks.sum(dim=0)
             valid = counts > 0
-            mean = (
-                (targets * target_masks.unsqueeze(-1).to(targets.dtype)).sum(
-                    dim=0
-                )
-                / counts.clamp_min(1).unsqueeze(-1).to(targets.dtype)
-            )
-            scores = (
-                (targets * mean.unsqueeze(0)).sum(dim=-1)
-                / self.target_fusion_temperature
-            )
+            mean = (targets * target_masks.unsqueeze(-1).to(targets.dtype)).sum(
+                dim=0
+            ) / counts.clamp_min(1).unsqueeze(-1).to(targets.dtype)
+            scores = (targets * mean.unsqueeze(0)).sum(
+                dim=-1
+            ) / self.target_fusion_temperature
             if self.target_fusion_prior:
                 prior = torch.tensor(
                     [
                         max(
-                            float(
-                                self.unified_fusion_weights.get(
-                                    modality, 1.0
-                                )
-                            ),
+                            float(self.unified_fusion_weights.get(modality, 1.0)),
                             1e-6,
                         )
                         for modality in present
@@ -710,27 +736,20 @@ class JepaCore(nn.Module):
                 )
                 scores = scores + prior.log().view(-1, 1, 1)
             scores = scores.masked_fill(~target_masks, float("-inf"))
-            scores = torch.where(
-                valid.unsqueeze(0), scores, torch.zeros_like(scores)
-            )
+            scores = torch.where(valid.unsqueeze(0), scores, torch.zeros_like(scores))
             weights = torch.softmax(scores, dim=0)
             weights = weights * target_masks.to(weights.dtype)
             fused = (weights.unsqueeze(-1) * targets).sum(dim=0)
             return fused.to(first.dtype), valid
         fused = torch.zeros_like(first)
-        weights = torch.zeros(
-            first.shape[:2], dtype=first.dtype, device=first.device
-        )
+        weights = torch.zeros(first.shape[:2], dtype=first.dtype, device=first.device)
         for modality in MODALITY_ORDER:
             if modality not in shared:
                 continue
             mask = masks[modality]
             weight = float(self.unified_fusion_weights.get(modality, 1.0))
             normalized = F.normalize(shared[modality].float(), dim=-1, eps=1e-6)
-            fused = (
-                fused
-                + weight * normalized * mask.unsqueeze(-1).to(fused.dtype)
-            )
+            fused = fused + weight * normalized * mask.unsqueeze(-1).to(fused.dtype)
             weights = weights + weight * mask.to(weights.dtype)
         fused = fused / weights.clamp_min(1e-6).unsqueeze(-1)
         unified_mask = weights > 0
@@ -778,10 +797,21 @@ class JepaCore(nn.Module):
                 context_output,
                 context_modality_valid=context_modality_valid,
             )
+            if self.window_queue is not None and self.training:
+                with torch.autocast(
+                    device_type=context_output.joint.device.type, enabled=False
+                ):
+                    loss["window_reg"] = self.window_queue(context_output.latents)
+                    loss["total"] = (
+                        loss["total"] + self.window_weight * loss["window_reg"]
+                    )
             if self.observations is not None:
                 loss.update(self._observable_loss(context_output, predictions, future))
-                loss["total"] = (loss["total"] + self.observation_weight*loss["observation"]
-                                 + self.cross_weight*loss["cross"])
+                loss["total"] = (
+                    loss["total"]
+                    + self.observation_weight * loss["observation"]
+                    + self.cross_weight * loss["cross"]
+                )
         return JepaOutput(
             context=context_output,
             predictions=predictions,
@@ -799,14 +829,14 @@ class JepaCore(nn.Module):
         return self.target_encoder.target_parameter_count()
 
     def ema_update(self, decay: float | None = None) -> None:
+        if getattr(self, "frozen_base", False):
+            return
         value = (
             float(self.config["training"]["ema_decay"])
             if decay is None
             else float(decay)
         )
-        self.target_encoder.ema_update(
-            self.encoders, self.projections, value
-        )
+        self.target_encoder.ema_update(self.encoders, self.projections, value)
 
     @torch.no_grad()
     def sync_target(self) -> None:
