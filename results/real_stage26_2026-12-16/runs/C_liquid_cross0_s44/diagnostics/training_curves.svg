@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450">
+<rect width="100%" height="100%" fill="white"/>
+<line x1="50" y1="400" x2="750" y2="400" stroke="#333"/>
+<line x1="50" y1="50" x2="50" y2="400" stroke="#333"/>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="50.0,362.3 150.0,379.8 250.0,384.2 350.0,387.4 450.0,388.9 550.0,389.7 650.0,389.8 750.0,389.4"/>
+<text x="490" y="50" font-size="12" fill="#1f77b4">val/loss_private</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="50.0,400.0 150.0,400.0 250.0,400.0 350.0,400.0 450.0,400.0 550.0,400.0 650.0,400.0 750.0,400.0"/>
+<text x="490" y="68" font-size="12" fill="#d62728">val/loss_shared</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2" points="50.0,50.0 150.0,155.7 250.0,204.7 350.0,231.1 450.0,246.2 550.0,259.7 650.0,264.5 750.0,260.1"/>
+<text x="490" y="86" font-size="12" fill="#2ca02c">val/loss_total</text>
+<text x="300" y="25" font-size="16" fill="#111">TAV-JEPA C v0.1 training</text>
+</svg>
