@@ -8,7 +8,7 @@
   - `rich_eval_validation/report.json`, `rows.jsonl` (80 windows, rich metrics)
   - `rich_eval_test/report.json`, `rows.jsonl` (372 windows, locked final test; scale runs only)
 
-Excluded from git: checkpoints/model weights (~71–178 MB each, see report §8), large latent `.npz` files, raw videos/audio caches.
+Model weights: selected 1000-step checkpoints are in `models/` via Git LFS (`A_off_cross0_1000_s42/best.pt`, `C_liquid_cross0_1000_s42/best.pt`). Other checkpoints/model.pt, large latent `.npz` files, raw videos/audio caches are excluded.
 
 Re-run rich eval:
 ```bash

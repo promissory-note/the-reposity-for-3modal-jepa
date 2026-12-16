@@ -148,4 +148,4 @@ test 上 liquid 均值略好约 1.4–1.5%，但 s44 反向；与 validation 结
 - 审计：`reports/REAL_DATA_AUDIT.json`、`reports/REAL_DATA_DECODE_AUDIT.json`
 - 结果汇总：`reports/real_ablation_summary.{json,md}`、`reports/real_scale_summary.{json,md}`
 - 精简结果包：`results/real_stage26_2026-12-16/`（各 run 的 metrics/诊断 CSV/rich eval 报告，不含大权重）
-- 本地完整权重：`runs/real_scale/*/checkpoints/best.pt`（约 178MB/个，超过 GitHub 单文件 100MB 限制，未直接提交；可用 Git LFS/Release 上传）
+- 模型权重：已通过 Git LFS 上传两个 1000-step 选中权重至 `results/real_stage26_2026-12-16/models/{A_off_cross0_1000_s42,C_liquid_cross0_1000_s42}/best.pt`（约 175–178MB/个，含 optimizer 状态；本地完整权重仍在 `runs/real_scale/*/checkpoints/best.pt`）
