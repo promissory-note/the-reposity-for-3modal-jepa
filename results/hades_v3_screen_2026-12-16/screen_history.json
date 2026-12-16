@@ -1,0 +1,499 @@
+{
+  "inputs": {
+    "manifest": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1",
+    "steps": 400,
+    "policy": "completed",
+    "low_vram": true,
+    "vram_gib": 7.2,
+    "torch": "2.13.0+cu132",
+    "controller": "49e23c0f28a931170330360b9d5b1431c5af0dd798d8e7103e5b97b606f896ac",
+    "teacher": "794c43882e266351c37062eb310b7aefc5db0fd1dc497f1ec2f46aad758face7",
+    "code": "72082a0b25448ae677b13b94e539c91355d5210db6ff0313247c7c051006b43d",
+    "confirm": null
+  },
+  "benchmark": {
+    "learned": 0.6623075926463948,
+    "rotate": 0.6377329314371076,
+    "random": 0.7010772270607386
+  },
+  "neural_ranking": false,
+  "rows": [
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 0,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1402.3020574000002,
+      "reserved": 780140544,
+      "validation": 0.09487027774426948,
+      "semantic": null,
+      "score": 1.0,
+      "errors": [
+        0.8382992193102837,
+        0.03614235870126221,
+        0.027617579306199874
+      ],
+      "rank": {
+        "text": 1.9056237936019897,
+        "audio": 9.228171348571777,
+        "video": 3.3396666049957275
+      },
+      "eligible": true,
+      "ratios": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 1,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1461.8235241660004,
+      "reserved": 780140544,
+      "validation": 0.09484428808575979,
+      "semantic": {
+        "single_labels": 17,
+        "seen": 15,
+        "classes": 7,
+        "macro_recall": 0.0
+      },
+      "score": 0.9986622031319667,
+      "errors": [
+        0.8384181792537371,
+        0.03618300799539106,
+        0.027471758585630193
+      ],
+      "rank": {
+        "text": 1.869803547859192,
+        "audio": 8.82187271118164,
+        "video": 3.285783052444458
+      },
+      "eligible": true,
+      "ratios": [
+        1.0001419063035168,
+        1.0011246995378702,
+        0.9947200035545133
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 2,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1474.323110729998,
+      "reserved": 780140544,
+      "validation": 0.09466076135911324,
+      "semantic": {
+        "single_labels": 17,
+        "seen": 15,
+        "classes": 7,
+        "macro_recall": 0.17857142857142858
+      },
+      "score": 0.9963191518676601,
+      "errors": [
+        0.8369804084300995,
+        0.036250924767443425,
+        0.02727309994365054
+      ],
+      "rank": {
+        "text": 1.8694381713867188,
+        "audio": 8.912558555603027,
+        "video": 3.3136379718780518
+      },
+      "eligible": true,
+      "ratios": [
+        0.9984268017316427,
+        1.0030038456282995,
+        0.9875268082430382
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 3,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1498.7727981169992,
+      "reserved": 780140544,
+      "validation": 0.09442388901349019,
+      "semantic": {
+        "single_labels": 17,
+        "seen": 15,
+        "classes": 7,
+        "macro_recall": 0.14285714285714285
+      },
+      "score": 0.9943906340983654,
+      "errors": [
+        0.8343964278697967,
+        0.03617569459084835,
+        0.02725593150696821
+      ],
+      "rank": {
+        "text": 3.3718714714050293,
+        "audio": 8.842034339904785,
+        "video": 3.3385472297668457
+      },
+      "eligible": true,
+      "ratios": [
+        0.9953443933256934,
+        1.0009223495860269,
+        0.9869051593833759
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 4,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1439.088567374998,
+      "reserved": 780140544,
+      "validation": 0.0946157155317013,
+      "semantic": {
+        "single_labels": 17,
+        "seen": 15,
+        "classes": 7,
+        "macro_recall": 0.047619047619047616
+      },
+      "score": 0.9987346113064114,
+      "errors": [
+        0.8350589960813523,
+        0.03608959076443204,
+        0.027659808551133782
+      ],
+      "rank": {
+        "text": 3.3825578689575195,
+        "audio": 8.804716110229492,
+        "video": 3.343721628189087
+      },
+      "eligible": true,
+      "ratios": [
+        0.9961347653030175,
+        0.9985399974233469,
+        1.0015290711928697
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 0,
+        "balanced": 1,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1279.3687546440015,
+      "reserved": 780140544,
+      "validation": 0.09454211753586099,
+      "semantic": null,
+      "score": 1.002272816016698,
+      "errors": [
+        0.8352711608012516,
+        0.03650475967830668,
+        0.027628724393434823
+      ],
+      "rank": {
+        "text": 1.8529536724090576,
+        "audio": 8.775968551635742,
+        "video": 3.5419342517852783
+      },
+      "eligible": true,
+      "ratios": [
+        0.9963878547906516,
+        1.010027042784892,
+        1.0004035504745503
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 0,
+        "balanced": 0,
+        "routing": 1,
+        "regularize": 0,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1527.7744665799983,
+      "reserved": 780140544,
+      "validation": 0.0949962199010231,
+      "semantic": null,
+      "score": 1.047264270302663,
+      "errors": [
+        0.8213259299596151,
+        0.03701481864597924,
+        0.02960535845960732
+      ],
+      "rank": {
+        "text": 2.0477521419525146,
+        "audio": 8.93121337890625,
+        "video": 3.3023030757904053
+      },
+      "eligible": false,
+      "ratios": [
+        0.9797527076732416,
+        1.0241395408619682,
+        1.0719751405931948
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 0,
+        "balanced": 0,
+        "routing": 2,
+        "regularize": 0,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1440.580419676,
+      "reserved": 780140544,
+      "validation": 0.09693015348856097,
+      "semantic": null,
+      "score": 1.1206812239011035,
+      "errors": [
+        0.8332353591918945,
+        0.03737199265785791,
+        0.03095973685849458
+      ],
+      "rank": {
+        "text": 2.0002362728118896,
+        "audio": 9.582165718078613,
+        "video": 3.6860573291778564
+      },
+      "eligible": false,
+      "ratios": [
+        0.993959364387151,
+        1.0340219620628346,
+        1.1210155863133313
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 0,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 1,
+        "memory": 0,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1360.4673513169982,
+      "reserved": 782237696,
+      "validation": 0.09463246361766424,
+      "semantic": null,
+      "score": 0.9968839286225792,
+      "errors": [
+        0.8367736404140791,
+        0.03617436857894063,
+        0.027385204301767604
+      ],
+      "rank": {
+        "text": 1.9149059057235718,
+        "audio": 8.603373527526855,
+        "video": 3.362847089767456
+      },
+      "eligible": true,
+      "ratios": [
+        0.9981801499261089,
+        1.000885661003561,
+        0.9915859749380677
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 0,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 1,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1559.9313747849956,
+      "reserved": 786432000,
+      "validation": 0.09516549806834923,
+      "semantic": null,
+      "score": 1.0039084014725301,
+      "errors": [
+        0.8394106368223827,
+        0.03633287811858787,
+        0.027759203440682206
+      ],
+      "rank": {
+        "text": 1.9211509227752686,
+        "audio": 8.673201560974121,
+        "video": 3.3196845054626465
+      },
+      "eligible": true,
+      "ratios": [
+        1.0013258004856707,
+        1.0052713609230768,
+        1.0051280430088432
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 0,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 2,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1632.8600601969956,
+      "reserved": 786432000,
+      "validation": 0.09510993628107288,
+      "semantic": null,
+      "score": 1.0024452344239503,
+      "errors": [
+        0.8393270884950956,
+        0.03619695333246556,
+        0.027744593178956875
+      ],
+      "rank": {
+        "text": 1.9030234813690186,
+        "audio": 8.54716682434082,
+        "video": 3.284946918487549
+      },
+      "eligible": true,
+      "ratios": [
+        1.0012261363975234,
+        1.0015105442247034,
+        1.004599022649624
+      ]
+    },
+    {
+      "protocol": "89dbc004c66ca9e09b032229dd757fa3dfbbf2cf0b7418e359a7d20802382b65",
+      "split": "validation",
+      "design": {
+        "teacher": 0,
+        "balanced": 0,
+        "routing": 0,
+        "regularize": 0,
+        "memory": 3,
+        "depth": 4,
+        "cross": 0
+      },
+      "seed": 42,
+      "operator": "screen",
+      "features": null,
+      "shadow": null,
+      "elapsed": 1720.8325997889988,
+      "reserved": 788529152,
+      "validation": 0.09499586476702933,
+      "semantic": null,
+      "score": 1.0032288582227773,
+      "errors": [
+        0.8375290145476658,
+        0.03632735281285864,
+        0.027769113114724558
+      ],
+      "rank": {
+        "text": 1.897396206855774,
+        "audio": 8.60605525970459,
+        "video": 3.329583168029785
+      },
+      "eligible": true,
+      "ratios": [
+        0.9990812292975155,
+        1.005118484743221,
+        1.0054868606275955
+      ]
+    }
+  ],
+  "teacher_interaction": 0.006687028472352696
+}

@@ -12,3 +12,4 @@ data/raw
 logs/
 
 !results/real_stage26_2026-12-16/models/**/*.pt
+!results/hades_v3_screen_2026-12-16/models/**/*.pt
