@@ -1,0 +1,7 @@
+# Real-data overlay for TAV-JEPA-C stage26 (offline completed policy + read-only video cache).
+data:
+  annotation_policy: completed
+  processing:
+    video_cache: /home/promissory/Documents/TAV-JEPA-C/data/processed/cache/stage26_video_windows.pt
+paths:
+  tokenizer_model: data/processed/stage17_epic_tokenizer.model

@@ -188,6 +188,11 @@ class Trainer:
         self.start_epoch = 0
         self.best_validation_loss = float("inf")
         self.epoch_history: list[dict[str, float]] = []
+        self.micro_batches = 0
+        self.train_presentations = 0
+        self.train_triple_presentations = 0
+        self.skipped_optimizer_steps = 0
+        self.loss_nonfinite_micro_batches = 0
         self.output_dir.mkdir(parents=True, exist_ok=True)
         diagnostics_dir = self.output_dir / "diagnostics"
         self.logger = MetricLogger(
@@ -298,8 +303,21 @@ class Trainer:
             self._step_start = time.perf_counter()
             self._step_samples = 0
         loss, metrics, _ = self._compute_loss(prepared)
+        if not bool(torch.isfinite(loss)):
+            self.loss_nonfinite_micro_batches += 1
+            metrics["loss_nonfinite"] = 1.0
+            if self._accumulated_micro_steps == 0:
+                self._step_start = None
+                self._step_samples = 0
+            return metrics
         scaled_loss = loss / float(self.gradient_accumulation_steps)
         self.scaler.scale(scaled_loss).backward()
+        self.micro_batches += 1
+        self.train_presentations += int(prepared["training_eligible"].shape[0])
+        if "triple_modal_observed" in prepared:
+            self.train_triple_presentations += int(
+                prepared["triple_modal_observed"].sum()
+            )
         self._step_samples += int(prepared["training_eligible"].shape[0])
         self._accumulated_micro_steps += 1
         self._last_metrics = dict(metrics)
@@ -319,14 +337,34 @@ class Trainer:
             for param in parameters:
                 if param.grad is not None:
                     param.grad.mul_(correction)
-        torch.nn.utils.clip_grad_norm_(parameters, self.gradient_clip_norm,
-                                       error_if_nonfinite=not self.scaler.is_enabled())
+        total_norm = torch.nn.utils.clip_grad_norm_(
+            parameters, self.gradient_clip_norm, error_if_nonfinite=False
+        )
+        norm_value = (
+            float(total_norm.detach().cpu())
+            if torch.is_tensor(total_norm)
+            else float(total_norm)
+        )
+        metrics["grad_norm"] = norm_value
+        if not math.isfinite(norm_value):
+            self.optimizer.zero_grad(set_to_none=True)
+            if self.scaler.is_enabled():
+                self.scaler.update()
+            metrics["step_skipped"] = 1.0
+            metrics["grad_nonfinite"] = 1.0
+            self.skipped_optimizer_steps += 1
+            self._accumulated_micro_steps = 0
+            self._step_start = None
+            self._step_samples = 0
+            return metrics
         old_scale = self.scaler.get_scale()
         self.scaler.step(self.optimizer)
         self.scaler.update()
         self.optimizer.zero_grad(set_to_none=True)
         skipped = self.scaler.get_scale() < old_scale
         metrics["step_skipped"] = float(skipped)
+        if skipped:
+            self.skipped_optimizer_steps += 1
         if not skipped:
             self.scheduler.step()
             if not self.freeze_jepa:
@@ -494,6 +532,173 @@ class Trainer:
                 "best": str(
                     self.output_dir / "checkpoints" / "best.pt"
                 ),
+            },
+            "training_curves": str(plot_path) if plot_path else None,
+        }
+        self.logger.close()
+        return summary
+
+    def _validation_metric(self, validation: Mapping[str, Any]) -> float:
+        key = "loss_total"
+        if self.caption_weight > 0:
+            key = f"caption_{self.caption_source}_loss"
+        return float(
+            validation.get(
+                key,
+                validation.get(
+                    "loss_total", validation.get("predicted_total", float("inf"))
+                ),
+            )
+        )
+
+    def fit_steps(
+        self,
+        validation_every: int | None = None,
+        early_stop_patience: int | None = None,
+    ) -> dict[str, Any]:
+        """Train up to ``max_steps`` with periodic validation, best/last saves and recovery."""
+        if self.max_steps is None:
+            raise ValueError("fit_steps requires max_steps")
+        if validation_every is not None and validation_every <= 0:
+            raise ValueError("validation_every must be positive")
+        if early_stop_patience is not None and early_stop_patience < 0:
+            raise ValueError("early_stop_patience must be non-negative")
+        if self.global_step == 0 and self.start_epoch == 0:
+            seed_everything(int(self.config["project"].get("seed", 42)))
+        epoch = max(0, self.start_epoch) - 1
+        last_validated_step = -1
+        validations_without_improvement = 0
+        early_stopped = False
+        interrupted = False
+        stop = False
+
+        def validate(epoch_index: int) -> bool:
+            nonlocal last_validated_step, validations_without_improvement, early_stopped
+            validation = self._validate(epoch_index)
+            last_validated_step = self.global_step
+            self.epoch_history.append(dict(validation))
+            validation_loss = self._validation_metric(validation)
+            if validation_loss < self.best_validation_loss:
+                self.best_validation_loss = validation_loss
+                validations_without_improvement = 0
+                self._save("best.pt", epoch_index, validation)
+            else:
+                validations_without_improvement += 1
+            self._save("last.pt", epoch_index, validation)
+            if (
+                early_stop_patience
+                and validations_without_improvement >= early_stop_patience
+            ):
+                early_stopped = True
+                return True
+            return False
+
+        def maybe_validate(epoch_index: int) -> bool:
+            if not validation_every or self.global_step <= 0:
+                return False
+            if self.global_step % validation_every != 0:
+                return False
+            if self.global_step == last_validated_step:
+                return False
+            return validate(epoch_index)
+
+        consecutive_nonfinite = 0
+        try:
+            while not stop and self.global_step < self.total_steps:
+                epoch += 1
+                for raw_batch in self.train_loader:
+                    if self.global_step >= self.total_steps:
+                        stop = True
+                        break
+                    prepared = self._training_batch(raw_batch)
+                    metrics = self.train_step(prepared)
+                    if "loss_nonfinite" in metrics:
+                        consecutive_nonfinite += 1
+                        if consecutive_nonfinite >= 100:
+                            raise FloatingPointError(
+                                "too many consecutive non-finite training losses"
+                            )
+                    else:
+                        consecutive_nonfinite = 0
+                    if self._accumulated_micro_steps == 0:
+                        metrics["epoch"] = float(epoch)
+                        metrics["global_step"] = float(self.global_step)
+                        self.logger.log_train(metrics, self.global_step)
+                        if "loss_nonfinite" in metrics:
+                            continue
+                        if maybe_validate(epoch):
+                            stop = True
+                            break
+                    if self.global_step >= self.total_steps:
+                        stop = True
+                        break
+                if stop:
+                    break
+                flushed = self._flush_accumulation()
+                if flushed is not None:
+                    flushed["epoch"] = float(epoch)
+                    flushed["global_step"] = float(self.global_step)
+                    self.logger.log_train(flushed, self.global_step)
+                    if maybe_validate(epoch):
+                        stop = True
+                        break
+        except KeyboardInterrupt:
+            interrupted = True
+            self._save("last.pt", max(0, epoch), {"interrupted": True})
+
+        if interrupted:
+            final_validation = dict(self.epoch_history[-1]) if self.epoch_history else {}
+        elif last_validated_step != self.global_step or not self.epoch_history:
+            final_validation = self._validate(max(0, epoch))
+            self.epoch_history.append(dict(final_validation))
+            if not interrupted:
+                validation_loss = self._validation_metric(final_validation)
+                if validation_loss < self.best_validation_loss:
+                    self.best_validation_loss = validation_loss
+                    self._save("best.pt", max(0, epoch), final_validation)
+                self._save("last.pt", max(0, epoch), final_validation)
+        else:
+            final_validation = dict(self.epoch_history[-1])
+        if not (self.output_dir / "checkpoints" / "best.pt").exists():
+            self._save("best.pt", max(0, epoch), final_validation)
+
+        train_csv = self.output_dir / "diagnostics" / "train_metrics.csv"
+        validation_csv = self.output_dir / "diagnostics" / "validation_metrics.csv"
+        plot_path = None
+        if train_csv.is_file() and validation_csv.is_file():
+            try:
+                plot_path = plot_training_curves(
+                    train_csv,
+                    validation_csv,
+                    self.output_dir / "diagnostics" / "training_curves.png",
+                )
+            except Exception:
+                plot_path = None
+        summary = {
+            "global_step": self.global_step,
+            "epochs_completed": max(0, epoch + 1),
+            "best_validation_loss": self.best_validation_loss,
+            "last_validation": final_validation,
+            "early_stopped": early_stopped,
+            "interrupted": interrupted,
+            "validations": len(self.epoch_history),
+            "skipped_optimizer_steps": self.skipped_optimizer_steps,
+            "loss_nonfinite_micro_batches": self.loss_nonfinite_micro_batches,
+            "micro_batches": self.micro_batches,
+            "train_presentations": self.train_presentations,
+            "train_triple_presentations": self.train_triple_presentations,
+            "parameters": {
+                "jepa_online": self.model.online_parameter_count(),
+                "ema_target": self.model.target_parameter_count(),
+                "decoder": (
+                    sum(p.numel() for p in self.decoder.parameters())
+                    if self.decoder is not None
+                    else 0
+                ),
+            },
+            "checkpoints": {
+                "last": str(self.output_dir / "checkpoints" / "last.pt"),
+                "best": str(self.output_dir / "checkpoints" / "best.pt"),
             },
             "training_curves": str(plot_path) if plot_path else None,
         }

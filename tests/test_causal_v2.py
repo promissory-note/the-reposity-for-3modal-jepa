@@ -1,4 +1,5 @@
 from copy import deepcopy
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -304,3 +305,173 @@ def test_within_horizon_variation_ignores_slot_template_and_missing_bins():
     x[1, 0, 1] += 0.5
     assert describe(x, mask)["residual_effective_rank"] == pytest.approx(1)
     assert describe(np.ones_like(x), mask)["within_horizon_fraction"] is None
+
+
+def test_time_memory_supports_bf16_autocast():
+    from tav_jepa.models.dynamics import TimeMemory
+
+    for mode in ("gate", "liquid"):
+        memory = TimeMemory(16, mode)
+        x = torch.randn(2, 4, 16)
+        h = torch.zeros_like(x)
+        dt = torch.zeros(2, 4, 1, dtype=torch.float32)
+        with torch.autocast("cpu", dtype=torch.bfloat16):
+            out = memory.update(x, h, dt)
+        assert out.shape == h.shape
+        assert torch.isfinite(out).all()
+
+
+def test_video_cache_adapter_and_dataset_use(setup, tmp_path, monkeypatch):
+    import json
+
+    import numpy as np
+
+    from tav_jepa.config import resolve_path
+    from tav_jepa.data import dataset as dataset_module
+    from tav_jepa.data.demo import demo_files
+    from tav_jepa.data.video_cache import VideoWindowCache, cache_key
+
+    cfg, _, _, _, _ = setup
+    cfg = deepcopy(cfg)
+    manifest = demo_files(tmp_path / "inputs")
+    first = None
+    for line in Path(manifest).read_text().splitlines():
+        row = json.loads(line)
+        if row["split"] == "train":
+            first = row
+            break
+    assert first is not None
+    fps = float(cfg["data"]["video_fps"])
+    width = int(cfg["data"]["video_width"])
+    height = int(cfg["data"]["video_height"])
+    video_path = resolve_path(first["video_path"])
+    entries = {}
+    for mode, start, end in (
+        ("context", first["context_start"], first["context_end"]),
+        ("future", first["future_start"], first["future_end"]),
+    ):
+        n = round((end - start) * fps)
+        entries[
+            cache_key(video_path, start, end, fps, width, height, mode)
+        ] = {
+            "frames": np.full((n, height, width, 3), 7, dtype=np.uint8),
+            "timestamps": start + np.arange(n, dtype=np.float64) / fps,
+            "requested_times": start + np.arange(n, dtype=np.float64) / fps,
+            "width": width,
+            "height": height,
+            "fps": fps,
+            "valid": True,
+            "coverage": 1.0,
+            "missing_indices": [],
+            "reason": None,
+            "source_width": 64,
+            "source_height": 48,
+            "display_width": 64,
+            "display_height": 48,
+            "rotation_degrees": 0,
+            "content_bbox": None,
+            "letterboxed": False,
+            "letterbox_fill": 0,
+        }
+    cache_path = tmp_path / "video_cache.pt"
+    torch.save({"format_version": 1, "cache": entries}, cache_path)
+    cache = VideoWindowCache.load(cache_path)
+    win = cache.lookup(video_path, first["context_start"], first["context_end"], fps, width, height, "context")
+    assert win is not None and win.frames.shape == (round(4 * fps), height, width, 3)
+    assert win.source_size == (64, 48)
+    assert cache.lookup(video_path, first["context_start"], first["context_end"], fps, width, height, "future") is None
+
+    def _forbidden(*args, **kwargs):
+        raise AssertionError("cache hit should avoid raw video decoding")
+
+    monkeypatch.setattr(dataset_module, "decode_video_window", _forbidden)
+    cfg["data"].setdefault("processing", {})["video_cache"] = str(cache_path)
+    ds = dataset_module.TavJepaDataset(manifest, cfg, split="train")
+    assert ds.video_cache is not None
+    sample = ds[0]
+    assert sample["video_context_valid"] and sample["video_future_valid"]
+    assert sample["video_context"].shape == (round(4 * fps), 3, height, width)
+
+
+def test_experiment_unique_output_and_resume_resolution(tmp_path):
+    from tav_jepa.experiment import _resolve_unique_out
+
+    target = tmp_path / "run"
+    out, resume = _resolve_unique_out(target, None)
+    assert out == target and resume is None
+    target.mkdir()
+    out2, _ = _resolve_unique_out(target, None)
+    assert out2 == tmp_path / "run_002"
+    (target / "checkpoints").mkdir()
+    torch.save({"format_version": 1}, target / "checkpoints" / "last.pt")
+    out3, resume3 = _resolve_unique_out(target, "auto")
+    assert out3 == target and resume3 == target / "checkpoints" / "last.pt"
+
+
+def test_fit_steps_checkpoints_early_stop_and_resume(setup, tmp_path):
+    cfg, tr, val, tok, _raw = setup
+    trainer = Trainer(
+        JepaCore(cfg), None, tr, val, tok, cfg, "cpu", tmp_path / "run", max_steps=2
+    )
+    summary = trainer.fit_steps(validation_every=1, early_stop_patience=2)
+    assert summary["global_step"] == 2
+    assert summary["validations"] >= 1
+    assert Path(summary["checkpoints"]["best"]).is_file()
+    assert Path(summary["checkpoints"]["last"]).is_file()
+    assert (tmp_path / "run" / "diagnostics" / "validation_metrics.csv").is_file()
+
+    resumed = Trainer(
+        JepaCore(cfg), None, tr, val, tok, cfg, "cpu", tmp_path / "run2", max_steps=3
+    )
+    resumed.resume(summary["checkpoints"]["last"])
+    assert resumed.global_step == 2
+    summary2 = resumed.fit_steps(validation_every=1, early_stop_patience=2)
+    assert summary2["global_step"] == 3
+    assert Path(summary2["checkpoints"]["last"]).is_file()
+
+    stopped = Trainer(
+        JepaCore(cfg), None, tr, val, tok, cfg, "cpu", tmp_path / "run3", max_steps=10
+    )
+    stopped._validate = lambda epoch: {"loss_total": 1.0}
+    summary3 = stopped.fit_steps(validation_every=1, early_stop_patience=1)
+    assert summary3["early_stopped"] is True
+    assert summary3["global_step"] == 2
+
+
+def test_nonfinite_loss_is_skipped(setup, tmp_path):
+    cfg, tr, val, tok, _raw = setup
+    trainer = Trainer(
+        JepaCore(cfg), None, tr, val, tok, cfg, "cpu", tmp_path / "run", max_steps=1
+    )
+    prepared = trainer._training_batch(next(iter(tr)))
+    bad_loss = torch.tensor(float("nan"), requires_grad=True)
+    trainer._compute_loss = Mock(return_value=(bad_loss, {"total": float("nan")}, None))
+    metrics = trainer.train_step(prepared)
+    assert metrics["loss_nonfinite"] == 1.0
+    assert trainer.global_step == 0
+    assert trainer.loss_nonfinite_micro_batches == 1
+    assert trainer._accumulated_micro_steps == 0
+    trainer.logger.close()
+
+
+def test_real_report_evaluate_split_and_training_summary(setup, tmp_path):
+    import json
+
+    from tav_jepa.evaluation.real_report import evaluate_split, training_summary
+
+    cfg, tr, val, tok, _raw = setup
+    model = JepaCore(cfg).eval()
+    folder = tmp_path / "eval"
+    report = evaluate_split(model, tr, val, tok, "cpu", folder, split="validation")
+    assert report["split"] == "validation"
+    assert report["windows"] == len(val.dataset)
+    for key in ("U", "C_train", "cosine", "mse"):
+        assert report["metrics"][key]["macro"] is not None
+    assert report["collapse"]["target"]["effective_rank"] >= 0
+    assert len(report["horizons"]) == 4
+    assert (folder / "rows.jsonl").is_file() and (folder / "latents.npz").is_file()
+    metrics = tmp_path / "metrics.json"
+    metrics.write_text(json.dumps({"steps": 4, "train_seconds": 1.0, "best_validation_loss": 0.5, "early_stopped": False, "config": {"model": {"time_memory": "liquid"}, "loss": {"cross": 0.0}, "project": {"seed": 42}}}))
+    summary = training_summary(metrics)
+    assert summary["steps"] == 4
+    assert summary["config_memory"] == "liquid"

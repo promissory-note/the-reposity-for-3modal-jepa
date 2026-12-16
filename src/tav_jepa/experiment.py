@@ -1,6 +1,8 @@
 """Bounded train/validation run using the repository's actual JepaCore and Trainer."""
 
 import argparse
+import copy
+import gc
 import json
 import time
 from pathlib import Path
@@ -8,12 +10,13 @@ from pathlib import Path
 import torch
 
 from .config import load_config, resolve_path
-from .data.dataset import TavJepaDataset, make_dataloader
+from .data.dataset import TavJepaDataset, collate, make_dataloader
 from .data.demo import demo_files
 from .data.text_tokenizer import load_text_tokenizer
 from .evaluation.paired import evaluate
 from .models import JepaCore
 from .training import Trainer, seed_everything
+from .training.batch import prepare_batch
 from .training.checkpoint import file_sha256
 
 
@@ -34,11 +37,121 @@ def loaders(path, config):
     if paths(train) & paths(val):
         raise ValueError("media shared across splits")
     batch_size = config["training"]["batch_size"]
+    workers = int(config.get("runtime", {}).get("num_workers", 0))
     generator = torch.Generator().manual_seed(config["project"]["seed"])
     return (
-        make_dataloader(train, batch_size, shuffle=True, generator=generator),
-        make_dataloader(val, batch_size, shuffle=False),
+        make_dataloader(
+            train, batch_size, shuffle=True, generator=generator, num_workers=workers
+        ),
+        make_dataloader(val, batch_size, shuffle=False, num_workers=workers),
     )
+
+
+def _resolve_unique_out(out: Path, resume):
+    out = Path(out)
+    resume_path = None
+    if resume:
+        if resume == "auto":
+            resume_path = out / "checkpoints" / "last.pt"
+            if not resume_path.is_file():
+                raise FileNotFoundError(resume_path)
+            return out, resume_path
+        resume_path = Path(resume)
+        if not resume_path.is_file():
+            raise FileNotFoundError(resume_path)
+        same_dir = (out / "checkpoints" / "last.pt").is_file() and (
+            resume_path.resolve()
+            == (out / "checkpoints" / "last.pt").resolve()
+        )
+        if same_dir:
+            return out, resume_path
+    if not out.exists():
+        return out, resume_path
+    for index in range(2, 1000):
+        candidate = out.parent / f"{out.name}_{index:03d}"
+        if not candidate.exists():
+            return candidate, resume_path
+    raise FileExistsError(out)
+
+
+def _amp_settings(cfg, device):
+    runtime = cfg.get("runtime", {})
+    use_amp = bool(runtime.get("mixed_precision", False)) and device.type == "cuda"
+    if not use_amp:
+        return False, torch.float32
+    if bool(runtime.get("prefer_bf16", True)) and torch.cuda.is_bf16_supported():
+        return True, torch.bfloat16
+    return True, torch.float16
+
+
+def _probe_peak(cfg, tokenizer, train_ds, device, batch_size, use_amp, amp_dtype):
+    if len(train_ds) < batch_size:
+        return None
+    probe_cfg = copy.deepcopy(cfg)
+    probe_cfg["training"]["batch_size"] = batch_size
+    raw = collate([train_ds[i] for i in range(batch_size)])
+    prepared = prepare_batch(raw, tokenizer, device, probe_cfg)
+    net = None
+    try:
+        net = JepaCore(probe_cfg).to(device)
+        net.train()
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats(device)
+        with torch.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
+            output = net(prepared["context"], prepared["future"])
+            loss = output.loss["total"] if isinstance(output.loss, dict) else output.loss
+        loss.backward()
+        peak = int(torch.cuda.max_memory_allocated(device))
+        return peak
+    except torch.cuda.OutOfMemoryError:
+        return None
+    finally:
+        del net, prepared, raw
+        gc.collect()
+        torch.cuda.empty_cache()
+
+
+def auto_tune_batch(cfg, tokenizer, manifest, device):
+    training = cfg["training"]
+    configured_batch = int(training["batch_size"])
+    configured_accum = int(training.get("gradient_accumulation_steps", 1))
+    effective = configured_batch * configured_accum
+    train_ds = TavJepaDataset(manifest, cfg, split="train")
+    use_amp, amp_dtype = _amp_settings(cfg, device)
+    total_mem = int(torch.cuda.get_device_properties(device).total_memory)
+    candidates = []
+    value = configured_batch
+    while value >= 1:
+        candidates.append(value)
+        value //= 2
+    chosen = None
+    peak = None
+    for batch in candidates:
+        peak = _probe_peak(
+            cfg, tokenizer, train_ds, device, batch, use_amp, amp_dtype
+        )
+        if peak is not None and peak <= int(total_mem * 0.85):
+            chosen = batch
+            break
+    if chosen is None:
+        if peak is None:
+            raise RuntimeError("CUDA OOM even with micro-batch 1")
+        chosen = 1
+    accum = max(1, int(round(effective / chosen)))
+    training["batch_size"] = chosen
+    training["gradient_accumulation_steps"] = accum
+    return {
+        "enabled": True,
+        "configured_micro_batch": configured_batch,
+        "configured_accum": configured_accum,
+        "effective_batch": effective,
+        "selected_micro_batch": chosen,
+        "selected_accum": accum,
+        "probe_peak_allocated_mib": None if peak is None else round(peak / 1024**2, 1),
+        "gpu_total_mib": round(total_mem / 1024**2, 1),
+        "use_amp": use_amp,
+        "amp_dtype": str(amp_dtype).replace("torch.", ""),
+    }
 
 
 def run(args):
@@ -46,11 +159,14 @@ def run(args):
     device = torch.device(args.device)
     if device.type == "cpu":
         torch.set_num_threads(1)
-    cfg = load_config(
+    overrides = [
         "configs/stage26_jepa_26m.yaml",
         "configs/causal_v2.yaml",
-        "configs/cpu_smoke.yaml" if args.small else None,
-    )
+        *list(args.config or []),
+    ]
+    if args.small:
+        overrides.append("configs/cpu_smoke.yaml")
+    cfg = load_config(*overrides)
     cfg["project"]["seed"] = args.seed
     cfg["model"]["time_memory"] = args.memory
     cfg["loss"]["cross"] = args.cross
@@ -59,14 +175,44 @@ def run(args):
     cfg["data"]["annotation_policy"] = args.policy
     if args.tokenizer:
         cfg["paths"]["tokenizer_model"] = str(args.tokenizer.resolve())
+    if args.num_workers is not None:
+        cfg.setdefault("runtime", {})["num_workers"] = int(args.num_workers)
+    use_amp, amp_dtype = _amp_settings(cfg, device)
+    amp_info = {
+        "use_amp": use_amp,
+        "dtype": str(amp_dtype).replace("torch.", ""),
+    }
     tokenizer = load_text_tokenizer(cfg)
     if (
         tokenizer.vocab_size > cfg["data"]["vocab_size"]
         or tokenizer.pad_id != cfg["model"]["text_pad_token_id"]
     ):
         raise ValueError("tokenizer does not match config")
-    args.out.mkdir(exist_ok=False, parents=True)
-    path = args.manifest or demo_files(args.out / "generated")
+    out_dir, resume_path = _resolve_unique_out(args.out, args.resume)
+    args.out = out_dir
+    args.out.mkdir(parents=True, exist_ok=resume_path is not None)
+    if args.manifest is not None:
+        path = args.manifest
+    else:
+        demo_dir = args.out / "generated"
+        existing_demo = demo_dir / "demo.jsonl"
+        if resume_path is not None and existing_demo.is_file():
+            path = existing_demo
+        else:
+            path = demo_files(demo_dir)
+    auto_batch_info = {
+        "enabled": False,
+        "selected_micro_batch": int(cfg["training"]["batch_size"]),
+        "selected_accum": int(cfg["training"].get("gradient_accumulation_steps", 1)),
+        "use_amp": use_amp,
+        "amp_dtype": str(amp_dtype).replace("torch.", ""),
+    }
+    auto_requested = bool(
+        args.auto_batch or cfg.get("runtime", {}).get("auto_batch_size", False)
+    )
+    if device.type == "cuda" and auto_requested:
+        auto_batch_info = auto_tune_batch(cfg, tokenizer, path, device)
+        seed_everything(args.seed)
     train, val = loaders(path, cfg)
     net = JepaCore(cfg).to(device)
     engine = Trainer(
@@ -82,36 +228,24 @@ def run(args):
         manifest_path=path,
         max_steps=args.steps,
     )
+    if resume_path is not None:
+        engine.resume(resume_path)
     started = time.perf_counter()
-    micro = 0
-    presentations = triples = 0
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
-    try:
-        while engine.global_step < args.steps:
-            for batch in train:
-                prepared = engine._training_batch(batch)
-                presentations += len(prepared["sample_id"])
-                triples += int(prepared["triple_modal_observed"].sum())
-                metrics = engine.train_step(prepared)
-                micro += 1
-                if micro > (args.steps + 10) * engine.gradient_accumulation_steps:
-                    raise FloatingPointError("repeated skipped steps")
-                if engine._accumulated_micro_steps == 0:
-                    engine.logger.log_train(dict(step=engine.global_step, **metrics))
-                if engine.global_step == args.steps:
-                    break
-    finally:
-        engine.logger.close()
+    summary = engine.fit_steps(
+        validation_every=args.val_every or None,
+        early_stop_patience=args.early_stop_patience or None,
+    )
     elapsed = time.perf_counter() - started
     stats = {
         "train_seconds": elapsed,
         "steps": engine.global_step,
-        "micro_batches": micro,
-        "train_presentations": presentations,
-        "train_triple_presentations": triples,
+        "micro_batches": engine.micro_batches,
+        "train_presentations": engine.train_presentations,
+        "train_triple_presentations": engine.train_triple_presentations,
         "seed": args.seed,
-        "synthetic": args.demo,
+        "synthetic": bool(args.demo),
         "device": str(device),
         "torch": str(torch.__version__),
         "online": net.online_parameter_count(),
@@ -119,6 +253,15 @@ def run(args):
         "manifest": file_sha256(path),
         "tokenizer": file_sha256(tokenizer.model_path),
         "config": cfg,
+        "auto_batch": auto_batch_info,
+        "amp": amp_info,
+        "resumed_from": str(resume_path) if resume_path else None,
+        "train_summary": summary,
+        "checkpoints": summary["checkpoints"],
+        "best_validation_loss": summary["best_validation_loss"],
+        "early_stopped": summary["early_stopped"],
+        "skipped_optimizer_steps": summary["skipped_optimizer_steps"],
+        "loss_nonfinite_micro_batches": summary["loss_nonfinite_micro_batches"],
     }
     if device.type == "cuda":
         stats.update(
@@ -131,8 +274,14 @@ def run(args):
     )
     if net.memory is not None:
         stats["gain_abs_mean"] = float(net.memory_gain.detach().tanh().abs().mean())
-    stats["validation"] = evaluate(net, train, val, tokenizer, device, args.out)
-    if not triples:
+    eval_dir = args.out
+    if (eval_dir / "validation.jsonl").exists():
+        eval_dir = (
+            args.out / f"validation_step_{engine.global_step}"
+        )
+        eval_dir.mkdir(parents=True, exist_ok=True)
+    stats["validation"] = evaluate(net, train, val, tokenizer, device, eval_dir)
+    if not engine.train_triple_presentations:
         print(
             "Warning: no observed tri-modal training rows. Check media and annotation release times."
         )
@@ -140,13 +289,21 @@ def run(args):
         from .training.shadow import simulate
 
         stats["shadow"] = simulate(net, val.dataset, tokenizer, device)
-    (args.out / "metrics.json").write_text(json.dumps(stats, indent=2, allow_nan=False))
+    (args.out / "metrics.json").write_text(
+        json.dumps(stats, indent=2, allow_nan=False)
+    )
     print(
         args.out,
         "online",
         stats["online"],
         "MSE",
         stats["validation"]["mse"]["participant"]["macro"],
+        "step",
+        stats["steps"],
+        "best_val",
+        stats["best_validation_loss"],
+        "early_stopped",
+        stats["early_stopped"],
     )
     return stats
 
@@ -171,9 +328,17 @@ def parse_args():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--tokenizer", type=Path)
     p.add_argument("--shadow", action="store_true")
+    p.add_argument("--config", action="append", default=[])
+    p.add_argument("--val-every", type=int, default=0)
+    p.add_argument("--early-stop-patience", type=int, default=0)
+    p.add_argument("--resume", type=str, default=None)
+    p.add_argument("--num-workers", type=int, default=None)
+    p.add_argument("--auto-batch", action="store_true")
     args = p.parse_args()
     if not 0 <= args.cross <= 1 or args.steps < 1:
         p.error("invalid steps or cross weight")
+    if args.val_every < 0 or args.early_stop_patience < 0:
+        p.error("validation/early-stop values must be non-negative")
     return args
 
 

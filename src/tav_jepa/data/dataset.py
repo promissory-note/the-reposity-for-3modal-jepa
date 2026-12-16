@@ -4,6 +4,7 @@ from torch.utils.data import DataLoader, Dataset, default_collate
 from ..config import load_config, resolve_path
 from .audio_processor import compute_log_mel, decode_audio_window
 from .manifest import assert_training_eligible, load_manifest, select_audio_path
+from .video_cache import get_video_cache
 from .video_processor import decode_video_window
 
 
@@ -25,6 +26,15 @@ class TavJepaDataset(Dataset):
         ]
         if require_training_license:
             assert_training_eligible(self.records)
+        cache_name = (
+            self.config["data"].get("processing", {}).get("video_cache")
+            or self.config["data"].get("video_cache")
+        )
+        self.video_cache = None
+        if cache_name:
+            cache_path = resolve_path(cache_name)
+            if cache_path.is_file():
+                self.video_cache = get_video_cache(cache_path)
 
     def __len__(self):
         return len(self.records)
@@ -38,18 +48,31 @@ class TavJepaDataset(Dataset):
             k: sample[k]
             for k in ("context_start", "context_end", "future_start", "future_end")
         }
+        video_path = _path(record.video_path) if record.video_valid else None
         for side in ("context", "future"):
             start, end = sample[side + "_start"], sample[side + "_end"]
-            v = decode_video_window(
-                _path(record.video_path) if record.video_valid else None,
-                start,
-                end,
-                cfg["video_fps"],
-                cfg["video_width"],
-                cfg["video_height"],
-                side,
-                processing["min_video_coverage"],
-            )
+            v = None
+            if video_path is not None and self.video_cache is not None:
+                v = self.video_cache.lookup(
+                    video_path,
+                    start,
+                    end,
+                    cfg["video_fps"],
+                    cfg["video_width"],
+                    cfg["video_height"],
+                    side,
+                )
+            if v is None:
+                v = decode_video_window(
+                    video_path,
+                    start,
+                    end,
+                    cfg["video_fps"],
+                    cfg["video_width"],
+                    cfg["video_height"],
+                    side,
+                    processing["min_video_coverage"],
+                )
             a = decode_audio_window(
                 _path(select_audio_path(record)) if record.audio_valid else None,
                 start,

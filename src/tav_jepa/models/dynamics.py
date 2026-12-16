@@ -21,14 +21,20 @@ class TimeMemory(nn.Module):
     def mapping(self, x, initial, guess, dt):
         """Picard map for the optional implicit-solver benchmark."""
         drive, log_rate = self.fields(torch.cat((x, guess), -1)).chunk(2, -1)
+        dtype = initial.dtype
         w = (F.softplus(log_rate.float() + 1.0) + 0.05) * dt.float()
-        return torch.lerp(initial, drive.tanh(), (w / (1 + w)).to(initial))
+        return torch.lerp(
+            initial, drive.tanh().to(dtype), (w / (1 + w)).to(dtype)
+        )
 
     def update(self, x, h, dt):
         if self.mode == "liquid":
             return self.mapping(x, h, h, dt)
         drive, logits = self.fields(torch.cat((x, h), -1)).chunk(2, -1)
-        return torch.lerp(h, drive.tanh(), logits.sigmoid())
+        dtype = h.dtype
+        return torch.lerp(
+            h, drive.tanh().to(dtype), logits.sigmoid().to(dtype)
+        )
 
     def forward(self, latents):
         first = next(iter(latents.values())).shared

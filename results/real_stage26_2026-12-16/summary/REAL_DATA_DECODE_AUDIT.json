@@ -1,0 +1,404 @@
+{
+  "config": {
+    "policy": "completed",
+    "video_cache": "/home/promissory/Documents/TAV-JEPA-C/data/processed/cache/stage26_video_windows.pt"
+  },
+  "batch_stats": {
+    "train": {
+      "windows": 421,
+      "context_text": 353,
+      "context_audio": 421,
+      "context_video": 421,
+      "future_text": 90,
+      "future_audio": 421,
+      "future_video": 421,
+      "has_context": 421,
+      "has_future": 421,
+      "triple_modal_observed": 79,
+      "training_eligible": 421,
+      "video_audio_pretrain_eligible": 421,
+      "text_supervision_available": 90,
+      "triple_modal_training_eligible": 79,
+      "decoder_supervision_eligible": 90,
+      "ratios": {
+        "context_text_ratio": 0.838479809976247,
+        "context_audio_ratio": 1.0,
+        "context_video_ratio": 1.0,
+        "future_text_ratio": 0.21377672209026127,
+        "future_audio_ratio": 1.0,
+        "future_video_ratio": 1.0,
+        "has_context_ratio": 1.0,
+        "has_future_ratio": 1.0,
+        "triple_modal_observed_ratio": 0.1876484560570071,
+        "training_eligible_ratio": 1.0,
+        "video_audio_pretrain_eligible_ratio": 1.0,
+        "text_supervision_available_ratio": 0.21377672209026127,
+        "triple_modal_training_eligible_ratio": 0.1876484560570071,
+        "decoder_supervision_eligible_ratio": 0.21377672209026127
+      }
+    },
+    "validation": {
+      "windows": 80,
+      "context_text": 68,
+      "context_audio": 80,
+      "context_video": 80,
+      "future_text": 17,
+      "future_audio": 80,
+      "future_video": 80,
+      "has_context": 80,
+      "has_future": 80,
+      "triple_modal_observed": 15,
+      "training_eligible": 80,
+      "video_audio_pretrain_eligible": 80,
+      "text_supervision_available": 17,
+      "triple_modal_training_eligible": 15,
+      "decoder_supervision_eligible": 17,
+      "ratios": {
+        "context_text_ratio": 0.85,
+        "context_audio_ratio": 1.0,
+        "context_video_ratio": 1.0,
+        "future_text_ratio": 0.2125,
+        "future_audio_ratio": 1.0,
+        "future_video_ratio": 1.0,
+        "has_context_ratio": 1.0,
+        "has_future_ratio": 1.0,
+        "triple_modal_observed_ratio": 0.1875,
+        "training_eligible_ratio": 1.0,
+        "video_audio_pretrain_eligible_ratio": 1.0,
+        "text_supervision_available_ratio": 0.2125,
+        "triple_modal_training_eligible_ratio": 0.1875,
+        "decoder_supervision_eligible_ratio": 0.2125
+      }
+    },
+    "test": {
+      "windows": 372,
+      "context_text": 319,
+      "context_audio": 372,
+      "context_video": 372,
+      "future_text": 123,
+      "future_audio": 372,
+      "future_video": 372,
+      "has_context": 372,
+      "has_future": 372,
+      "triple_modal_observed": 111,
+      "training_eligible": 372,
+      "video_audio_pretrain_eligible": 372,
+      "text_supervision_available": 123,
+      "triple_modal_training_eligible": 111,
+      "decoder_supervision_eligible": 123,
+      "ratios": {
+        "context_text_ratio": 0.8575268817204301,
+        "context_audio_ratio": 1.0,
+        "context_video_ratio": 1.0,
+        "future_text_ratio": 0.33064516129032256,
+        "future_audio_ratio": 1.0,
+        "future_video_ratio": 1.0,
+        "has_context_ratio": 1.0,
+        "has_future_ratio": 1.0,
+        "triple_modal_observed_ratio": 0.29838709677419356,
+        "training_eligible_ratio": 1.0,
+        "video_audio_pretrain_eligible_ratio": 1.0,
+        "text_supervision_available_ratio": 0.33064516129032256,
+        "triple_modal_training_eligible_ratio": 0.29838709677419356,
+        "decoder_supervision_eligible_ratio": 0.33064516129032256
+      }
+    }
+  },
+  "audio_decode_all_windows": {
+    "train": {
+      "windows": 421,
+      "context_valid": 421,
+      "future_valid": 421,
+      "context_coverage_min": 1.0,
+      "future_coverage_min": 1.0,
+      "elapsed_seconds": 25.942644714999915
+    },
+    "validation": {
+      "windows": 80,
+      "context_valid": 80,
+      "future_valid": 80,
+      "context_coverage_min": 1.0,
+      "future_coverage_min": 1.0,
+      "elapsed_seconds": 3.4040149530001145
+    },
+    "test": {
+      "windows": 372,
+      "context_valid": 372,
+      "future_valid": 372,
+      "context_coverage_min": 1.0,
+      "future_coverage_min": 1.0,
+      "elapsed_seconds": 18.399333144999673
+    }
+  },
+  "video_cache_stats": {
+    "train": {
+      "windows": 421,
+      "cache_entries_checked": 842,
+      "cache_valid": 842,
+      "coverage_min": 1.0
+    },
+    "validation": {
+      "windows": 80,
+      "cache_entries_checked": 160,
+      "cache_valid": 160,
+      "coverage_min": 1.0
+    },
+    "test": {
+      "windows": 372,
+      "cache_entries_checked": 744,
+      "cache_valid": 744,
+      "coverage_min": 1.0
+    }
+  },
+  "video_direct_decode_spot_check": {
+    "count": 24,
+    "valid": 24,
+    "results": [
+      {
+        "split": "train",
+        "sample_id": "epic_P10_02_000042.000",
+        "video_id": "P10_02",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.127
+      },
+      {
+        "split": "train",
+        "sample_id": "epic_P10_02_000042.000",
+        "video_id": "P10_02",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.423
+      },
+      {
+        "split": "train",
+        "sample_id": "epic_P03_111_000004.000",
+        "video_id": "P03_111",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.017
+      },
+      {
+        "split": "train",
+        "sample_id": "epic_P03_111_000004.000",
+        "video_id": "P03_111",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.269
+      },
+      {
+        "split": "train",
+        "sample_id": "epic_P14_05_000004.000",
+        "video_id": "P14_05",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.479
+      },
+      {
+        "split": "train",
+        "sample_id": "epic_P14_05_000004.000",
+        "video_id": "P14_05",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.225
+      },
+      {
+        "split": "train",
+        "sample_id": "epic_P19_03_000011.000",
+        "video_id": "P19_03",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.016
+      },
+      {
+        "split": "train",
+        "sample_id": "epic_P19_03_000011.000",
+        "video_id": "P19_03",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.013
+      },
+      {
+        "split": "validation",
+        "sample_id": "epic_P07_116_000013.000",
+        "video_id": "P07_116",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.623
+      },
+      {
+        "split": "validation",
+        "sample_id": "epic_P07_116_000013.000",
+        "video_id": "P07_116",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.257
+      },
+      {
+        "split": "validation",
+        "sample_id": "epic_P07_107_000008.000",
+        "video_id": "P07_107",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.57
+      },
+      {
+        "split": "validation",
+        "sample_id": "epic_P07_107_000008.000",
+        "video_id": "P07_107",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.347
+      },
+      {
+        "split": "validation",
+        "sample_id": "epic_P30_01_000006.000",
+        "video_id": "P30_01",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.036
+      },
+      {
+        "split": "validation",
+        "sample_id": "epic_P30_01_000006.000",
+        "video_id": "P30_01",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.018
+      },
+      {
+        "split": "validation",
+        "sample_id": "epic_P29_04_000008.000",
+        "video_id": "P29_04",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.735
+      },
+      {
+        "split": "validation",
+        "sample_id": "epic_P29_04_000008.000",
+        "video_id": "P29_04",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.462
+      },
+      {
+        "split": "test",
+        "sample_id": "epic_P24_08_000005.000",
+        "video_id": "P24_08",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.724
+      },
+      {
+        "split": "test",
+        "sample_id": "epic_P24_08_000005.000",
+        "video_id": "P24_08",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.106
+      },
+      {
+        "split": "test",
+        "sample_id": "epic_P35_109_000004.000",
+        "video_id": "P35_109",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.071
+      },
+      {
+        "split": "test",
+        "sample_id": "epic_P35_109_000004.000",
+        "video_id": "P35_109",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.113
+      },
+      {
+        "split": "test",
+        "sample_id": "epic_P31_08_000109.000",
+        "video_id": "P31_08",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 2.097
+      },
+      {
+        "split": "test",
+        "sample_id": "epic_P31_08_000109.000",
+        "video_id": "P31_08",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.141
+      },
+      {
+        "split": "test",
+        "sample_id": "epic_P05_03_000027.000",
+        "video_id": "P05_03",
+        "mode": "context",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.958
+      },
+      {
+        "split": "test",
+        "sample_id": "epic_P05_03_000027.000",
+        "video_id": "P05_03",
+        "mode": "future",
+        "valid": true,
+        "coverage": 1.0,
+        "reason": null,
+        "seconds": 1.337
+      }
+    ]
+  },
+  "tokenizer": {
+    "vocab_size": 4096,
+    "pad_id": 0,
+    "path": "/home/promissory/Documents/TAV-JEPA-V2/data/processed/stage17_epic_tokenizer.model"
+  }
+}

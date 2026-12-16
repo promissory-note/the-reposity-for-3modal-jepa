@@ -1,0 +1,281 @@
+{
+  "source_dir": "/home/promissory/Documents/TAV-JEPA-C/data/manifest",
+  "outputs": {
+    "train": {
+      "path": "data/real/stage26_train.jsonl",
+      "windows": 421
+    },
+    "validation": {
+      "path": "data/real/stage26_validation.jsonl",
+      "windows": 80
+    },
+    "test": {
+      "path": "data/real/stage26_test.jsonl",
+      "windows": 372
+    },
+    "trainval": {
+      "path": "data/real/stage26_trainval.jsonl",
+      "windows": 501
+    }
+  },
+  "isolation_ok": true,
+  "isolation": {
+    "train_vs_validation": {
+      "shared_participants": [],
+      "shared_videos": [],
+      "shared_media": []
+    },
+    "train_vs_test": {
+      "shared_participants": [],
+      "shared_videos": [],
+      "shared_media": []
+    },
+    "validation_vs_test": {
+      "shared_participants": [],
+      "shared_videos": [],
+      "shared_media": []
+    }
+  },
+  "combined": {
+    "windows": 873,
+    "unique_participants": 28,
+    "unique_videos": 38
+  },
+  "splits": {
+    "train": {
+      "split": "train",
+      "windows": 421,
+      "participants": 19,
+      "participant_counts": {
+        "P01": 13,
+        "P02": 15,
+        "P03": 11,
+        "P04": 5,
+        "P06": 56,
+        "P08": 58,
+        "P09": 16,
+        "P10": 40,
+        "P11": 11,
+        "P12": 31,
+        "P13": 24,
+        "P14": 6,
+        "P15": 23,
+        "P19": 4,
+        "P20": 20,
+        "P21": 29,
+        "P26": 46,
+        "P27": 6,
+        "P28": 7
+      },
+      "videos": 27,
+      "video_ids": [
+        "P01_107",
+        "P02_133",
+        "P03_111",
+        "P04_103",
+        "P06_01",
+        "P06_03",
+        "P06_106",
+        "P08_08",
+        "P08_18",
+        "P08_22",
+        "P09_105",
+        "P10_02",
+        "P11_107",
+        "P12_01",
+        "P12_06",
+        "P13_04",
+        "P13_10",
+        "P14_05",
+        "P15_08",
+        "P19_03",
+        "P20_02",
+        "P21_01",
+        "P26_02",
+        "P26_13",
+        "P26_28",
+        "P27_03",
+        "P28_110"
+      ],
+      "media_files": [
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P01/videos/P01_107.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P02/videos/P02_133.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P03/videos/P03_111.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P04/videos/P04_103.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P06/videos/P06_01.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P06/videos/P06_03.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P06/videos/P06_106.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P08/videos/P08_08.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P08/videos/P08_18.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P08/videos/P08_22.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P09/videos/P09_105.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P10/videos/P10_02.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P11/videos/P11_107.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P12/videos/P12_01.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P12/videos/P12_06.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P13/videos/P13_04.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P13/videos/P13_10.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P14/videos/P14_05.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P15/videos/P15_08.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P19/videos/P19_03.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P20/videos/P20_02.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P21/videos/P21_01.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P26/videos/P26_02.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P26/videos/P26_13.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P26/videos/P26_28.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P27/videos/P27_03.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P28/videos/P28_110.MP4"
+      ],
+      "missing_media": [],
+      "geometry_ok": true,
+      "license_ok": true,
+      "text": {
+        "context": {
+          "segments": 1020,
+          "crossing_clipped": 332,
+          "has_available_at": 0,
+          "kept_completed": 688,
+          "windows_with_completed": 353,
+          "kept_verified": 0,
+          "clipped_at_boundary": 332
+        },
+        "future": {
+          "segments": 883,
+          "crossing_clipped": 791,
+          "has_available_at": 0,
+          "kept_completed": 92,
+          "windows_with_completed": 90,
+          "kept_verified": 0,
+          "clipped_at_boundary": 791
+        }
+      },
+      "modalities": {
+        "video_valid_windows": 421,
+        "audio_valid_windows": 421,
+        "future_event_caption_valid_windows": 0,
+        "future_event_caption_present_windows": 0
+      }
+    },
+    "validation": {
+      "split": "validation",
+      "windows": 80,
+      "participants": 3,
+      "participant_counts": {
+        "P07": 36,
+        "P29": 20,
+        "P30": 24
+      },
+      "videos": 5,
+      "video_ids": [
+        "P07_107",
+        "P07_116",
+        "P29_04",
+        "P30_01",
+        "P30_114"
+      ],
+      "media_files": [
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P07/videos/P07_107.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P07/videos/P07_116.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P29/videos/P29_04.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P30/videos/P30_01.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P30/videos/P30_114.MP4"
+      ],
+      "missing_media": [],
+      "geometry_ok": true,
+      "license_ok": true,
+      "text": {
+        "context": {
+          "segments": 244,
+          "crossing_clipped": 88,
+          "has_available_at": 0,
+          "kept_completed": 156,
+          "windows_with_completed": 68,
+          "kept_verified": 0,
+          "clipped_at_boundary": 88
+        },
+        "future": {
+          "segments": 166,
+          "crossing_clipped": 147,
+          "has_available_at": 0,
+          "kept_completed": 19,
+          "windows_with_completed": 17,
+          "kept_verified": 0,
+          "clipped_at_boundary": 147
+        }
+      },
+      "modalities": {
+        "video_valid_windows": 80,
+        "audio_valid_windows": 80,
+        "future_event_caption_valid_windows": 0,
+        "future_event_caption_present_windows": 0
+      }
+    },
+    "test": {
+      "split": "test",
+      "windows": 372,
+      "participants": 6,
+      "participant_counts": {
+        "P05": 46,
+        "P22": 81,
+        "P24": 98,
+        "P31": 11,
+        "P35": 90,
+        "P37": 46
+      },
+      "videos": 6,
+      "video_ids": [
+        "P05_03",
+        "P22_115",
+        "P24_08",
+        "P31_08",
+        "P35_109",
+        "P37_102"
+      ],
+      "media_files": [
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P05/videos/P05_03.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P22/videos/P22_115.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P24/videos/P24_08.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P31/videos/P31_08.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P35/videos/P35_109.MP4",
+        "/home/promissory/Documents/TAV-JEPA-C/data/raw/EPIC-KITCHENS-100/EPIC-KITCHENS/P37/videos/P37_102.MP4"
+      ],
+      "missing_media": [],
+      "geometry_ok": true,
+      "license_ok": true,
+      "text": {
+        "context": {
+          "segments": 1047,
+          "crossing_clipped": 327,
+          "has_available_at": 0,
+          "kept_completed": 720,
+          "windows_with_completed": 319,
+          "kept_verified": 0,
+          "clipped_at_boundary": 327
+        },
+        "future": {
+          "segments": 790,
+          "crossing_clipped": 653,
+          "has_available_at": 0,
+          "kept_completed": 137,
+          "windows_with_completed": 123,
+          "kept_verified": 0,
+          "clipped_at_boundary": 653
+        }
+      },
+      "modalities": {
+        "video_valid_windows": 372,
+        "audio_valid_windows": 372,
+        "future_event_caption_valid_windows": 0,
+        "future_event_caption_present_windows": 0
+      }
+    }
+  },
+  "policy_notes": {
+    "verified": "requires available_at/action_available_at; none exist in these manifests",
+    "completed": "offline upper bound using original event stop <= window cutoff",
+    "training_manifests": [
+      "data/real/stage26_trainval.jsonl"
+    ],
+    "test_manifest": "data/real/stage26_test.jsonl (locked final evaluation only)"
+  }
+}
