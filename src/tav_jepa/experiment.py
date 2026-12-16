@@ -161,7 +161,10 @@ def run(args):
         total = torch.cuda.get_device_properties(device).total_memory
         if not 0 < cap <= total:
             raise ValueError("invalid allocator budget")
-        torch.cuda.set_per_process_memory_fraction(cap / total, device)
+        device_index = device.index
+        if device_index is None:
+            device_index = torch.cuda.current_device()
+        torch.cuda.set_per_process_memory_fraction(cap / total, device_index)
     if device.type == "cpu":
         torch.set_num_threads(1)
     overrides = [
