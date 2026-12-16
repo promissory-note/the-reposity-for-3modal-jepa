@@ -1,0 +1,3 @@
+# Fixed-rate Stage26 only. Preserve valid bins; erase codec phase from the network.
+model:
+  video_bin_centers: true

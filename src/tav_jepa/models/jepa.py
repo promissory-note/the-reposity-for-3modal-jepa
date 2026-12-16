@@ -219,7 +219,9 @@ class JepaCore(nn.Module):
                 raise ValueError(
                     "observable targets require four unified parallel queries"
                 )
-            self.observations = ObservationHeads(self.d_model)
+            self.observations = ObservationHeads(
+                self.d_model, config.get("observation_centers")
+            )
         # Construct optional parameters last, without perturbing sampler/dropout RNG.
         with torch.random.fork_rng(devices=[]):
             self.memory = None if mode == "off" else TimeMemory(self.d_model, mode)
@@ -229,6 +231,9 @@ class JepaCore(nn.Module):
         v3 = config.get("hades", {})
         self.reader = self.semantic = self.window_queue = None
         self.window_weight = float(v3.get("window_weight", 0))
+        self.text_without_video = float(v3.get("text_without_video", 0))
+        if not 0 <= self.text_without_video <= 1:
+            raise ValueError("text_without_video must be a fraction")
         self.activation_checkpoint = config.get("runtime", {}).get(
             "gradient_checkpointing", False
         )
@@ -286,6 +291,16 @@ class JepaCore(nn.Module):
         unknown = set(bundle) - CONTEXT_KEYS[modality]
         if unknown:
             raise ValueError(f"unknown {modality} input keys: {sorted(unknown)}")
+        if modality == "video" and self.config["model"].get("video_bin_centers", False):
+            # Stage26 selects one frame per quarter-second bin. Retain missing slots
+            # and membership, but do not encode the source camera's sub-bin phase.
+            pos = bundle.get("positions")
+            if pos is not None:
+                if not torch.isfinite(pos).all() or (pos < 0).any() or (pos > 1).any():
+                    raise ValueError("invalid video positions")
+                n = bundle["frames"].size(1)
+                snapped = ((pos.float() * n).floor().clamp_max(n - 1) + 0.5) / n
+                bundle = {**bundle, "positions": snapped}
         if modality == "text":
             if "input_ids" not in bundle:
                 raise ValueError("text input requires input_ids")
@@ -447,6 +462,29 @@ class JepaCore(nn.Module):
             if valid.any():
                 full.append(err[valid].mean())
                 result["obs_" + name] = full[-1]
+            if (
+                name == "text"
+                and self.text_without_video
+                and valid.any()
+                and "video" in context.latents
+            ):
+                # Auxiliary counterfactual supervision, no effect on observation
+                # targets or private paths. Reuse the pre-fusion unimodal states.
+                reduced = {k: v for k, v in context.latents.items() if k != "video"}
+                if reduced:
+                    joint, seen = self._memory(reduced)
+                    pairs = valid & seen.any(1, keepdim=True)
+                    if pairs.any():
+                        alt = self.shared_predictor(joint, seen, self.future_positions)
+                        if self.residual_target:
+                            alt = alt + self._context_anchor(
+                                JepaContext(reduced, joint, seen)
+                            )
+                        alt = self._read(alt, reduced)
+                        result["text_aux"] = F.mse_loss(
+                            self.observations["text"](alt)[pairs].float(),
+                            y["text"][pairs],
+                        )
             others = {k: z for k, z in context.latents.items() if k != name}
             if not self.cross_weight or not others:
                 continue
@@ -811,6 +849,7 @@ class JepaCore(nn.Module):
                     loss["total"]
                     + self.observation_weight * loss["observation"]
                     + self.cross_weight * loss["cross"]
+                    + self.text_without_video * loss.get("text_aux", 0.0)
                 )
         return JepaOutput(
             context=context_output,

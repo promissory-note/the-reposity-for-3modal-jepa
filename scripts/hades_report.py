@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from tav_jepa.training.meta_search import Design, MEMORY, MODES
+from tav_jepa.training.meta_search import MEMORY, MODES, Design
 
 NAMES = ("text", "audio", "video")
 
@@ -78,6 +78,20 @@ def report(root):
                     "- " + label + "　" + " / ".join(value(prefix + m) for m in NAMES)
                 )
         detail.append("- 时间错位差值　" + value("shift_minus_C_train"))
+        if "shift_minus_mse_text" in val:
+            detail.append(
+                "- 同视频交换预测后的误差增量　"
+                + " / ".join(value("shift_minus_mse_" + m) for m in NAMES)
+            )
+        if "content_votes" in r:
+            detail.append(
+                f"- 通过内容对照的参与者 {r['content_votes']}/{r['participants']}，优于训练均值的模态 {r['beats_constant']}"
+            )
+        if "clock_minus_full_U" in val:
+            detail.append(
+                "- 无内容对照误差减真实输入误差　" + value("clock_minus_full_U")
+            )
+            detail.append("- 无内容对照与真实预测余弦　" + value("clock_cosine"))
         if r["semantic"]:
             sem = r["semantic"]
             detail.append(

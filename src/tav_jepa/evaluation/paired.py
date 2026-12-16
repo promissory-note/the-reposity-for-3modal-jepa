@@ -8,6 +8,7 @@ import torch
 
 from ..models.observations import FEATURES, descriptors
 from ..training.batch import prepare_batch
+from .clock import clock_control
 from .metrics import masked_latent_error
 
 
@@ -85,12 +86,26 @@ def scores(model, output, values, valid):
     return torch.stack([errors[m].nanmean(1) for m in FEATURES], 1).cpu()
 
 
+def shifted_observations(rows, batches):
+    """Swap forecasts, holding each observed target and its mask fixed."""
+    indices = partners(rows)
+    partner = torch.tensor([i if j is None else j for i, j in enumerate(indices)])
+    for m in FEATURES:
+        p, y, ok = (torch.cat([item[k][m] for item in batches]) for k in range(3))
+        delta = ((p[partner] - y).square() - (p - y).square()).mean(-1)
+        delta = delta.masked_fill(~ok, torch.nan).nanmean(1)
+        for row, j, value in zip(rows, indices, delta, strict=True):
+            row["shift_minus_mse_" + m] = (
+                float(value) if j is not None and torch.isfinite(value) else None
+            )
+
+
 @torch.no_grad()
 def evaluate(model, train, val, tokenizer, device, folder, teacher=None):
     model.eval()
     constants, semantic, windows = {}, {}, defaultdict(list)
     mu = training_center(model, train, tokenizer, device, constants)
-    rows, pred, target, mask = [], [], [], []
+    rows, pred, target, mask, observed = [], [], [], [], []
     for batch in val:
         if set(batch["split"]) != {"validation"}:
             raise ValueError("paired validation requires a validation-only loader")
@@ -100,6 +115,17 @@ def evaluate(model, train, val, tokenizer, device, folder, teacher=None):
         output = model(b["context"], b["future"], compute_loss=False)
         y, valid = descriptors(b["future"])
         full = scores(model, output, y, valid)
+        obs = model.observations(output.predictions.unified)
+        observed.append(
+            tuple({k: v.cpu() for k, v in group.items()} for group in (obs, y, valid))
+        )
+        clocks = clock_control(
+            model,
+            b["context"],
+            output.predictions.unified,
+            output.targets.unified,
+            output.targets.unified_mask,
+        )
         if teacher is not None:
             semantic.update(
                 zip(
@@ -161,6 +187,10 @@ def evaluate(model, train, val, tokenizer, device, folder, teacher=None):
                 "mse": float(full[i].nanmean()),
                 "triple_modal_observed": bool(b["triple_modal_observed"][i]),
             }
+            row.update(
+                clocks[i]
+                or {"clock_U": None, "clock_minus_full_U": None, "clock_cosine": None}
+            )
             for j, key in enumerate(FEATURES):
                 row["context_" + key] = int(
                     b["context"][key]["attention_mask"][i].sum()
@@ -184,6 +214,7 @@ def evaluate(model, train, val, tokenizer, device, folder, teacher=None):
         pred.append(output.predictions.unified.cpu())
         target.append(output.targets.unified.cpu())
         mask.append(output.targets.unified_mask.cpu())
+    shifted_observations(rows, observed)
     p, y, ok = map(torch.cat, (pred, target, mask))
     if not torch.isfinite(p).all() or not torch.isfinite(y).all():
         raise FloatingPointError("non-finite latent")

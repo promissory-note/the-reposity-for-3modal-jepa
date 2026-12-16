@@ -16,6 +16,7 @@ import yaml
 from tav_jepa.config import resolve_path
 from tav_jepa.data.demo import demo_files
 from tav_jepa.data.manifest import load_manifest
+from tav_jepa.evaluation.clock import content_evidence
 from tav_jepa.training.checkpoint import file_sha256
 from tav_jepa.training.meta_search import (
     CROSS,
@@ -164,7 +165,10 @@ def check_inputs(a):
 
 def run_one(a, design, seed, path, deadline):
     cfg = path.with_suffix(".yaml")
-    cfg.write_text(yaml.safe_dump(overlay(design)))
+    options = overlay(design)
+    if not a.demo:
+        options["model"] = {"video_bin_centers": True}
+    cfg.write_text(yaml.safe_dump(options))
     cmd = [
         sys.executable,
         "-m",
@@ -365,6 +369,14 @@ def main():
             and not data["resumed_from"]
         ):
             raise ValueError("no observed tri-modal training samples")
+        if not a.demo:
+            evidence = content_evidence(data["validation"])
+            row.update(evidence)
+            row["eligible"] = (
+                row["eligible"]
+                and evidence["passes_clock"]
+                and bool(evidence["beats_constant"])
+            )
         rows.append(row)
         if a.confirm and len(rows) == 6:
             state["paired_delta"] = [

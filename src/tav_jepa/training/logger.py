@@ -34,8 +34,19 @@ class CSVLogger:
         for key in missing:
             flattened[key] = ""
         extra = [key for key in flattened if key not in self._fieldnames]
-        for key in extra:
-            flattened.pop(key)
+        # Sparse labels may first appear after the header has been written.
+        if extra:
+            fields = self._fieldnames + extra
+            tmp = self.path.with_suffix(".csv.partial")
+            with (
+                self.path.open(encoding="utf-8", newline="") as src,
+                tmp.open("w", encoding="utf-8", newline="") as dest,
+            ):
+                writer = csv.DictWriter(dest, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(csv.DictReader(src))
+            tmp.replace(self.path)
+            self._fieldnames = fields
         with self.path.open("a", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=self._fieldnames)
             writer.writerow(flattened)

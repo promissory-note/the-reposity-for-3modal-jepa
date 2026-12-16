@@ -1,3 +1,5 @@
+> 本文件只适用于 research/hades-v3。当前分支请执行 [OpenCode V4 任务](OPENCODE_V4.md)。
+
 # OpenCode 执行任务 · TAV-JEPA HADES v3
 
 请在用户现有 Linux 训练机上执行本文件。仓库为 https://github.com/promissory-note/the-reposity-for-3modal-jepa ，分支为 `research/hades-v3`。先做环境检查和试跑，通过后按下列顺序串行完成筛选、复验和结果报告。使用 Python 和 PyTorch。

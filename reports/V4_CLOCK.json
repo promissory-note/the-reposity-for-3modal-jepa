@@ -1,0 +1,149 @@
+{
+  "trial_02_unified_teacher": {
+    "sha256": "604278a951737edc87a97be99b28f4414ad9ca947f91f67a968503632bf491d8",
+    "original": {
+      "constant_content_constant_pts": {
+        "rms": 6.22067419797645e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "constant_content_59_94fps": {
+        "rms": 0.0424659363925457,
+        "mean_cosine_distance": 0.3462443947792053
+      },
+      "constant_content_29_97fps": {
+        "rms": 0.04079977050423622,
+        "mean_cosine_distance": 0.3196072578430176
+      },
+      "different_pixels_constant_pts": {
+        "rms": 0.00025932592689059675,
+        "mean_cosine_distance": 1.2934207916259766e-05
+      },
+      "different_mel_constant_pts": {
+        "rms": 0.00041078514186665416,
+        "mean_cosine_distance": 3.236532211303711e-05
+      },
+      "paired_clock_distance": 0.36766862869262695
+    },
+    "grid": {
+      "constant_content_constant_pts": {
+        "rms": 6.8128556129920526e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "constant_content_59_94fps": {
+        "rms": 6.8128556129920526e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "constant_content_29_97fps": {
+        "rms": 6.8128556129920526e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "different_pixels_constant_pts": {
+        "rms": 0.0003068635705858469,
+        "mean_cosine_distance": 1.806020736694336e-05
+      },
+      "different_mel_constant_pts": {
+        "rms": 0.0005066203884780407,
+        "mean_cosine_distance": 4.929304122924805e-05
+      },
+      "paired_clock_distance": -2.9802322387695312e-08
+    }
+  },
+  "trial_03_whitening_teacher": {
+    "sha256": "9c90d871f20bcec5450b2204421e5a2f3aa9f076cd4802b2257c80b0197b5eca",
+    "original": {
+      "constant_content_constant_pts": {
+        "rms": 6.698047894104775e-09,
+        "mean_cosine_distance": 5.960464477539063e-08
+      },
+      "constant_content_59_94fps": {
+        "rms": 0.042359139770269394,
+        "mean_cosine_distance": 0.3445049524307251
+      },
+      "constant_content_29_97fps": {
+        "rms": 0.041236113756895065,
+        "mean_cosine_distance": 0.32648003101348877
+      },
+      "different_pixels_constant_pts": {
+        "rms": 0.0002128361229551956,
+        "mean_cosine_distance": 8.702278137207031e-06
+      },
+      "different_mel_constant_pts": {
+        "rms": 0.0004376829892862588,
+        "mean_cosine_distance": 3.6776065826416016e-05
+      },
+      "paired_clock_distance": 0.36733949184417725
+    },
+    "grid": {
+      "constant_content_constant_pts": {
+        "rms": 6.27478691228589e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "constant_content_59_94fps": {
+        "rms": 6.27478691228589e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "constant_content_29_97fps": {
+        "rms": 6.27478691228589e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "different_pixels_constant_pts": {
+        "rms": 0.00024322875833604485,
+        "mean_cosine_distance": 1.138448715209961e-05
+      },
+      "different_mel_constant_pts": {
+        "rms": 0.0005315412417985499,
+        "mean_cosine_distance": 5.424022674560547e-05
+      },
+      "paired_clock_distance": 1.4901161193847656e-08
+    }
+  },
+  "trial_08_window_regularization": {
+    "sha256": "1b5b64eadd33db0fb5492aaf0a1f8d0c26e5a768dc680306251773b0e628f34b",
+    "original": {
+      "constant_content_constant_pts": {
+        "rms": 6.855177758779973e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "constant_content_59_94fps": {
+        "rms": 0.0425603985786438,
+        "mean_cosine_distance": 0.34778648614883423
+      },
+      "constant_content_29_97fps": {
+        "rms": 0.04121638834476471,
+        "mean_cosine_distance": 0.3261677622795105
+      },
+      "different_pixels_constant_pts": {
+        "rms": 0.0002686111838556826,
+        "mean_cosine_distance": 1.3828277587890625e-05
+      },
+      "different_mel_constant_pts": {
+        "rms": 0.00043569444096647203,
+        "mean_cosine_distance": 3.647804260253906e-05
+      },
+      "paired_clock_distance": 0.3756001889705658
+    },
+    "grid": {
+      "constant_content_constant_pts": {
+        "rms": 6.3776028902395865e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "constant_content_59_94fps": {
+        "rms": 6.3776028902395865e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "constant_content_29_97fps": {
+        "rms": 6.3776028902395865e-09,
+        "mean_cosine_distance": 0.0
+      },
+      "different_pixels_constant_pts": {
+        "rms": 0.0003566062659956515,
+        "mean_cosine_distance": 2.4437904357910156e-05
+      },
+      "different_mel_constant_pts": {
+        "rms": 0.0005268932436592877,
+        "mean_cosine_distance": 5.328655242919922e-05
+      },
+      "paired_clock_distance": -1.4901161193847656e-08
+    }
+  }
+}

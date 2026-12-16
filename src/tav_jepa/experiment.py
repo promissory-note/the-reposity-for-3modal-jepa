@@ -213,6 +213,12 @@ def run(args):
         from .training.teacher import load_cache
 
         teacher = load_cache(args.teacher_cache, path, cfg, tokenizer)
+    if getattr(args, "residual_prior", None):
+        from .models.observation_prior import residual_config
+
+        cfg["observation_centers"] = residual_config(
+            args.residual_prior, path, tokenizer.model_path, args.policy
+        )
     auto_batch_info = {
         "enabled": False,
         "selected_micro_batch": int(cfg["training"]["batch_size"]),
@@ -370,6 +376,7 @@ def parse_args():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--tokenizer", type=Path)
     p.add_argument("--teacher-cache", type=Path)
+    p.add_argument("--residual-prior", type=Path)
     p.add_argument("--frozen-base", type=Path)
     p.add_argument("--shadow", action="store_true")
     p.add_argument("--config", action="append", default=[])

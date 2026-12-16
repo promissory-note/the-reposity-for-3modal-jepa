@@ -19,6 +19,37 @@ from .checkpoint import load_checkpoint, save_checkpoint
 from .logger import MetricLogger, plot_training_curves
 
 
+def accumulation_metrics(rows):
+    """Average over reporting microbatches. Keep counts for sparse labels."""
+    if not rows:
+        raise ValueError("empty optimizer step")
+    names = dict.fromkeys(k for row in rows for k in row)
+    names.update(
+        dict.fromkeys(
+            [
+                "obs_text",
+                "obs_audio",
+                "obs_video",
+                "text_aux",
+                "cross_text",
+                "cross_audio",
+                "cross_video",
+            ]
+        )
+    )
+    result = {"accumulated_batches": float(len(rows))}
+    for name in names:
+        values = [row[name] for row in rows if name in row]
+        if name.startswith(("obs_", "cross_")) or name == "text_aux":
+            result[name + "_batches"] = float(len(values))
+        result[name] = (
+            sum(values)
+            if name.endswith("_count")
+            else sum(values) / max(1, len(values))
+        )
+    return result
+
+
 def seed_everything(seed: int) -> None:
     import random
 
@@ -207,6 +238,7 @@ class Trainer:
         self._step_start = None
         self._step_samples = 0
         self._last_metrics: dict[str, float] = {}
+        self._step_metrics = []
 
     def resume(self, path: str | Path) -> dict[str, Any]:
         checkpoint = load_checkpoint(
@@ -336,13 +368,19 @@ class Trainer:
             )
         self._step_samples += int(prepared["training_eligible"].shape[0])
         self._accumulated_micro_steps += 1
+        self._step_metrics.append(dict(metrics))
         self._last_metrics = dict(metrics)
         if self._accumulated_micro_steps < self.gradient_accumulation_steps:
             return metrics
         return self._apply_optimizer_step(metrics)
 
     def _apply_optimizer_step(self, metrics: Mapping[str, float]) -> dict[str, float]:
-        metrics = dict(metrics)
+        metrics = (
+            accumulation_metrics(self._step_metrics)
+            if self._step_metrics
+            else dict(metrics)
+        )
+        self._step_metrics.clear()
         if self.scaler.is_enabled():
             self.scaler.unscale_(self.optimizer)
         parameters = [

@@ -159,7 +159,7 @@ class JepaLoss(nn.Module):
     def from_config(cls, config: Mapping[str, Any]) -> "JepaLoss":
         model = config["model"]
         loss = config["loss"]
-        return cls(
+        obj = cls(
             weights=loss,
             alignment_bins=int(model["alignment_bins"]),
             variance_target=float(model["variance_target"]),
@@ -170,6 +170,17 @@ class JepaLoss(nn.Module):
             modality_weights=loss.get("modality_weights", {}),
             unified_weight=float(loss.get("unified", 0.0)),
         )
+
+        if config.get("hades", {}).get("horizon_center"):
+            from .horizon import HorizonCenter
+
+            obj.horizon = HorizonCenter(
+                model["future_queries"],
+                model["d_model"],
+                config["hades"].get("horizon_momentum", 0.98),
+                config["hades"].get("horizon_warmup", 16),
+            )
+        return obj
 
     def forward(
         self,
@@ -224,6 +235,7 @@ class JepaLoss(nn.Module):
         )
         unified_loss = zero
         unified_centered_loss = zero
+        horizon_count = None
         if (
             self.unified_weight > 0
             and predictions.unified is not None
@@ -237,19 +249,25 @@ class JepaLoss(nn.Module):
             )
             total = total + self.unified_weight * unified_loss
             if self.centered_weight > 0:
-                (
-                    unified_centered_loss,
-                    _,
-                    updated_unified_mean,
-                ) = _masked_centered_prediction_loss(
-                    predictions.unified,
-                    targets.unified,
-                    targets.unified_mask,
-                    self._unified_centered_mean,
-                    self.centered_momentum, update=self.training,
-                )
-                if self.training and updated_unified_mean is not None:
-                    self._unified_centered_mean = updated_unified_mean
+                if hasattr(self, "horizon"):
+                    unified_centered_loss, horizon_count = self.horizon(
+                        predictions.unified, targets.unified, targets.unified_mask
+                    )
+                else:
+                    (
+                        unified_centered_loss,
+                        _,
+                        updated_unified_mean,
+                    ) = _masked_centered_prediction_loss(
+                        predictions.unified,
+                        targets.unified,
+                        targets.unified_mask,
+                        self._unified_centered_mean,
+                        self.centered_momentum,
+                        update=self.training,
+                    )
+                    if self.training and updated_unified_mean is not None:
+                        self._unified_centered_mean = updated_unified_mean
                 total = total + self.centered_weight * unified_centered_loss
         centered_loss = zero
         centered_values: dict[str, tuple[Tensor, int]] = {}
@@ -278,6 +296,8 @@ class JepaLoss(nn.Module):
             "total": total,
             "diagnostics": diagnostics,
         }
+        if horizon_count is not None:
+            result["horizon_count"] = horizon_count
         for key, (value, count) in centered_values.items():
             result[key] = value
             result[f"{key}_count"] = count

@@ -1,0 +1,5 @@
+# Counterfactual text-only observation supervision. Uses audio and available history text.
+hades:
+  text_without_video: 0.05
+  semantic_past: 0.05
+  semantic_future: 0.05

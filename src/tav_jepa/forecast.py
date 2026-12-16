@@ -6,15 +6,28 @@ from .models import JepaCore, select_future_text_latents
 
 
 def load_world(path, device="cpu"):
-    payload = torch.load(path, map_location="cpu", weights_only=True)
+    from .training.teacher import read_weights
+
+    payload, _ = read_weights(path)
     world = JepaCore(payload["config"])
     world.load_state_dict(payload["model"], strict=True)
+    world.tokenizer_hash = payload.get("tokenizer_sha256") or payload.get(
+        "metadata", {}
+    ).get("tokenizer")
     return world.to(device).eval()
 
 
 @torch.no_grad()
 def forecast(
-    world, context, *, native_lm=None, prompt_ids=None, max_new_tokens=16, eos_id=None
+    world,
+    context,
+    *,
+    observation_prior=None,
+    text_video_weight=1.0,
+    native_lm=None,
+    prompt_ids=None,
+    max_new_tokens=16,
+    eos_id=None,
 ):
     """Consume only the already-prepared past. Supply a separately trained native LM to decode."""
     if world.training or (native_lm is not None and native_lm.training):
@@ -30,6 +43,39 @@ def forecast(
         output["semantic"] = world.semantic(pred)
     if world.observations is not None:
         output["observations"] = world.observations(pred.unified)
+        raw = output["observations"]
+        if not 0 <= text_video_weight <= 1:
+            raise ValueError("invalid video weight")
+        if text_video_weight < 1 and context.get("video") is not None:
+            reduced = {
+                k: v for k, v in context.items() if k != "video" and v is not None
+            }
+            if reduced.keys() & {"audio", "text"}:
+                alt = world(context=reduced, compute_loss=False)
+                alt_text = world.observations["text"](alt.predictions.unified)
+                mix = torch.lerp(alt_text, raw["text"], text_video_weight)
+                raw = {
+                    **raw,
+                    "text": torch.where(
+                        alt.context.joint_mask.any(1)[:, None, None], mix, raw["text"]
+                    ),
+                }
+                output["routed_observations"] = raw
+        if observation_prior is not None:
+            from .models.observation_prior import calibrated
+
+            if observation_prior["metadata"]["policy"] != world.config["data"].get(
+                "annotation_policy", "verified"
+            ):
+                raise ValueError("annotation policy mismatch")
+            tokenizer = getattr(world, "tokenizer_hash", None)
+            if tokenizer and tokenizer != observation_prior["metadata"].get(
+                "tokenizer"
+            ):
+                raise ValueError("incompatible text tokenizer")
+            output["calibrated_observations"] = calibrated(
+                raw, context, observation_prior
+            )
     if native_lm is not None:
         if prompt_ids is None:
             raise ValueError("native LM needs prompt_ids")

@@ -51,9 +51,32 @@ def descriptors(bundle, bins=4):
     return values, valid
 
 
+class ResidualHead(nn.Linear):
+    """Start at a fixed training baseline. Learn a small correction in descriptor units."""
+
+    def __init__(self, d, n, center):
+        super().__init__(d, n)
+        value = torch.tensor(center, dtype=torch.float32)
+        if value.shape != (n,) or not torch.isfinite(value).all():
+            raise ValueError("invalid residual head center")
+        self.register_buffer("center", value)
+        nn.init.zeros_(self.weight)
+        nn.init.zeros_(self.bias)
+
+    def forward(self, unified):
+        return self.center + 0.1 * super().forward(unified).float()
+
+
 class ObservationHeads(nn.ModuleDict):
-    def __init__(self, d):
-        super().__init__({k: nn.Linear(d, n) for k, n in FEATURES.items()})
+    def __init__(self, d, centers=None):
+        super().__init__(
+            {
+                k: nn.Linear(d, n)
+                if centers is None
+                else ResidualHead(d, n, centers[k])
+                for k, n in FEATURES.items()
+            }
+        )
 
     def forward(self, unified):
         return {name: head(unified) for name, head in self.items()}

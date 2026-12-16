@@ -16,18 +16,23 @@ from ..models import JepaCore
 from .checkpoint import file_sha256
 
 KNOWN = {
+    # Pinned v3 screen exports from ea85396, full checkpoints with NumPy RNG.
+    "9c90d871f20bcec5450b2204421e5a2f3aa9f076cd4802b2257c80b0197b5eca",
+    "604278a951737edc87a97be99b28f4414ad9ca947f91f67a968503632bf491d8",
+    "1b5b64eadd33db0fb5492aaf0a1f8d0c26e5a768dc680306251773b0e628f34b",
     "794c43882e266351c37062eb310b7aefc5db0fd1dc497f1ec2f46aad758face7",
     "3b5e53f9dba210a81411ab7f1b9500d4b9e5f0c32beaa3d45eaa5e24e9b4df43",
 }
 
 
-def native(path):
+def read_weights(path):
+    path = Path(path)
     if path.stat().st_size < 1024:
         raise ValueError("LFS pointer, fetch the actual checkpoint first")
     digest = file_sha256(path)
     allow = []
     if digest in KNOWN:
-        # Pinned v2 training checkpoints contain NumPy RNG state.
+        # Pinned training checkpoints contain NumPy RNG state.
         allow = [
             np.core.multiarray._reconstruct,
             np.ndarray,
@@ -38,6 +43,11 @@ def native(path):
         payload = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
     if "optimizer" in payload and digest not in KNOWN:
         raise ValueError("use a weights-only model.pt export")
+    return payload, digest
+
+
+def native(path):
+    payload, digest = read_weights(path)
     net = JepaCore(payload["config"])
     net.load_state_dict(payload["model"], strict=True)
     tokenizer = load_text_tokenizer(net.config)

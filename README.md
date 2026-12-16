@@ -1,4 +1,17 @@
-# TAV-JEPA-C · HADES v3
+# TAV-JEPA-C · HADES V4
+
+[OpenCode 训练任务](OPENCODE_V4.md) · [三份新权重的审查和 27 次合成训练](reports/HADES_V4.md)
+
+V4 基于用户上传权重的提交 `ea85396`。保留 V3 权重和默认推理接口，加入真实帧时间对照、时间格干预、按预测时刻中心化、文字分路校准、残差观测头和更严格的自进化筛选。先复核固定输入的预测，再训练候选。原始 EPIC 媒体保留在本地。
+
+```bash
+bash scripts/train_v4.sh check
+bash scripts/train_v4.sh demo
+```
+
+以下为历史说明。旧的 V3 搜索请在原分支继续，V4 训练以本页顶部任务书为准。
+
+## TAV-JEPA-C · HADES v3
 
 [交给 OpenCode 的训练任务书](OPENCODE_TRAINING.md) · [算法、云端实验和限制](reports/HADES_V3.md)
 

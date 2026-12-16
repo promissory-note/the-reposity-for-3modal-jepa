@@ -1,0 +1,10 @@
+# Stage26 only. Keep bin membership for readout, remove future video PE.
+model:
+  video_bin_centers: true
+  video_target_position_encoding: none
+hades:
+  horizon_center: true
+  horizon_warmup: 16
+  horizon_momentum: 0.98
+  semantic_past: 0.05
+  semantic_future: 0.05

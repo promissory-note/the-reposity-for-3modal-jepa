@@ -1,0 +1,7 @@
+# Compare to trial 03 at the same training budget. Load the whitened, untied teacher cache.
+hades:
+  horizon_center: true
+  horizon_momentum: 0.98
+  horizon_warmup: 16
+  semantic_past: 0.05
+  semantic_future: 0.05
