@@ -11,6 +11,16 @@ bash scripts/train_v8.sh ask --mode concept --question "What do plants use to ma
   --choice sunlight --choice plastic --choice metal --choice glass
 ```
 
+## V8.1 英文句对与增量学习
+
+[结果与失败案例](reports/HADES_ORDER.md) · [读出器](weights/hades_order) · [OpenCode 训练与复核](OPENCODE_V8.md) · [打包验证](reports/HADES_ORDER_RELEASE.json)
+
+给定两个英文句子，判断是否表达相同意思。轻量模式 `protected` 不需要 JEPA 权重，带主干的对照使用 `protected_native`。这是独立的研究接口，未改变原问答或三模态模型的默认行为。
+
+```bash
+bash scripts/train_order.sh compare --mode protected "Mira arrived before Leo." "Leo arrived after Mira."
+```
+
 ## TAV-JEPA-C · HADES V7
 
 [研究记录与限制](reports/HADES_V7.md) · [OpenCode 复现和训练任务](OPENCODE_V7.md) · [蒸馏读出权重](weights/hades_v7) · [延迟反馈结果](reports/HADES_V7_STREAM.json)

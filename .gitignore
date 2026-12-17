@@ -19,3 +19,8 @@ logs/
 !weights/hades_v8/lexicon.pt
 !weights/hades_v8/concept.pt
 !weights/hades_v8/strict.pt
+!weights/hades_order/order.pt
+!weights/hades_order/spectrum.pt
+!weights/hades_order/claim.pt
+!weights/hades_order/native.pt
+!weights/hades_order/adapt.pt

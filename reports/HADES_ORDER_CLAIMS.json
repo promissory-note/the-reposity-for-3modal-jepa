@@ -1,0 +1,420 @@
+{
+  "mrpc_sha": "33c007dbf5bfa8463d87a13e6226df8c0fcf2596c2cd39d0f3bb79754e00f50f",
+  "train": 49104,
+  "examples": 18240,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "paws": {
+    "methods": {
+      "alignment": {
+        "correct": 7138,
+        "n": 8000,
+        "accuracy": 0.89225,
+        "nll": 0.2887306213378906,
+        "positives": 3539,
+        "balanced_accuracy": 0.8910039405278068
+      },
+      "augmented": {
+        "correct": 7116,
+        "n": 8000,
+        "accuracy": 0.8895,
+        "nll": 0.29262179136276245,
+        "positives": 3539,
+        "balanced_accuracy": 0.8882169217770615
+      },
+      "claims": {
+        "correct": 7119,
+        "n": 8000,
+        "accuracy": 0.889875,
+        "nll": 0.28868231177330017,
+        "positives": 3539,
+        "balanced_accuracy": 0.8875019564554923
+      },
+      "curriculum": {
+        "correct": 7111,
+        "n": 8000,
+        "accuracy": 0.888875,
+        "nll": 0.29390278458595276,
+        "positives": 3539,
+        "balanced_accuracy": 0.8869265004247987
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 93,
+      "losses": 120,
+      "p_two_sided": 0.07458460791806121
+    }
+  },
+  "mrpc": {
+    "methods": {
+      "alignment": {
+        "correct": 169,
+        "n": 408,
+        "accuracy": 0.41421568627450983,
+        "nll": 2.160953998565674,
+        "positives": 279,
+        "balanced_accuracy": 0.567516879219805
+      },
+      "augmented": {
+        "correct": 161,
+        "n": 408,
+        "accuracy": 0.3946078431372549,
+        "nll": 4.553968906402588,
+        "positives": 279,
+        "balanced_accuracy": 0.5531799616570809
+      },
+      "claims": {
+        "correct": 168,
+        "n": 408,
+        "accuracy": 0.4117647058823529,
+        "nll": 2.747346878051758,
+        "positives": 279,
+        "balanced_accuracy": 0.5657247645244644
+      },
+      "curriculum": {
+        "correct": 163,
+        "n": 408,
+        "accuracy": 0.39950980392156865,
+        "nll": 4.000589847564697,
+        "positives": 279,
+        "balanced_accuracy": 0.5567641910477619
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 1,
+      "losses": 7,
+      "p_two_sided": 0.0703125
+    }
+  },
+  "probe_agent": {
+    "methods": {
+      "alignment": {
+        "correct": 8,
+        "n": 16,
+        "accuracy": 0.5,
+        "nll": 0.8304578065872192,
+        "positives": 8,
+        "balanced_accuracy": 0.5
+      },
+      "augmented": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 3.3556621929164976e-05,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      },
+      "claims": {
+        "correct": 8,
+        "n": 16,
+        "accuracy": 0.5,
+        "nll": 0.8540422916412354,
+        "positives": 8,
+        "balanced_accuracy": 0.5
+      },
+      "curriculum": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 5.2568851970136166e-05,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 8,
+      "losses": 0,
+      "p_two_sided": 0.0078125
+    }
+  },
+  "probe_route": {
+    "methods": {
+      "alignment": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 0.268625944852829,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      },
+      "augmented": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 0.01911712996661663,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      },
+      "claims": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 0.29655081033706665,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      },
+      "curriculum": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 0.00014732104318682104,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 0,
+      "losses": 0,
+      "p_two_sided": 1.0
+    }
+  },
+  "probe_time": {
+    "methods": {
+      "alignment": {
+        "correct": 0,
+        "n": 16,
+        "accuracy": 0.0,
+        "nll": 1.5220832824707031,
+        "positives": 8,
+        "balanced_accuracy": 0.0
+      },
+      "augmented": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 6.556509219990403e-07,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      },
+      "claims": {
+        "correct": 8,
+        "n": 16,
+        "accuracy": 0.5,
+        "nll": 1.656933069229126,
+        "positives": 8,
+        "balanced_accuracy": 0.5
+      },
+      "curriculum": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 0.0,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 16,
+      "losses": 0,
+      "p_two_sided": 3.0517578125e-05
+    }
+  },
+  "probe_negation": {
+    "methods": {
+      "alignment": {
+        "correct": 0,
+        "n": 16,
+        "accuracy": 0.0,
+        "nll": 2.077622413635254,
+        "positives": 8,
+        "balanced_accuracy": 0.0
+      },
+      "augmented": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 0.00019386447092983872,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      },
+      "claims": {
+        "correct": 0,
+        "n": 16,
+        "accuracy": 0.0,
+        "nll": 2.661829710006714,
+        "positives": 8,
+        "balanced_accuracy": 0.0
+      },
+      "curriculum": {
+        "correct": 16,
+        "n": 16,
+        "accuracy": 1.0,
+        "nll": 1.913280357257463e-05,
+        "positives": 8,
+        "balanced_accuracy": 1.0
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 16,
+      "losses": 0,
+      "p_two_sided": 3.0517578125e-05
+    }
+  },
+  "held_agent": {
+    "methods": {
+      "alignment": {
+        "correct": 448,
+        "n": 896,
+        "accuracy": 0.5,
+        "nll": 1.190699815750122,
+        "positives": 448,
+        "balanced_accuracy": 0.5
+      },
+      "augmented": {
+        "correct": 896,
+        "n": 896,
+        "accuracy": 1.0,
+        "nll": 0.12313627451658249,
+        "positives": 448,
+        "balanced_accuracy": 1.0
+      },
+      "claims": {
+        "correct": 448,
+        "n": 896,
+        "accuracy": 0.5,
+        "nll": 0.854400634765625,
+        "positives": 448,
+        "balanced_accuracy": 0.5
+      },
+      "curriculum": {
+        "correct": 896,
+        "n": 896,
+        "accuracy": 1.0,
+        "nll": 0.0020931828767061234,
+        "positives": 448,
+        "balanced_accuracy": 1.0
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 448,
+      "losses": 0,
+      "p_two_sided": 2.7516420536594796e-135
+    }
+  },
+  "held_negation": {
+    "methods": {
+      "alignment": {
+        "correct": 448,
+        "n": 896,
+        "accuracy": 0.5,
+        "nll": 1.09303617477417,
+        "positives": 448,
+        "balanced_accuracy": 0.5
+      },
+      "augmented": {
+        "correct": 448,
+        "n": 896,
+        "accuracy": 0.5,
+        "nll": 1.1812608242034912,
+        "positives": 448,
+        "balanced_accuracy": 0.5
+      },
+      "claims": {
+        "correct": 448,
+        "n": 896,
+        "accuracy": 0.5,
+        "nll": 1.4192707538604736,
+        "positives": 448,
+        "balanced_accuracy": 0.5
+      },
+      "curriculum": {
+        "correct": 868,
+        "n": 896,
+        "accuracy": 0.96875,
+        "nll": 0.2110293060541153,
+        "positives": 448,
+        "balanced_accuracy": 0.96875
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 420,
+      "losses": 0,
+      "p_two_sided": 7.386382894228589e-127
+    }
+  },
+  "held_time": {
+    "methods": {
+      "alignment": {
+        "correct": 0,
+        "n": 448,
+        "accuracy": 0.0,
+        "nll": 2.391831874847412,
+        "positives": 224,
+        "balanced_accuracy": 0.0
+      },
+      "augmented": {
+        "correct": 448,
+        "n": 448,
+        "accuracy": 1.0,
+        "nll": 0.08952808380126953,
+        "positives": 224,
+        "balanced_accuracy": 1.0
+      },
+      "claims": {
+        "correct": 224,
+        "n": 448,
+        "accuracy": 0.5,
+        "nll": 1.4812240600585938,
+        "positives": 224,
+        "balanced_accuracy": 0.5
+      },
+      "curriculum": {
+        "correct": 448,
+        "n": 448,
+        "accuracy": 1.0,
+        "nll": 3.611942520365119e-05,
+        "positives": 224,
+        "balanced_accuracy": 1.0
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 448,
+      "losses": 0,
+      "p_two_sided": 2.7516420536594796e-135
+    }
+  },
+  "held_route": {
+    "methods": {
+      "alignment": {
+        "correct": 224,
+        "n": 224,
+        "accuracy": 1.0,
+        "nll": 0.2733652591705322,
+        "positives": 112,
+        "balanced_accuracy": 1.0
+      },
+      "augmented": {
+        "correct": 224,
+        "n": 224,
+        "accuracy": 1.0,
+        "nll": 0.0014907269505783916,
+        "positives": 112,
+        "balanced_accuracy": 1.0
+      },
+      "claims": {
+        "correct": 224,
+        "n": 224,
+        "accuracy": 1.0,
+        "nll": 0.296602725982666,
+        "positives": 112,
+        "balanced_accuracy": 1.0
+      },
+      "curriculum": {
+        "correct": 224,
+        "n": 224,
+        "accuracy": 1.0,
+        "nll": 0.00014720183389727026,
+        "positives": 112,
+        "balanced_accuracy": 1.0
+      }
+    },
+    "curriculum_vs_alignment": {
+      "wins": 0,
+      "losses": 0,
+      "p_two_sided": 1.0
+    }
+  }
+}

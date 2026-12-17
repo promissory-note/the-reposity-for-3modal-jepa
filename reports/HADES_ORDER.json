@@ -1,0 +1,305 @@
+{
+  "meta": {
+    "world": "604278a951737edc87a97be99b28f4414ad9ca947f91f67a968503632bf491d8",
+    "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e",
+    "data": {
+      "train": "8dc9ad3e5f30ad9a86b290fe236d528ef23a5751fec9a35d99cbacf68ba277cf",
+      "validation": "7760d829453764ba342a6f562809a8ed21c2c3eec3fd9ffa544089f145d42f6d"
+    }
+  },
+  "training": 49104,
+  "train_positive": 21709,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "validation": {
+    "ensemble": {
+      "bag": {
+        "correct": 4481,
+        "n": 8000,
+        "accuracy": 0.560125,
+        "nll": 0.6679805517196655,
+        "positives": 3539,
+        "balanced_accuracy": 0.5212802816713169
+      },
+      "average": {
+        "correct": 4637,
+        "n": 8000,
+        "accuracy": 0.579625,
+        "nll": 0.6738635301589966,
+        "positives": 3539,
+        "balanced_accuracy": 0.5489852749764544
+      },
+      "moments": {
+        "correct": 5854,
+        "n": 8000,
+        "accuracy": 0.73175,
+        "nll": 0.531002938747406,
+        "positives": 3539,
+        "balanced_accuracy": 0.7209849020226725
+      },
+      "alignment": {
+        "correct": 7138,
+        "n": 8000,
+        "accuracy": 0.89225,
+        "nll": 0.2887306213378906,
+        "positives": 3539,
+        "balanced_accuracy": 0.8910039405278068
+      },
+      "combined": {
+        "correct": 7109,
+        "n": 8000,
+        "accuracy": 0.888625,
+        "nll": 0.2931000888347626,
+        "positives": 3539,
+        "balanced_accuracy": 0.8875491457502493
+      },
+      "prior": {
+        "correct": 4461,
+        "n": 8000,
+        "accuracy": 0.557625,
+        "nll": 0.6864911317825317,
+        "positives": 3539,
+        "balanced_accuracy": 0.5
+      }
+    },
+    "per_seed": {
+      "bag": [
+        4498,
+        4481,
+        4473
+      ],
+      "average": [
+        4640,
+        4635,
+        4635
+      ],
+      "moments": [
+        5840,
+        5847,
+        5856
+      ],
+      "alignment": [
+        7102,
+        7111,
+        7122
+      ],
+      "combined": [
+        7078,
+        7095,
+        7090
+      ]
+    },
+    "paired": {
+      "moments_vs_average": {
+        "wins": 2005,
+        "losses": 788,
+        "p_two_sided": 4.358414966058435e-121
+      },
+      "alignment_vs_bag": {
+        "wins": 3077,
+        "losses": 420,
+        "p_two_sided": 0.0
+      },
+      "combined_vs_alignment": {
+        "wins": 89,
+        "losses": 118,
+        "p_two_sided": 0.05137558857869295
+      }
+    }
+  },
+  "same_words": {
+    "ensemble": {
+      "bag": {
+        "correct": 562,
+        "n": 807,
+        "accuracy": 0.6964064436183395,
+        "nll": 0.6044295430183411,
+        "positives": 245,
+        "balanced_accuracy": 0.5
+      },
+      "average": {
+        "correct": 553,
+        "n": 807,
+        "accuracy": 0.6852540272614622,
+        "nll": 0.6338897943496704,
+        "positives": 245,
+        "balanced_accuracy": 0.5668167622921054
+      },
+      "moments": {
+        "correct": 620,
+        "n": 807,
+        "accuracy": 0.7682775712515489,
+        "nll": 0.47460588812828064,
+        "positives": 245,
+        "balanced_accuracy": 0.6770753141114096
+      },
+      "alignment": {
+        "correct": 734,
+        "n": 807,
+        "accuracy": 0.909541511771995,
+        "nll": 0.24364444613456726,
+        "positives": 245,
+        "balanced_accuracy": 0.8821010966664246
+      },
+      "combined": {
+        "correct": 740,
+        "n": 807,
+        "accuracy": 0.9169764560099133,
+        "nll": 0.2481652945280075,
+        "positives": 245,
+        "balanced_accuracy": 0.8839857651245552
+      },
+      "prior": {
+        "correct": 562,
+        "n": 807,
+        "accuracy": 0.6964064436183395,
+        "nll": 0.6542060375213623,
+        "positives": 245,
+        "balanced_accuracy": 0.5
+      }
+    },
+    "per_seed": {
+      "bag": [
+        562,
+        562,
+        562
+      ],
+      "average": [
+        541,
+        550,
+        551
+      ],
+      "moments": [
+        618,
+        623,
+        621
+      ],
+      "alignment": [
+        739,
+        734,
+        734
+      ],
+      "combined": [
+        731,
+        739,
+        740
+      ]
+    },
+    "paired": {
+      "moments_vs_average": {
+        "wins": 130,
+        "losses": 63,
+        "p_two_sided": 1.6104398114402424e-06
+      },
+      "alignment_vs_bag": {
+        "wins": 199,
+        "losses": 27,
+        "p_two_sided": 1.4197665499506947e-33
+      },
+      "combined_vs_alignment": {
+        "wins": 13,
+        "losses": 7,
+        "p_two_sided": 0.26317596435546875
+      }
+    }
+  },
+  "rest": {
+    "ensemble": {
+      "bag": {
+        "correct": 3919,
+        "n": 7193,
+        "accuracy": 0.5448352564993744,
+        "nll": 0.6751105189323425,
+        "positives": 3294,
+        "balanced_accuracy": 0.5179213981197677
+      },
+      "average": {
+        "correct": 4084,
+        "n": 7193,
+        "accuracy": 0.5677742249409148,
+        "nll": 0.678348183631897,
+        "positives": 3294,
+        "balanced_accuracy": 0.5457933105385794
+      },
+      "moments": {
+        "correct": 5234,
+        "n": 7193,
+        "accuracy": 0.7276518837758932,
+        "nll": 0.5373302102088928,
+        "positives": 3294,
+        "balanced_accuracy": 0.7209419443872161
+      },
+      "alignment": {
+        "correct": 6404,
+        "n": 7193,
+        "accuracy": 0.8903100236340887,
+        "nll": 0.29378896951675415,
+        "positives": 3294,
+        "balanced_accuracy": 0.8899171288140296
+      },
+      "combined": {
+        "correct": 6369,
+        "n": 7193,
+        "accuracy": 0.885444181843459,
+        "nll": 0.2981414198875427,
+        "positives": 3294,
+        "balanced_accuracy": 0.8853345859703101
+      },
+      "prior": {
+        "correct": 3899,
+        "n": 7193,
+        "accuracy": 0.5420547754761573,
+        "nll": 0.6901134252548218,
+        "positives": 3294,
+        "balanced_accuracy": 0.5
+      }
+    },
+    "per_seed": {
+      "bag": [
+        3936,
+        3919,
+        3911
+      ],
+      "average": [
+        4099,
+        4085,
+        4084
+      ],
+      "moments": [
+        5222,
+        5224,
+        5235
+      ],
+      "alignment": [
+        6363,
+        6377,
+        6388
+      ],
+      "combined": [
+        6347,
+        6356,
+        6350
+      ]
+    },
+    "paired": {
+      "moments_vs_average": {
+        "wins": 1875,
+        "losses": 725,
+        "p_two_sided": 2.4255358643559489e-116
+      },
+      "alignment_vs_bag": {
+        "wins": 2878,
+        "losses": 393,
+        "p_two_sided": 0.0
+      },
+      "combined_vs_alignment": {
+        "wins": 76,
+        "losses": 111,
+        "p_two_sided": 0.012697856741469346
+      }
+    }
+  }
+}

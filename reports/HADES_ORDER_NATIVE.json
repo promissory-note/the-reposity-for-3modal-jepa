@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "world": "604278a951737edc87a97be99b28f4414ad9ca947f91f67a968503632bf491d8",
+    "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e",
+    "data": {
+      "train": "8dc9ad3e5f30ad9a86b290fe236d528ef23a5751fec9a35d99cbacf68ba277cf",
+      "validation": "7760d829453764ba342a6f562809a8ed21c2c3eec3fd9ffa544089f145d42f6d"
+    }
+  },
+  "mrpc_sha": "33c007dbf5bfa8463d87a13e6226df8c0fcf2596c2cd39d0f3bb79754e00f50f",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "train": 49104,
+  "synthetic": 18240,
+  "paws": {
+    "base": {
+      "correct": 5854,
+      "n": 8000,
+      "accuracy": 0.73175,
+      "nll": 0.531002938747406,
+      "positives": 3539,
+      "balanced_accuracy": 0.7209849020226725
+    },
+    "learned": {
+      "correct": 5809,
+      "n": 8000,
+      "accuracy": 0.726125,
+      "nll": 0.5472291707992554,
+      "positives": 3539,
+      "balanced_accuracy": 0.7131671560734933
+    },
+    "hybrid": {
+      "correct": 7106,
+      "n": 8000,
+      "accuracy": 0.88825,
+      "nll": 0.30026403069496155,
+      "positives": 3539,
+      "balanced_accuracy": 0.8860156836946544
+    }
+  },
+  "mrpc": {
+    "base": {
+      "correct": 174,
+      "n": 408,
+      "accuracy": 0.4264705882352941,
+      "nll": 0.861627995967865,
+      "positives": 279,
+      "balanced_accuracy": 0.5764774526965074
+    },
+    "learned": {
+      "correct": 170,
+      "n": 408,
+      "accuracy": 0.4166666666666667,
+      "nll": 0.8792684674263,
+      "positives": 279,
+      "balanced_accuracy": 0.5672251396182378
+    },
+    "hybrid": {
+      "correct": 153,
+      "n": 408,
+      "accuracy": 0.375,
+      "nll": 3.962196111679077,
+      "positives": 279,
+      "balanced_accuracy": 0.5367591897974493
+    }
+  },
+  "agent": {
+    "base": {
+      "correct": 8,
+      "n": 16,
+      "accuracy": 0.5,
+      "nll": 0.7906688451766968,
+      "positives": 8,
+      "balanced_accuracy": 0.5
+    },
+    "learned": {
+      "correct": 9,
+      "n": 16,
+      "accuracy": 0.5625,
+      "nll": 0.8898505568504333,
+      "positives": 8,
+      "balanced_accuracy": 0.5625
+    },
+    "hybrid": {
+      "correct": 16,
+      "n": 16,
+      "accuracy": 1.0,
+      "nll": 6.0001653764629737e-05,
+      "positives": 8,
+      "balanced_accuracy": 1.0
+    }
+  },
+  "route": {
+    "base": {
+      "correct": 13,
+      "n": 16,
+      "accuracy": 0.8125,
+      "nll": 0.3989392817020416,
+      "positives": 8,
+      "balanced_accuracy": 0.8125
+    },
+    "learned": {
+      "correct": 14,
+      "n": 16,
+      "accuracy": 0.875,
+      "nll": 0.3163933753967285,
+      "positives": 8,
+      "balanced_accuracy": 0.875
+    },
+    "hybrid": {
+      "correct": 16,
+      "n": 16,
+      "accuracy": 1.0,
+      "nll": 0.0005552550428546965,
+      "positives": 8,
+      "balanced_accuracy": 1.0
+    }
+  },
+  "time": {
+    "base": {
+      "correct": 0,
+      "n": 16,
+      "accuracy": 0.0,
+      "nll": 2.472881555557251,
+      "positives": 8,
+      "balanced_accuracy": 0.0
+    },
+    "learned": {
+      "correct": 16,
+      "n": 16,
+      "accuracy": 1.0,
+      "nll": 0.0014104541623964906,
+      "positives": 8,
+      "balanced_accuracy": 1.0
+    },
+    "hybrid": {
+      "correct": 16,
+      "n": 16,
+      "accuracy": 1.0,
+      "nll": 0.0,
+      "positives": 8,
+      "balanced_accuracy": 1.0
+    }
+  },
+  "negation": {
+    "base": {
+      "correct": 0,
+      "n": 16,
+      "accuracy": 0.0,
+      "nll": 1.904383897781372,
+      "positives": 8,
+      "balanced_accuracy": 0.0
+    },
+    "learned": {
+      "correct": 15,
+      "n": 16,
+      "accuracy": 0.9375,
+      "nll": 0.18373052775859833,
+      "positives": 8,
+      "balanced_accuracy": 0.9375
+    },
+    "hybrid": {
+      "correct": 16,
+      "n": 16,
+      "accuracy": 1.0,
+      "nll": 0.0006917908322066069,
+      "positives": 8,
+      "balanced_accuracy": 1.0
+    }
+  },
+  "new_agent": {
+    "base": {
+      "correct": 352,
+      "n": 896,
+      "accuracy": 0.39285714285714285,
+      "nll": 0.8373379707336426,
+      "positives": 448,
+      "balanced_accuracy": 0.3928571428571429
+    },
+    "learned": {
+      "correct": 655,
+      "n": 896,
+      "accuracy": 0.7310267857142857,
+      "nll": 0.5845828652381897,
+      "positives": 448,
+      "balanced_accuracy": 0.7310267857142858
+    },
+    "hybrid": {
+      "correct": 896,
+      "n": 896,
+      "accuracy": 1.0,
+      "nll": 0.00872987974435091,
+      "positives": 448,
+      "balanced_accuracy": 1.0
+    }
+  },
+  "new_negation": {
+    "base": {
+      "correct": 278,
+      "n": 896,
+      "accuracy": 0.31026785714285715,
+      "nll": 0.8742250204086304,
+      "positives": 448,
+      "balanced_accuracy": 0.31026785714285715
+    },
+    "learned": {
+      "correct": 612,
+      "n": 896,
+      "accuracy": 0.6830357142857143,
+      "nll": 0.7958019375801086,
+      "positives": 448,
+      "balanced_accuracy": 0.6830357142857143
+    },
+    "hybrid": {
+      "correct": 674,
+      "n": 896,
+      "accuracy": 0.7522321428571429,
+      "nll": 0.7784620523452759,
+      "positives": 448,
+      "balanced_accuracy": 0.7522321428571428
+    }
+  },
+  "new_time": {
+    "base": {
+      "correct": 0,
+      "n": 448,
+      "accuracy": 0.0,
+      "nll": 2.2243096828460693,
+      "positives": 224,
+      "balanced_accuracy": 0.0
+    },
+    "learned": {
+      "correct": 56,
+      "n": 448,
+      "accuracy": 0.125,
+      "nll": 1.1380984783172607,
+      "positives": 224,
+      "balanced_accuracy": 0.125
+    },
+    "hybrid": {
+      "correct": 448,
+      "n": 448,
+      "accuracy": 1.0,
+      "nll": 0.00011192997772013769,
+      "positives": 224,
+      "balanced_accuracy": 1.0
+    }
+  },
+  "new_route": {
+    "base": {
+      "correct": 224,
+      "n": 224,
+      "accuracy": 1.0,
+      "nll": 0.3817318379878998,
+      "positives": 112,
+      "balanced_accuracy": 1.0
+    },
+    "learned": {
+      "correct": 224,
+      "n": 224,
+      "accuracy": 1.0,
+      "nll": 0.008527996018528938,
+      "positives": 112,
+      "balanced_accuracy": 1.0
+    },
+    "hybrid": {
+      "correct": 224,
+      "n": 224,
+      "accuracy": 1.0,
+      "nll": 1.3664607649843674e-05,
+      "positives": 112,
+      "balanced_accuracy": 1.0
+    }
+  }
+}

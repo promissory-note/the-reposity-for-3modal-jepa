@@ -80,3 +80,26 @@ qwen 是可选的本地 CPU 对照，逐批原子写入分数，可中断后用�
 - 确认基础训练 13,995 题，校准 3,532 题，开发集 1,799 题，ARC-Easy 两次评估分别 569 和 2,239 题。如果数量、摘要或标签映射改变，先排查输入。
 - 对比 [复测结果](reports/HADES_V8_REPLICATION.json) 的 frozen、paired、replay 和 posthoc_guard。等权融合 1,267 题正确，概念预测 956 题正确。核对 held.json 中逆转选项后分数是否等价。对小数差异核对精度、BLAS 和线程数，记录实际结果。不得按参考数调参凑分。
 - 逐项报告检索、MiniLM、JEPA 的作用和成本。下一轮先冻结候选与推理预算，再用新采集的同协议题目、半开放回答和真实缺模态视频检查迁移。旧开发集上的最高分不足以批准主干替换或开启在线调权。线上没有可信反馈时使用静态模型。
+
+## 5. 独立复现 V8.1 关系识别与增量训练
+
+先读[关系实验说明](reports/HADES_ORDER.md)。此组任务与科学问答的数据下载、MiniLM、Qwen 无关。只复现此组时执行第 1 节的环境和 LFS 步骤即可。分支内的轻量英文句对推理不需要 DuckDB 或 JEPA 权重。调用带主干的模式时沿用 V8_WORLD。
+
+```bash
+bash scripts/train_order.sh compare --mode protected "Mira arrived before Leo." "Leo arrived after Mira."
+bash scripts/train_order.sh compare --mode protected_native "Mira arrived before Leo." "Mira arrived after Leo."
+bash scripts/train_order.sh check
+```
+
+使用新的输出目录，安装额外的 Parquet 读取依赖。确认有权在研究中使用 [PAWS-Wiki](https://huggingface.co/datasets/google-research-datasets/paws) 和 [GLUE MRPC](https://huggingface.co/datasets/nyu-mll/glue)。download-train 下载固定版本的四个文件，按 SHA-256 校验。已有本地 train.parquet、validation.parquet、mrpc.parquet、mrpc_train.parquet 时可改用 train。任何模式均不访问官方 test 分区。训练与复核使用单线程 CPU，建议预留 4 GiB 可用内存与 500 MiB 磁盘。
+
+```bash
+python -m pip install "duckdb==1.4.4"
+export ORDER_OUT=runs/order_repro
+bash scripts/train_order.sh download-train
+bash scripts/train_order.sh release
+```
+
+训练脚本分阶段执行整句和位置特征、直接对齐、随机初始化对照、反事实样本、JEPA 读出和跨域增量训练。最后依次核对 `$ORDER_OUT/release.json` 与 `$ORDER_OUT/packaged.json`。前者使用重训的五份权重，后者使用分支内权重。独立调试时可在 `scripts/train_order.sh` 中找到各步命令，已完成的目录切勿覆盖。默认使用分支权重做单句对推理，重训结果可通过 `ORDER_WEIGHTS="$ORDER_OUT/export"` 切换。
+
+以 [原始验证记录](reports/HADES_ORDER_RELEASE.json) 复核 15 种模式。汇报每个数据集的正确数、平衡准确率、负对数似然、错分样本类型和耗时。对比 protected_native 与 hybrid，同时比较 protected 与 curriculum。检查路由门槛只用保留的旧域训练样本确定，MRPC 训练应剩 3,615 对，旧域门槛参考应为 11,164 对。下一轮用新的未见来源验证跨域稳定性，再决定是否集成到上层训练流程。不要把句对匹配得分作为通用智能或三模态能力达标证据。

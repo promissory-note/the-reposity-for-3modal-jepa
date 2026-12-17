@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "world": "604278a951737edc87a97be99b28f4414ad9ca947f91f67a968503632bf491d8",
+    "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e",
+    "data": {
+      "train": "8dc9ad3e5f30ad9a86b290fe236d528ef23a5751fec9a35d99cbacf68ba277cf",
+      "validation": "7760d829453764ba342a6f562809a8ed21c2c3eec3fd9ffa544089f145d42f6d"
+    },
+    "reset": null
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "validation": {
+    "ensemble": {
+      "average": {
+        "correct": 4637,
+        "n": 8000,
+        "accuracy": 0.579625,
+        "nll": 0.6738635301589966,
+        "positives": 3539,
+        "balanced_accuracy": 0.5489852749764544
+      },
+      "moments": {
+        "correct": 5854,
+        "n": 8000,
+        "accuracy": 0.73175,
+        "nll": 0.531002938747406,
+        "positives": 3539,
+        "balanced_accuracy": 0.7209849020226725
+      },
+      "spectrum": {
+        "correct": 6157,
+        "n": 8000,
+        "accuracy": 0.769625,
+        "nll": 0.47311079502105713,
+        "positives": 3539,
+        "balanced_accuracy": 0.7610487716246527
+      }
+    },
+    "per_seed": {
+      "average": [
+        4640,
+        4635,
+        4635
+      ],
+      "moments": [
+        5840,
+        5847,
+        5856
+      ],
+      "spectrum": [
+        6148,
+        6100,
+        6127
+      ]
+    },
+    "spectrum_vs_moments": {
+      "wins": 778,
+      "losses": 475,
+      "p_two_sided": 1.0062260406681584e-17
+    }
+  },
+  "same_words": {
+    "ensemble": {
+      "average": {
+        "correct": 553,
+        "n": 807,
+        "accuracy": 0.6852540272614622,
+        "nll": 0.6338897943496704,
+        "positives": 245,
+        "balanced_accuracy": 0.5668167622921054
+      },
+      "moments": {
+        "correct": 620,
+        "n": 807,
+        "accuracy": 0.7682775712515489,
+        "nll": 0.47460588812828064,
+        "positives": 245,
+        "balanced_accuracy": 0.6770753141114096
+      },
+      "spectrum": {
+        "correct": 647,
+        "n": 807,
+        "accuracy": 0.8017348203221809,
+        "nll": 0.42436912655830383,
+        "positives": 245,
+        "balanced_accuracy": 0.7275728084828237
+      }
+    },
+    "per_seed": {
+      "average": [
+        541,
+        550,
+        551
+      ],
+      "moments": [
+        618,
+        623,
+        621
+      ],
+      "spectrum": [
+        649,
+        649,
+        648
+      ]
+    },
+    "spectrum_vs_moments": {
+      "wins": 62,
+      "losses": 35,
+      "p_two_sided": 0.007959455422446682
+    }
+  }
+}
