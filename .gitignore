@@ -27,3 +27,4 @@ logs/
 !results/hades_v9_pilot/logs/**
 !results/hades_v9_pilot/logs/
 !results/hades_v9_pilot/logs/**
+!results/hades_v9_pilot/**/*.pt
