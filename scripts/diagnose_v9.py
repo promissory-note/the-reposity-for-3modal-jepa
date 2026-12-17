@@ -15,6 +15,7 @@ import torch
 import torch.nn.functional as F
 
 from tav_jepa.config import resolve_path
+from tav_jepa.training.teacher import read_weights
 from tav_jepa.data.dataset import TavJepaDataset, make_dataloader
 from tav_jepa.data.manifest import load_manifest
 from tav_jepa.data.text_tokenizer import load_text_tokenizer
@@ -99,7 +100,7 @@ def pooled_feature_stats(features: torch.Tensor):
 
 
 def load_model(world: Path, device):
-    payload = torch.load(world, map_location="cpu", weights_only=False)
+    payload, _ = read_weights(world)
     cfg = payload["config"]
     cfg["data"]["annotation_policy"] = "completed"
     model = JepaCore(cfg)
@@ -385,7 +386,7 @@ def main():
             "policy": cfg["data"].get("annotation_policy"),
             "device": str(device),
             "random_init_seed": int(a.random_seed),
-            "trained_step": payload.get("global_step"),
+            "trained_step": payload.get("global_step", payload.get("metadata", {}).get("steps")),
             "torch": str(torch.__version__),
             "cuda": torch.version.cuda,
             "structure": {

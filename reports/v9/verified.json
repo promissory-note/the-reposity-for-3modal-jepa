@@ -1,0 +1,24 @@
+{
+  "sha256": {
+    "results/hades_v9_pilot/A_cosine_s42/best.pt": "caf6716d53a9908a458bf7824934c9d3bf81d4a156ab2e699882ce6abb6bc3bb",
+    "results/hades_v9_pilot/A_cosine_s42/model.pt": "f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89",
+    "results/hades_v9_pilot/B_prototype_s42/best.pt": "5cee3c19e4c6615ce8e6277a8e76f2f263571e84a8e24e1ba8fcaf07344e6e7a",
+    "results/hades_v9_pilot/B_prototype_s42/model.pt": "941fb1896037a05d026239fa249a1ddd3fba0d059239c176d76b6492d2a77f43"
+  },
+  "arms": {
+    "A_cosine_s42": {
+      "steps": 20,
+      "identical_model_tensors": 697,
+      "other_state_keys": [
+        "criterion._extra_state"
+      ]
+    },
+    "B_prototype_s42": {
+      "steps": 20,
+      "identical_model_tensors": 697,
+      "other_state_keys": [
+        "criterion._extra_state"
+      ]
+    }
+  }
+}

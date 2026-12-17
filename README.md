@@ -1,4 +1,10 @@
-# TAV-JEPA-C · HADES V8
+# TAV-JEPA-C · HADES V9
+
+[交付复核与算术张量几何实验](reports/HADES_V9.md) · [OpenCode 复验与配对训练](OPENCODE_V9.md) · [三组问答读出器](weights/hades_v9) · [原始交付](results/hades_v9_pilot)
+
+V9 增加了按输出裁剪、解码器跨层张量压缩和小型问答读出器。旧版 400 步主干与 A/B 的 20 步试跑分别报告。压缩后的真实音视频表现待本机验证。旧接口保持不变。
+
+## TAV-JEPA-C · HADES V8
 
 [实验与限制](reports/HADES_V8.md) · [交给 OpenCode 的训练任务](OPENCODE_V8.md) · [六份轻量权重](weights/hades_v8) · [独立复测和在线反馈](reports/HADES_V8_REPLICATION.json)
 
