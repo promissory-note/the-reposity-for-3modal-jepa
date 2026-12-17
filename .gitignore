@@ -13,3 +13,4 @@ logs/
 
 !results/real_stage26_2026-12-16/models/**/*.pt
 !results/hades_v3_screen_2026-12-16/models/**/*.pt
+!weights/hades_v7/mean_d_4[234].pt

@@ -1,0 +1,4 @@
+# Requires a frozen teacher gallery with >= 2 training phrases.
+hades:
+  prototype_past: 0.03
+  prototype_future: 0.03

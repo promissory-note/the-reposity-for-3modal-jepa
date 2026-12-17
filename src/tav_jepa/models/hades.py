@@ -138,6 +138,28 @@ class WindowQueue(nn.Module):
         )
 
 
+def prototype_kl(pred, target, valid, prototypes, temperature=0.15):
+    """Match relations to training phrases. Works with a single labeled time bin."""
+    if (
+        prototypes.ndim != 2
+        or len(prototypes) < 2
+        or not 0 < temperature <= 1
+        or pred.shape != target.shape
+        or pred.shape[:-1] != valid.shape
+    ):
+        raise ValueError("need matching bins and at least two training prototypes")
+    with torch.autocast(device_type=pred.device.type, enabled=False):
+        bank = F.normalize(prototypes.detach().to(pred.device, torch.float32), dim=-1)
+
+        def scores(x):
+            return (F.normalize(x.float(), dim=-1) @ bank.T) / temperature
+
+        mask = valid & (target.detach().float().norm(dim=-1) > 1e-8)
+        teacher = scores(target.detach()[mask]).softmax(-1)
+        student = scores(pred[mask]).log_softmax(-1)
+        return F.kl_div(student, teacher, reduction="sum") / mask.sum().clamp_min(1)
+
+
 class SemanticHead(nn.Module):
     """Predict frozen event-space targets without changing the EMA target space."""
 
@@ -158,7 +180,7 @@ class SemanticHead(nn.Module):
         )
         return self.future(x)
 
-    def losses(self, output, labels):
+    def losses(self, output, labels, prototypes=None):
         text = output.context.latents["text"]
         history, ok = pool_tokens_to_bins(
             text.shared, text.token_mask, text.token_positions, 16
@@ -168,13 +190,19 @@ class SemanticHead(nn.Module):
             per = 1 - F.cosine_similarity(x.float(), y.float(), dim=-1)
             return (per * mask).sum() / mask.sum().clamp_min(1)
 
-        return dict(
-            semantic_past=cosine(
-                self.past(history), labels["past"], ok & labels["past_ok"]
-            ),
-            semantic_future=cosine(
-                self(output.predictions),
-                labels["future"],
-                labels["future_ok"] & output.context.joint_mask.any(1, keepdim=True),
-            ),
-        )
+        past = self.past(history)
+        future = self(output.predictions)
+        mask = ok & labels["past_ok"]
+        seen = labels["future_ok"] & output.context.joint_mask.any(1, keepdim=True)
+        terms = {
+            "semantic_past": cosine(past, labels["past"], mask),
+            "semantic_future": cosine(future, labels["future"], seen),
+        }
+        if prototypes is not None:
+            terms["prototype_past"] = prototype_kl(
+                past, labels["past"], mask, prototypes
+            )
+            terms["prototype_future"] = prototype_kl(
+                future, labels["future"], seen, prototypes
+            )
+        return terms

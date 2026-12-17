@@ -1,4 +1,16 @@
-# TAV-JEPA-C · HADES V6
+# TAV-JEPA-C · HADES V7
+
+[研究记录与限制](reports/HADES_V7.md) · [OpenCode 复现和训练任务](OPENCODE_V7.md) · [蒸馏读出权重](weights/hades_v7) · [延迟反馈结果](reports/HADES_V7_STREAM.json)
+
+从已结束的英文动作描述预测下一动作。已有 V3 02 号主干和三个小型蒸馏头即可执行下列命令，无需加载 Qwen。分支同时包含延迟反馈、可选三模态原型损失和 ARC 科学问答对照。当前未达到通用智能目标。原主干和默认推理保持不变。
+
+```bash
+git lfs pull --include="results/hades_v3_screen_2026-12-16/models/trial_02_unified_teacher/best.pt"
+bash scripts/train_v7.sh predict --event 1 "open fridge" --event 2.7 "take milk"
+bash scripts/train_v7.sh check
+```
+
+## TAV-JEPA-C · HADES V6
 
 [算术张量几何原文、定理与 JEPA 实验](reports/ATG.md) · [OpenCode 复核任务](OPENCODE_ATG.md)
 

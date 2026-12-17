@@ -319,13 +319,16 @@ class Trainer:
                 labels = training_labels(
                     self.teacher, prepared["sample_id"], self.device
                 )
-                terms = self.model.semantic.losses(output, labels)
+                cfg = self.config["hades"]
+                bank = None
+                if cfg.get("prototype_past") or cfg.get("prototype_future"):
+                    bank = self.teacher["prototypes"].to(self.device)
+                terms = self.model.semantic.losses(output, labels, bank)
                 output.loss.update(terms)
                 for key, value in terms.items():
-                    output.loss["total"] = (
-                        output.loss["total"]
-                        + self.config["hades"].get(key, 0.05) * value
-                    )
+                    default = 0.0 if key.startswith("prototype_") else 0.05
+                    weight = cfg.get(key, default)
+                    output.loss["total"] = output.loss["total"] + weight * value
             loss = output.loss["total"]
             metrics = {
                 key: float(value.detach().cpu())

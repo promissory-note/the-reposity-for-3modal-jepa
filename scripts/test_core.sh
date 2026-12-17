@@ -3,4 +3,4 @@
 set -eu
 cd "$(dirname "$0")/.."
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-python -m pytest -q -rs tests/test_{atg,hades_v5,hades_v4,hades,causal_v2,art_architecture,audio_processor,dataset,encoders_joint,encoders_real_data,manifest,real_media,slicing,stage19b_metrics,stage19d_metrics,stage3_jepa,stage5_training,subtitle_parser,text_encoder,text_tokenizer,video_encoder,video_position_encoding,video_processor}.py
+python -m pytest -q -rs tests/test_{hades_v7,atg,hades_v5,hades_v4,hades,causal_v2,art_architecture,audio_processor,dataset,encoders_joint,encoders_real_data,manifest,real_media,slicing,stage19b_metrics,stage19d_metrics,stage3_jepa,stage5_training,subtitle_parser,text_encoder,text_tokenizer,video_encoder,video_position_encoding,video_processor}.py
