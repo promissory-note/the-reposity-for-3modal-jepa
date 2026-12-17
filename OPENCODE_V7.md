@@ -81,3 +81,27 @@ python scripts/arc_reader.py --world "$V7_WORLD" --train "$ARC_ROOT/Train.jsonl"
 ```
 
 输出的 lm 和 jepa 分别是参照与原生读出，combined 依赖参照模型，不可用于主张 JEPA 达标。ARC 开发集仅用于诊断。完整验收还需要新的独立语言理解、推理、视觉题集，在同题同预算下比较两者，并单独检查音视频预测与长期遗忘。
+
+## 5. 真实音视频的六句台词匹配
+
+复用第 1 节的主干，读取 [研究说明、候选集与数据许可](reports/CREMA_V7.md)。无需 Qwen 或 EPIC 视频。先确认可按数据许可使用素材。若只测试自己的本地文件，指定至少 1.28 秒、包含候选台词的文件即可。
+
+```bash
+export PYTHONPATH=src OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/crema_predict.py --clip "$LOCAL_CLIP"
+```
+
+`--route audio` 只读取音轨，`--route video` 只读取画面，`--blend` 在两种输入齐全时使用探索性加权方案。无相应媒体流时用默认 auto 路由。分数只用于排序。它会从六个句子中选一个，即使内容不属于其中任何一个。
+
+按以下命令复核完整实验。下载约 170 MiB，文件逐一校验 SHA-256。已具备对应 FLV 文件时只需指定 CREMA_DIR，跳过 download。脚本拒绝在旧训练目录上重跑。
+
+```bash
+export CREMA_DIR=runs/crema_raw
+export CREMA_OUT="runs/crema_$(date +%Y%m%d_%H%M%S)"
+bash scripts/train_v7_match.sh download
+bash scripts/train_v7_match.sh verify
+bash scripts/train_v7_match.sh run
+python scripts/crema_predict.py --head "$CREMA_OUT/matcher.pt" --clip "$CREMA_DIR/1048_DFA_ANG_XX.flv"
+```
+
+阅读 development.json、report.json 与逐人结果。已有验证使用过这两组演员，继续迭代需另留演员以及新台词，单独比较是否能泛化到训练时没见过的文本。不要把六选一结果直接与 Qwen 的开放式评测分数比较。

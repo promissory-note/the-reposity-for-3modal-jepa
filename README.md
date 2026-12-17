@@ -10,6 +10,8 @@ bash scripts/train_v7.sh predict --event 1 "open fridge" --event 2.7 "take milk"
 bash scripts/train_v7.sh check
 ```
 
+另有 [真实音视频台词匹配实验](reports/CREMA_V7.md)，提供 [六句匹配权重](weights/hades_v7/crema.pt)。支持纯音频、纯视频和双流文件。在已设置 PYTHONPATH=src 后运行 `python scripts/crema_predict.py --clip 文件路径`。
+
 ## TAV-JEPA-C · HADES V6
 
 [算术张量几何原文、定理与 JEPA 实验](reports/ATG.md) · [OpenCode 复核任务](OPENCODE_ATG.md)
