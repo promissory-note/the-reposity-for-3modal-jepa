@@ -1,0 +1,434 @@
+{
+  "metadata": {
+    "trained_world": "/home/promissory/Documents/tav-hades-v8/results/hades_v3_screen_2026-12-16/models/trial_02_unified_teacher/best.pt",
+    "trained_world_sha256": "604278a951737edc87a97be99b28f4414ad9ca947f91f67a968503632bf491d8",
+    "manifest": "data/real/stage26_trainval.jsonl",
+    "manifest_sha256": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1",
+    "split": "validation",
+    "windows": 80,
+    "policy": "completed",
+    "device": "cuda",
+    "random_init_seed": 2026,
+    "trained_step": 400,
+    "torch": "2.13.0+cu132",
+    "cuda": "13.2",
+    "structure": {
+      "d_model": 192,
+      "d_shared": 192,
+      "d_private": 96,
+      "time_memory": "off",
+      "predictor_layers": 4,
+      "hades": {
+        "floor": 0.1,
+        "read_history": true,
+        "routing": "off",
+        "semantic_future": 0.05,
+        "semantic_past": 0.05,
+        "semantic_source": "both",
+        "window_weight": 0.0,
+        "teacher_dim": 192,
+        "teacher_sha256": "65acf482be423809d131debfb1e432a746f99b9e29a93a1a1d56c8b64d981ba3"
+      }
+    }
+  },
+  "models": {
+    "trained": {
+      "gradient_norms": {
+        "shared_predictor": {
+          "mean": 0.37016013264656067,
+          "max": 0.6216889023780823,
+          "min": 0.2846507728099823
+        },
+        "observation_heads": {
+          "mean": 0.30126024782657623,
+          "max": 0.6248828172683716,
+          "min": 0.17695674300193787
+        },
+        "semantic_head": {
+          "mean": 0.0,
+          "max": 0.0,
+          "min": 0.0
+        },
+        "text_encoder": {
+          "mean": 0.1958854184485972,
+          "max": 0.4590180218219757,
+          "min": 0.0
+        },
+        "text_projection": {
+          "mean": 0.16893216129392385,
+          "max": 0.568934977054596,
+          "min": 0.0
+        },
+        "text_private_predictor": {
+          "mean": 0.3009057641029358,
+          "max": 1.2036230564117432,
+          "min": 0.0
+        },
+        "text_total_encoder_projection": {
+          "mean": 0.2859235549852889,
+          "max": 0.6426795796288518,
+          "min": 0.0
+        },
+        "audio_encoder": {
+          "mean": 0.4148297794163227,
+          "max": 0.603958010673523,
+          "min": 0.19687165319919586
+        },
+        "audio_projection": {
+          "mean": 0.2442353330552578,
+          "max": 0.3329349458217621,
+          "min": 0.16152982413768768
+        },
+        "audio_private_predictor": {
+          "mean": 0.25129738077521324,
+          "max": 0.3303864896297455,
+          "min": 0.15347227454185486
+        },
+        "audio_total_encoder_projection": {
+          "mean": 0.48368997954057386,
+          "max": 0.689645529823879,
+          "min": 0.2546572832638736
+        },
+        "video_encoder": {
+          "mean": 0.07321796286851168,
+          "max": 0.17929472029209137,
+          "min": 0.030710779130458832
+        },
+        "video_projection": {
+          "mean": 0.12913883570581675,
+          "max": 0.29416000843048096,
+          "min": 0.0574103482067585
+        },
+        "video_private_predictor": {
+          "mean": 0.08849250711500645,
+          "max": 0.09567170590162277,
+          "min": 0.07006309926509857
+        },
+        "video_total_encoder_projection": {
+          "mean": 0.14856185924209256,
+          "max": 0.34449485813933406,
+          "min": 0.06510837147418974
+        }
+      },
+      "gradient_batches": 4,
+      "gradient_batch_size": 1,
+      "loss_means": {
+        "loss_shared": 0.0,
+        "loss_private": 0.01063223322853446,
+        "loss_unified": 0.03520350530743599,
+        "loss_unified_centered": 0.04446264449506998,
+        "loss_alignment": 0.14791137725114822,
+        "loss_varcov": 0.008826755452901125,
+        "loss_orthogonality": 0.16369639337062836,
+        "loss_centered": 0.07489193230867386,
+        "loss_total": 0.21212569996714592,
+        "loss_private_centered_text": 0.11604644358158112,
+        "loss_private_centered_audio": 0.07045632973313332,
+        "loss_private_centered_video": 0.006114784395322204,
+        "loss_private_text": 0.019407404586672783,
+        "loss_private_audio": 0.02323481603525579,
+        "loss_private_video": 0.005074700922705233,
+        "loss_obs_audio": 0.032904785592108965,
+        "loss_obs_video": 0.014343322720378637,
+        "loss_observation": 0.06878442969173193,
+        "loss_cross": 0.0,
+        "loss_obs_text": 0.5630527138710022
+      },
+      "prediction_error": {
+        "full_U": 0.06986100971698761,
+        "full_slots": 320,
+        "full_U_participant": {
+          "participants": {
+            "P07": 0.03274555550888181,
+            "P29": 0.12756190598011016,
+            "P30": 0.07745011686347425
+          },
+          "macro": 0.07925252611748874
+        },
+        "drop_modalities": {
+          "text": {
+            "drop_U": 0.06981366127729416,
+            "drop_minus_full_U": -4.734843969345093e-05,
+            "slots": 320,
+            "present_windows": 68,
+            "present_ratio": 0.8500000238418579,
+            "drop_U_present_only": 0.06985873728990555,
+            "full_U_present_only": 0.06991444528102875,
+            "drop_minus_full_present_only": -5.570799112319946e-05,
+            "drop_U_participant": {
+              "participants": {
+                "P07": 0.03282118014370402,
+                "P29": 0.1273273266851902,
+                "P30": 0.07737431628629565
+              },
+              "macro": 0.07917427437172996
+            }
+          },
+          "audio": {
+            "drop_U": 0.08123724162578583,
+            "drop_minus_full_U": 0.011376231908798218,
+            "slots": 320,
+            "present_windows": 80,
+            "present_ratio": 1.0,
+            "drop_U_present_only": 0.08123724162578583,
+            "full_U_present_only": 0.06986100971698761,
+            "drop_minus_full_present_only": 0.011376231908798218,
+            "drop_U_participant": {
+              "participants": {
+                "P07": 0.04100850265887049,
+                "P29": 0.14341710917651654,
+                "P30": 0.08976377996926506
+              },
+              "macro": 0.09139646393488403
+            }
+          },
+          "video": {
+            "drop_U": 0.24327237904071808,
+            "drop_minus_full_U": 0.17341136932373047,
+            "slots": 320,
+            "present_windows": 80,
+            "present_ratio": 1.0,
+            "drop_U_present_only": 0.24327237904071808,
+            "full_U_present_only": 0.06986100971698761,
+            "drop_minus_full_present_only": 0.17341136932373047,
+            "drop_U_participant": {
+              "participants": {
+                "P07": 0.20289720801843536,
+                "P29": 0.2812344465404749,
+                "P30": 0.27220006845891476
+              },
+              "macro": 0.25211057433927503
+            }
+          }
+        }
+      },
+      "temporal_shift": {
+        "paired_windows": 80,
+        "real_U_mean": 0.06986101153306663,
+        "shifted_U_mean": 0.20724146331194787,
+        "shift_minus_real_U": 0.13738045177888125,
+        "participants": {
+          "P07": {
+            "n": 36,
+            "real_U": 0.03274555550888181,
+            "shifted_U": 0.03199667587048478,
+            "delta": -0.0007488796383970306
+          },
+          "P29": {
+            "n": 20,
+            "real_U": 0.12756190598011016,
+            "shifted_U": 0.3956477478146553,
+            "delta": 0.2680858418345451
+          },
+          "P30": {
+            "n": 24,
+            "real_U": 0.07745011686347425,
+            "shifted_U": 0.313103407388553,
+            "delta": 0.23565329052507877
+          }
+        }
+      },
+      "gpu_peak_allocated_mib": 486.77,
+      "gpu_peak_reserved_mib": 672.0
+    },
+    "random_init": {
+      "gradient_norms": {
+        "shared_predictor": {
+          "mean": 3.8899658918380737,
+          "max": 4.1575517654418945,
+          "min": 3.4604575634002686
+        },
+        "observation_heads": {
+          "mean": 1.7842378318309784,
+          "max": 1.8613353967666626,
+          "min": 1.569796085357666
+        },
+        "semantic_head": {
+          "mean": 0.0,
+          "max": 0.0,
+          "min": 0.0
+        },
+        "text_encoder": {
+          "mean": 0.2518850900232792,
+          "max": 0.44246941804885864,
+          "min": 0.0
+        },
+        "text_projection": {
+          "mean": 0.565208911895752,
+          "max": 1.0250099897384644,
+          "min": 0.0
+        },
+        "text_private_predictor": {
+          "mean": 0.3560543358325958,
+          "max": 1.4242173433303833,
+          "min": 0.0
+        },
+        "text_total_encoder_projection": {
+          "mean": 0.6188304954365612,
+          "max": 1.1164339053307824,
+          "min": 0.0
+        },
+        "audio_encoder": {
+          "mean": 2.9283382892608643,
+          "max": 3.2258176803588867,
+          "min": 2.570078134536743
+        },
+        "audio_projection": {
+          "mean": 2.2368298768997192,
+          "max": 2.2712626457214355,
+          "min": 2.1865954399108887
+        },
+        "audio_private_predictor": {
+          "mean": 1.5018618404865265,
+          "max": 1.6352678537368774,
+          "min": 1.139979362487793
+        },
+        "audio_total_encoder_projection": {
+          "mean": 3.6877814317196522,
+          "max": 3.9451912137139216,
+          "min": 3.4009434245436165
+        },
+        "video_encoder": {
+          "mean": 1.7460193634033203,
+          "max": 2.0343523025512695,
+          "min": 1.342840552330017
+        },
+        "video_projection": {
+          "mean": 1.0847267806529999,
+          "max": 1.2127456665039062,
+          "min": 0.9552887678146362
+        },
+        "video_private_predictor": {
+          "mean": 2.0891862213611603,
+          "max": 2.289680242538452,
+          "min": 1.6886893510818481
+        },
+        "video_total_encoder_projection": {
+          "mean": 2.0575593388332822,
+          "max": 2.3684048096809076,
+          "min": 1.6479676510462187
+        }
+      },
+      "gradient_batches": 4,
+      "gradient_batch_size": 1,
+      "loss_means": {
+        "loss_shared": 0.0,
+        "loss_private": 0.9451869130134583,
+        "loss_unified": 1.103910356760025,
+        "loss_unified_centered": 1.103910356760025,
+        "loss_alignment": 1.0092172920703888,
+        "loss_varcov": 0.30363404750823975,
+        "loss_orthogonality": 0.022840709891170263,
+        "loss_centered": 0.9683171212673187,
+        "loss_total": 4.331580638885498,
+        "loss_private_centered_text": 0.2648620009422302,
+        "loss_private_centered_audio": 0.9856054186820984,
+        "loss_private_centered_video": 0.9315344542264938,
+        "loss_private_text": 0.2648620009422302,
+        "loss_private_audio": 0.9856054186820984,
+        "loss_private_video": 0.9315344542264938,
+        "loss_obs_audio": 0.3915104418992996,
+        "loss_obs_video": 0.8038606643676758,
+        "loss_observation": 0.6570518165826797,
+        "loss_cross": 0.0,
+        "loss_obs_text": 1.3295100927352905
+      },
+      "prediction_error": {
+        "full_U": 1.0952708721160889,
+        "full_slots": 320,
+        "full_U_participant": {
+          "participants": {
+            "P07": 1.110848264561759,
+            "P29": 1.075124090909958,
+            "P30": 1.088694006204605
+          },
+          "macro": 1.0915554538921073
+        },
+        "drop_modalities": {
+          "text": {
+            "drop_U": 1.0717546939849854,
+            "drop_minus_full_U": -0.023516178131103516,
+            "slots": 320,
+            "present_windows": 68,
+            "present_ratio": 0.8500000238418579,
+            "drop_U_present_only": 1.0706686973571777,
+            "full_U_present_only": 1.0983349084854126,
+            "drop_minus_full_present_only": -0.027666211128234863,
+            "drop_U_participant": {
+              "participants": {
+                "P07": 1.0839145282904308,
+                "P29": 1.056005746126175,
+                "P30": 1.0666390856107075
+              },
+              "macro": 1.0688531200091045
+            }
+          },
+          "audio": {
+            "drop_U": 1.0621811151504517,
+            "drop_minus_full_U": -0.03308975696563721,
+            "slots": 320,
+            "present_windows": 80,
+            "present_ratio": 1.0,
+            "drop_U_present_only": 1.0621811151504517,
+            "full_U_present_only": 1.0952708721160889,
+            "drop_minus_full_present_only": -0.03308975696563721,
+            "drop_U_participant": {
+              "participants": {
+                "P07": 1.076583017905553,
+                "P29": 1.0415941685438157,
+                "P30": 1.057733987768491
+              },
+              "macro": 1.0586370580726199
+            }
+          },
+          "video": {
+            "drop_U": 1.0708218812942505,
+            "drop_minus_full_U": -0.02444899082183838,
+            "slots": 320,
+            "present_windows": 80,
+            "present_ratio": 1.0,
+            "drop_U_present_only": 1.0708218812942505,
+            "full_U_present_only": 1.0952708721160889,
+            "drop_minus_full_present_only": -0.02444899082183838,
+            "drop_U_participant": {
+              "participants": {
+                "P07": 1.0817711220847235,
+                "P29": 1.0552194863557816,
+                "P30": 1.0674001400669415
+              },
+              "macro": 1.068130249502482
+            }
+          }
+        }
+      },
+      "temporal_shift": {
+        "paired_windows": 80,
+        "real_U_mean": 1.0952709436416626,
+        "shifted_U_mean": 1.0948162317276,
+        "shift_minus_real_U": -0.0004547119140625,
+        "participants": {
+          "P07": {
+            "n": 36,
+            "real_U": 1.110848264561759,
+            "shifted_U": 1.1110669142670102,
+            "delta": 0.00021864970525120597
+          },
+          "P29": {
+            "n": 20,
+            "real_U": 1.075124090909958,
+            "shifted_U": 1.0727463006973266,
+            "delta": -0.0023777902126314032
+          },
+          "P30": {
+            "n": 24,
+            "real_U": 1.088694006204605,
+            "shifted_U": 1.0888318171103795,
+            "delta": 0.0001378109057743604
+          }
+        }
+      },
+      "gpu_peak_allocated_mib": 487.21,
+      "gpu_peak_reserved_mib": 722.0
+    }
+  }
+}

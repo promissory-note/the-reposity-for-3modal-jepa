@@ -1,0 +1,1 @@
+{"manifest": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1", "policy": "completed", "dim": 192, "teacher": "runs/hades_v9_pilot/qwen_data/qwen", "tokenizer": null, "max_tokens": null, "white": true, "tie": false, "ridge": 0.1, "history_events": 688, "classes": 198}

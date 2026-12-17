@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-17",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "total_memory_mib": 8151,
+    "driver": "595.112.07",
+    "cuda_version": "13.2",
+    "idle_memory_used_mib_after": "~389 (nvidia-smi query after runs)",
+    "bf16_supported": true
+  },
+  "torch": {
+    "version": "2.13.0+cu132",
+    "cuda_available": true
+  },
+  "allocator_budget_gib": 7.2,
+  "note": "CUDA allocator budget enforced via --max-vram-gib 7.2 (torch.cuda.set_per_process_memory_fraction on current device). Peak values are PyTorch allocator allocated/reserved bytes from experiment metrics; train CSV peak is per-step max allocated.",
+  "diagnostics": {
+    "trained": {
+      "gpu_peak_allocated_mib": 486.77,
+      "gpu_peak_reserved_mib": 672.0
+    },
+    "random_init": {
+      "gpu_peak_allocated_mib": 487.21,
+      "gpu_peak_reserved_mib": 722.0
+    }
+  },
+  "pilot_runs": {
+    "A_cosine_s42": {
+      "steps": 20,
+      "seed": 42,
+      "device": "cuda",
+      "torch": "2.13.0+cu132",
+      "allocated_bytes": 543719424,
+      "allocated_mib": 518.53,
+      "reserved_bytes": 780140544,
+      "reserved_mib": 744.0,
+      "reserved_gib": 0.7266,
+      "peak_allocated_from_train_csv_mib": 518.53,
+      "budget_gib": 7.2,
+      "under_budget": true,
+      "train_seconds": 103.07,
+      "step_time_ms_mean": 4491.4,
+      "step_time_ms_median": 4145.4,
+      "loss_nonfinite_micro_batches": 0,
+      "skipped_optimizer_steps": 0,
+      "train_triple_presentations": 65
+    },
+    "B_prototype_s42": {
+      "steps": 20,
+      "seed": 42,
+      "device": "cuda",
+      "torch": "2.13.0+cu132",
+      "allocated_bytes": 543719424,
+      "allocated_mib": 518.53,
+      "reserved_bytes": 780140544,
+      "reserved_mib": 744.0,
+      "reserved_gib": 0.7266,
+      "peak_allocated_from_train_csv_mib": 518.53,
+      "budget_gib": 7.2,
+      "under_budget": true,
+      "train_seconds": 104.51,
+      "step_time_ms_mean": 4574.7,
+      "step_time_ms_median": 4218.4,
+      "loss_nonfinite_micro_batches": 0,
+      "skipped_optimizer_steps": 0,
+      "train_triple_presentations": 65
+    }
+  }
+}
