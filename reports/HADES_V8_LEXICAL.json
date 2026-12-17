@@ -1,0 +1,80 @@
+{
+  "arc": {
+    "lex": {
+      "correct": 88,
+      "n": 299,
+      "accuracy": 0.29431438127090304,
+      "nll": 1.4852885007858276
+    },
+    "portable": {
+      "correct": 93,
+      "n": 299,
+      "accuracy": 0.3110367892976589,
+      "nll": 1.495201826095581
+    },
+    "lex_memory": {
+      "correct": 112,
+      "n": 299,
+      "accuracy": 0.3745819397993311,
+      "nll": 1.3991435766220093
+    },
+    "portable_memory": {
+      "correct": 106,
+      "n": 299,
+      "accuracy": 0.35451505016722407,
+      "nll": 1.4102977514266968
+    }
+  },
+  "book": {
+    "lex": {
+      "correct": 182,
+      "n": 500,
+      "accuracy": 0.364,
+      "nll": 1.3418618440628052
+    },
+    "portable": {
+      "correct": 200,
+      "n": 500,
+      "accuracy": 0.4,
+      "nll": 1.3216663599014282
+    },
+    "lex_memory": {
+      "correct": 202,
+      "n": 500,
+      "accuracy": 0.404,
+      "nll": 1.3193879127502441
+    },
+    "portable_memory": {
+      "correct": 217,
+      "n": 500,
+      "accuracy": 0.434,
+      "nll": 1.3049371242523193
+    }
+  },
+  "sciq": {
+    "lex": {
+      "correct": 560,
+      "n": 1000,
+      "accuracy": 0.56,
+      "nll": 1.065226674079895
+    },
+    "portable": {
+      "correct": 562,
+      "n": 1000,
+      "accuracy": 0.562,
+      "nll": 1.0575098991394043
+    },
+    "lex_memory": {
+      "correct": 731,
+      "n": 1000,
+      "accuracy": 0.731,
+      "nll": 0.7260659337043762
+    },
+    "portable_memory": {
+      "correct": 730,
+      "n": 1000,
+      "accuracy": 0.73,
+      "nll": 0.7264557480812073
+    }
+  }
+}

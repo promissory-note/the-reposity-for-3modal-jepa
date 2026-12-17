@@ -1,0 +1,507 @@
+{
+  "weights": {
+    "lexicon.pt": "58df768ca017c5336bc0503a888852705d068fe53de76c1e3486db8c1f923d29",
+    "science_42.pt": "764c04c057785e5bd20d585cb337559483e2ecf12792702a2acba492e28a0896",
+    "science_43.pt": "fe6d75e9e2c04e11202e820efa4ffce43935c58a14eee5c7ac22abea75e6f78e",
+    "science_44.pt": "2c6bd6d86d8705b8f14a1690aa79f5c4367f9f1c7e1e961a1c3b11966451a3f1"
+  },
+  "easy_sha": "a83bcb6b4d891c3ab67c3e52c4f8a9ad6c644d17acda9c10e621a317b5cd8bf1",
+  "max_reversal_error": {
+    "native": 5.960464477539063e-08,
+    "student": 8.940696716308594e-08,
+    "lex": 2.384185791015625e-07,
+    "portable": 2.384185791015625e-07,
+    "memory": 7.152557373046875e-07,
+    "mini": 3.5762786865234375e-07,
+    "local": 9.5367431640625e-07,
+    "external": 7.152557373046875e-07,
+    "joint": 7.152557373046875e-07,
+    "lex_memory": 7.152557373046875e-07,
+    "portable_memory": 8.344650268554688e-07
+  },
+  "lm": {
+    "model": {
+      "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+      "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    "int8": false,
+    "float32": true,
+    "batch": 8,
+    "format": "arc-letter-chat-no-thinking-v1"
+  },
+  "easy": {
+    "methods": {
+      "native": {
+        "correct": 155,
+        "n": 569,
+        "accuracy": 0.27240773286467485,
+        "nll": 1.3976101875305176
+      },
+      "student": {
+        "correct": 149,
+        "n": 569,
+        "accuracy": 0.2618629173989455,
+        "nll": 1.398277759552002
+      },
+      "lex": {
+        "correct": 271,
+        "n": 569,
+        "accuracy": 0.47627416520210897,
+        "nll": 1.1674461364746094
+      },
+      "portable": {
+        "correct": 273,
+        "n": 569,
+        "accuracy": 0.4797891036906854,
+        "nll": 1.1737213134765625
+      },
+      "memory": {
+        "correct": 303,
+        "n": 569,
+        "accuracy": 0.5325131810193322,
+        "nll": 1.1268254518508911
+      },
+      "mini": {
+        "correct": 270,
+        "n": 569,
+        "accuracy": 0.47451669595782076,
+        "nll": 1.1653478145599365
+      },
+      "local": {
+        "correct": 285,
+        "n": 569,
+        "accuracy": 0.5008787346221442,
+        "nll": 1.1789857149124146
+      },
+      "external": {
+        "correct": 317,
+        "n": 569,
+        "accuracy": 0.5571177504393673,
+        "nll": 1.0638480186462402
+      },
+      "joint": {
+        "correct": 317,
+        "n": 569,
+        "accuracy": 0.5571177504393673,
+        "nll": 1.0744705200195312
+      },
+      "lex_memory": {
+        "correct": 327,
+        "n": 569,
+        "accuracy": 0.5746924428822495,
+        "nll": 1.074612021446228
+      },
+      "portable_memory": {
+        "correct": 324,
+        "n": 569,
+        "accuracy": 0.5694200351493849,
+        "nll": 1.0893968343734741
+      },
+      "v7": {
+        "correct": 145,
+        "n": 569,
+        "accuracy": 0.2548330404217926,
+        "nll": 1.6512659788131714
+      },
+      "native_wrong_q": {
+        "correct": 131,
+        "n": 569,
+        "accuracy": 0.23022847100175747,
+        "nll": 1.4081096649169922
+      },
+      "lex_wrong_q": {
+        "correct": 140,
+        "n": 569,
+        "accuracy": 0.2460456942003515,
+        "nll": 1.5016454458236694
+      },
+      "portable_wrong_q": {
+        "correct": 146,
+        "n": 569,
+        "accuracy": 0.2565905096660808,
+        "nll": 1.5128378868103027
+      },
+      "portable_memory_wrong_q": {
+        "correct": 142,
+        "n": 569,
+        "accuracy": 0.24956063268892795,
+        "nll": 1.5133949518203735
+      },
+      "qwen": {
+        "correct": 402,
+        "n": 569,
+        "accuracy": 0.7065026362038664,
+        "nll": 0.8195520639419556
+      }
+    },
+    "changes": {
+      "portable_vs_native": {
+        "wins": 173,
+        "losses": 55,
+        "p_two_sided": 2.1196015125234206e-15
+      },
+      "portable_vs_lex": {
+        "wins": 30,
+        "losses": 28,
+        "p_two_sided": 0.8956832138895903
+      },
+      "portable_memory_vs_lex_memory": {
+        "wins": 23,
+        "losses": 26,
+        "p_two_sided": 0.7754496546815659
+      },
+      "joint_vs_external": {
+        "wins": 28,
+        "losses": 28,
+        "p_two_sided": 1.0
+      },
+      "native_vs_v7": {
+        "wins": 116,
+        "losses": 106,
+        "p_two_sided": 0.5459134899887825
+      },
+      "portable_vs_v7": {
+        "wins": 196,
+        "losses": 68,
+        "p_two_sided": 1.4794180173530177e-15
+      },
+      "portable_vs_qwen": {
+        "wins": 60,
+        "losses": 189,
+        "p_two_sided": 9.812002762256239e-17
+      },
+      "portable_memory_vs_qwen": {
+        "wins": 76,
+        "losses": 154,
+        "p_two_sided": 2.979013743237136e-07
+      }
+    }
+  },
+  "arc": {
+    "methods": {
+      "native": {
+        "correct": 86,
+        "n": 299,
+        "accuracy": 0.28762541806020064,
+        "nll": 1.3867233991622925
+      },
+      "student": {
+        "correct": 77,
+        "n": 299,
+        "accuracy": 0.25752508361204013,
+        "nll": 1.4070264101028442
+      },
+      "lex": {
+        "correct": 88,
+        "n": 299,
+        "accuracy": 0.29431438127090304,
+        "nll": 1.4852885007858276
+      },
+      "portable": {
+        "correct": 93,
+        "n": 299,
+        "accuracy": 0.3110367892976589,
+        "nll": 1.495201587677002
+      },
+      "memory": {
+        "correct": 85,
+        "n": 299,
+        "accuracy": 0.2842809364548495,
+        "nll": 1.4581093788146973
+      },
+      "mini": {
+        "correct": 95,
+        "n": 299,
+        "accuracy": 0.3177257525083612,
+        "nll": 1.4384443759918213
+      },
+      "local": {
+        "correct": 88,
+        "n": 299,
+        "accuracy": 0.29431438127090304,
+        "nll": 1.406129002571106
+      },
+      "external": {
+        "correct": 100,
+        "n": 299,
+        "accuracy": 0.33444816053511706,
+        "nll": 1.3838731050491333
+      },
+      "joint": {
+        "correct": 99,
+        "n": 299,
+        "accuracy": 0.3311036789297659,
+        "nll": 1.3946346044540405
+      },
+      "lex_memory": {
+        "correct": 112,
+        "n": 299,
+        "accuracy": 0.3745819397993311,
+        "nll": 1.3991435766220093
+      },
+      "portable_memory": {
+        "correct": 106,
+        "n": 299,
+        "accuracy": 0.35451505016722407,
+        "nll": 1.4102975130081177
+      },
+      "v7": {
+        "correct": 76,
+        "n": 299,
+        "accuracy": 0.25418060200668896,
+        "nll": 1.6072114706039429
+      }
+    },
+    "changes": {
+      "portable_vs_native": {
+        "wins": 53,
+        "losses": 46,
+        "p_two_sided": 0.546713483598813
+      },
+      "portable_vs_lex": {
+        "wins": 18,
+        "losses": 13,
+        "p_two_sided": 0.47312965989112854
+      },
+      "portable_memory_vs_lex_memory": {
+        "wins": 10,
+        "losses": 16,
+        "p_two_sided": 0.32693958282470703
+      },
+      "joint_vs_external": {
+        "wins": 12,
+        "losses": 13,
+        "p_two_sided": 1.0
+      },
+      "native_vs_v7": {
+        "wins": 54,
+        "losses": 44,
+        "p_two_sided": 0.36335418766405314
+      },
+      "portable_vs_v7": {
+        "wins": 69,
+        "losses": 52,
+        "p_two_sided": 0.14548652043450483
+      }
+    }
+  },
+  "book": {
+    "methods": {
+      "native": {
+        "correct": 142,
+        "n": 500,
+        "accuracy": 0.284,
+        "nll": 1.386518120765686
+      },
+      "student": {
+        "correct": 147,
+        "n": 500,
+        "accuracy": 0.294,
+        "nll": 1.366403579711914
+      },
+      "lex": {
+        "correct": 182,
+        "n": 500,
+        "accuracy": 0.364,
+        "nll": 1.3418618440628052
+      },
+      "portable": {
+        "correct": 200,
+        "n": 500,
+        "accuracy": 0.4,
+        "nll": 1.3216663599014282
+      },
+      "memory": {
+        "correct": 130,
+        "n": 500,
+        "accuracy": 0.26,
+        "nll": 1.5936341285705566
+      },
+      "mini": {
+        "correct": 200,
+        "n": 500,
+        "accuracy": 0.4,
+        "nll": 1.2979480028152466
+      },
+      "local": {
+        "correct": 151,
+        "n": 500,
+        "accuracy": 0.302,
+        "nll": 1.397536039352417
+      },
+      "external": {
+        "correct": 207,
+        "n": 500,
+        "accuracy": 0.414,
+        "nll": 1.2771798372268677
+      },
+      "joint": {
+        "correct": 207,
+        "n": 500,
+        "accuracy": 0.414,
+        "nll": 1.2693374156951904
+      },
+      "lex_memory": {
+        "correct": 202,
+        "n": 500,
+        "accuracy": 0.404,
+        "nll": 1.3193879127502441
+      },
+      "portable_memory": {
+        "correct": 217,
+        "n": 500,
+        "accuracy": 0.434,
+        "nll": 1.3049368858337402
+      },
+      "v7": {
+        "correct": 111,
+        "n": 500,
+        "accuracy": 0.222,
+        "nll": 1.7812294960021973
+      }
+    },
+    "changes": {
+      "portable_vs_native": {
+        "wins": 129,
+        "losses": 71,
+        "p_two_sided": 4.9729734792134965e-05
+      },
+      "portable_vs_lex": {
+        "wins": 33,
+        "losses": 15,
+        "p_two_sided": 0.013283281562245008
+      },
+      "portable_memory_vs_lex_memory": {
+        "wins": 28,
+        "losses": 13,
+        "p_two_sided": 0.027533155829587486
+      },
+      "joint_vs_external": {
+        "wins": 18,
+        "losses": 18,
+        "p_two_sided": 1.0
+      },
+      "native_vs_v7": {
+        "wins": 108,
+        "losses": 77,
+        "p_two_sided": 0.02713877970096482
+      },
+      "portable_vs_v7": {
+        "wins": 154,
+        "losses": 65,
+        "p_two_sided": 1.6478863990541145e-09
+      }
+    }
+  },
+  "sciq": {
+    "methods": {
+      "native": {
+        "correct": 367,
+        "n": 1000,
+        "accuracy": 0.367,
+        "nll": 1.3395224809646606
+      },
+      "student": {
+        "correct": 363,
+        "n": 1000,
+        "accuracy": 0.363,
+        "nll": 1.3374974727630615
+      },
+      "lex": {
+        "correct": 560,
+        "n": 1000,
+        "accuracy": 0.56,
+        "nll": 1.065226674079895
+      },
+      "portable": {
+        "correct": 562,
+        "n": 1000,
+        "accuracy": 0.562,
+        "nll": 1.0575098991394043
+      },
+      "memory": {
+        "correct": 697,
+        "n": 1000,
+        "accuracy": 0.697,
+        "nll": 0.8967118263244629
+      },
+      "mini": {
+        "correct": 585,
+        "n": 1000,
+        "accuracy": 0.585,
+        "nll": 1.001205563545227
+      },
+      "local": {
+        "correct": 703,
+        "n": 1000,
+        "accuracy": 0.703,
+        "nll": 0.7949155569076538
+      },
+      "external": {
+        "correct": 738,
+        "n": 1000,
+        "accuracy": 0.738,
+        "nll": 0.6912381052970886
+      },
+      "joint": {
+        "correct": 735,
+        "n": 1000,
+        "accuracy": 0.735,
+        "nll": 0.6928079128265381
+      },
+      "lex_memory": {
+        "correct": 731,
+        "n": 1000,
+        "accuracy": 0.731,
+        "nll": 0.7260659337043762
+      },
+      "portable_memory": {
+        "correct": 730,
+        "n": 1000,
+        "accuracy": 0.73,
+        "nll": 0.7264557480812073
+      },
+      "v7": {
+        "correct": 244,
+        "n": 1000,
+        "accuracy": 0.244,
+        "nll": 1.6929563283920288
+      }
+    },
+    "changes": {
+      "portable_vs_native": {
+        "wins": 294,
+        "losses": 99,
+        "p_two_sided": 1.4871188222499584e-23
+      },
+      "portable_vs_lex": {
+        "wins": 38,
+        "losses": 36,
+        "p_two_sided": 0.9075606176124987
+      },
+      "portable_memory_vs_lex_memory": {
+        "wins": 32,
+        "losses": 33,
+        "p_two_sided": 1.0
+      },
+      "joint_vs_external": {
+        "wins": 26,
+        "losses": 29,
+        "p_two_sided": 0.7877061896700435
+      },
+      "native_vs_v7": {
+        "wins": 281,
+        "losses": 158,
+        "p_two_sided": 4.624008668128335e-09
+      },
+      "portable_vs_v7": {
+        "wins": 432,
+        "losses": 114,
+        "p_two_sided": 1.530285878427527e-44
+      }
+    }
+  }
+}

@@ -15,3 +15,7 @@ logs/
 !results/hades_v3_screen_2026-12-16/models/**/*.pt
 !weights/hades_v7/mean_d_4[234].pt
 !weights/hades_v7/crema.pt
+!weights/hades_v8/science_4[234].pt
+!weights/hades_v8/lexicon.pt
+!weights/hades_v8/concept.pt
+!weights/hades_v8/strict.pt

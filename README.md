@@ -1,4 +1,17 @@
-# TAV-JEPA-C · HADES V7
+# TAV-JEPA-C · HADES V8
+
+[实验与限制](reports/HADES_V8.md) · [交给 OpenCode 的训练任务](OPENCODE_V8.md) · [六份轻量权重](weights/hades_v8) · [独立复测和在线反馈](reports/HADES_V8_REPLICATION.json)
+
+V8 增加英文科学选择题读出、词汇蒸馏、概念预测、句子检索和延迟反馈保护。原三模态主干保持冻结。复测中等权融合在 2,239 道保留题上答对 1,267 道。尚未达到通用语言模型目标。
+
+安装 `requirements-cpu.txt` 中的依赖后，可先用单份概念表离线推理。下列命令无须下载主干或教师模型。
+
+```bash
+bash scripts/train_v8.sh ask --mode concept --question "What do plants use to make food?" \
+  --choice sunlight --choice plastic --choice metal --choice glass
+```
+
+## TAV-JEPA-C · HADES V7
 
 [研究记录与限制](reports/HADES_V7.md) · [OpenCode 复现和训练任务](OPENCODE_V7.md) · [蒸馏读出权重](weights/hades_v7) · [延迟反馈结果](reports/HADES_V7_STREAM.json)
 

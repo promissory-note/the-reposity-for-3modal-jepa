@@ -1,0 +1,227 @@
+{
+  "arc": {
+    "methods": {
+      "local": {
+        "correct": 88,
+        "n": 299,
+        "accuracy": 0.29431438127090304,
+        "nll": 1.406129002571106
+      },
+      "joint": {
+        "correct": 99,
+        "n": 299,
+        "accuracy": 0.3311036789297659,
+        "nll": 1.3946348428726196
+      },
+      "external": {
+        "correct": 100,
+        "n": 299,
+        "accuracy": 0.33444816053511706,
+        "nll": 1.3838733434677124
+      },
+      "legacy": {
+        "correct": 81,
+        "n": 299,
+        "accuracy": 0.2709030100334448,
+        "nll": 1.3848075866699219
+      },
+      "native": {
+        "correct": 86,
+        "n": 299,
+        "accuracy": 0.28762541806020064,
+        "nll": 1.3867236375808716
+      },
+      "mini": {
+        "correct": 95,
+        "n": 299,
+        "accuracy": 0.3177257525083612,
+        "nll": 1.4384444952011108
+      },
+      "memory": {
+        "correct": 85,
+        "n": 299,
+        "accuracy": 0.2842809364548495,
+        "nll": 1.4581093788146973
+      },
+      "wrong_q": {
+        "correct": 83,
+        "n": 299,
+        "accuracy": 0.27759197324414714,
+        "nll": 1.4979829788208008
+      },
+      "native_wrong_q": {
+        "correct": 78,
+        "n": 299,
+        "accuracy": 0.2608695652173913,
+        "nll": 1.3863681554794312
+      },
+      "empty_q": {
+        "correct": 71,
+        "n": 299,
+        "accuracy": 0.23745819397993312,
+        "nll": 1.3878138065338135
+      },
+      "wrong_evidence": {
+        "correct": 82,
+        "n": 299,
+        "accuracy": 0.27424749163879597,
+        "nll": 1.5647392272949219
+      }
+    },
+    "joint_vs_external": {
+      "wins": 12,
+      "losses": 13,
+      "p_two_sided": 1.0
+    }
+  },
+  "book": {
+    "methods": {
+      "local": {
+        "correct": 151,
+        "n": 500,
+        "accuracy": 0.302,
+        "nll": 1.397536039352417
+      },
+      "joint": {
+        "correct": 207,
+        "n": 500,
+        "accuracy": 0.414,
+        "nll": 1.26933753490448
+      },
+      "external": {
+        "correct": 207,
+        "n": 500,
+        "accuracy": 0.414,
+        "nll": 1.2771799564361572
+      },
+      "legacy": {
+        "correct": 158,
+        "n": 500,
+        "accuracy": 0.316,
+        "nll": 1.3839246034622192
+      },
+      "native": {
+        "correct": 142,
+        "n": 500,
+        "accuracy": 0.284,
+        "nll": 1.3865182399749756
+      },
+      "mini": {
+        "correct": 200,
+        "n": 500,
+        "accuracy": 0.4,
+        "nll": 1.2979482412338257
+      },
+      "memory": {
+        "correct": 130,
+        "n": 500,
+        "accuracy": 0.26,
+        "nll": 1.5936341285705566
+      },
+      "wrong_q": {
+        "correct": 168,
+        "n": 500,
+        "accuracy": 0.336,
+        "nll": 1.4501454830169678
+      },
+      "native_wrong_q": {
+        "correct": 149,
+        "n": 500,
+        "accuracy": 0.298,
+        "nll": 1.3842144012451172
+      },
+      "empty_q": {
+        "correct": 152,
+        "n": 500,
+        "accuracy": 0.304,
+        "nll": 1.3816158771514893
+      },
+      "wrong_evidence": {
+        "correct": 194,
+        "n": 500,
+        "accuracy": 0.388,
+        "nll": 1.4092828035354614
+      }
+    },
+    "joint_vs_external": {
+      "wins": 18,
+      "losses": 18,
+      "p_two_sided": 1.0
+    }
+  },
+  "sciq": {
+    "methods": {
+      "local": {
+        "correct": 703,
+        "n": 1000,
+        "accuracy": 0.703,
+        "nll": 0.7949156165122986
+      },
+      "joint": {
+        "correct": 735,
+        "n": 1000,
+        "accuracy": 0.735,
+        "nll": 0.6928079724311829
+      },
+      "external": {
+        "correct": 738,
+        "n": 1000,
+        "accuracy": 0.738,
+        "nll": 0.6912381052970886
+      },
+      "legacy": {
+        "correct": 338,
+        "n": 1000,
+        "accuracy": 0.338,
+        "nll": 1.3497631549835205
+      },
+      "native": {
+        "correct": 367,
+        "n": 1000,
+        "accuracy": 0.367,
+        "nll": 1.3395226001739502
+      },
+      "mini": {
+        "correct": 585,
+        "n": 1000,
+        "accuracy": 0.585,
+        "nll": 1.001205563545227
+      },
+      "memory": {
+        "correct": 697,
+        "n": 1000,
+        "accuracy": 0.697,
+        "nll": 0.8967118263244629
+      },
+      "wrong_q": {
+        "correct": 233,
+        "n": 1000,
+        "accuracy": 0.233,
+        "nll": 1.561657190322876
+      },
+      "native_wrong_q": {
+        "correct": 289,
+        "n": 1000,
+        "accuracy": 0.289,
+        "nll": 1.3857696056365967
+      },
+      "empty_q": {
+        "correct": 194,
+        "n": 1000,
+        "accuracy": 0.194,
+        "nll": 1.4043800830841064
+      },
+      "wrong_evidence": {
+        "correct": 306,
+        "n": 1000,
+        "accuracy": 0.306,
+        "nll": 2.1736342906951904
+      }
+    },
+    "joint_vs_external": {
+      "wins": 26,
+      "losses": 29,
+      "p_two_sided": 0.7877061896700435
+    }
+  }
+}

@@ -1,0 +1,717 @@
+{
+  "metadata": {
+    "facts": "6ce0c2c121322ea19029579d20801ad04fe7f4ea1259e44ae4860eee7cadfa05",
+    "dataset": {
+      "Train.jsonl": "e02837c53ee86f6d73c259f91c77725c5062ef4531130b7f473a9d9b01118a77",
+      "Dev.jsonl": "55224364abd2477f66a9a57c5cbef109fb71d83019aa5e37aec0e7ab757746ca",
+      "book.zip": "82368cf05df2e3b309c17d162e10b888b4d768fad6e171e0a041954c8553be46",
+      "sci.zip": "7f3312f6ac6b09970b32942d106a8c44ec0dad46a0369f17d635aff8e348a87c"
+    },
+    "legacy": {
+      "world": "604278a951737edc87a97be99b28f4414ad9ca947f91f67a968503632bf491d8",
+      "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e",
+      "shared": 192
+    },
+    "jepa": {
+      "world": "604278a951737edc87a97be99b28f4414ad9ca947f91f67a968503632bf491d8",
+      "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e"
+    },
+    "mini": {
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  },
+  "fit": 13995,
+  "calibration": 3532,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "runs": {
+    "42": {
+      "arc": {
+        "legacy": {
+          "correct": 79,
+          "n": 299,
+          "accuracy": 0.26421404682274247,
+          "nll": 1.3869646787643433
+        },
+        "native": {
+          "correct": 81,
+          "n": 299,
+          "accuracy": 0.2709030100334448,
+          "nll": 1.3894062042236328
+        },
+        "student": {
+          "correct": 75,
+          "n": 299,
+          "accuracy": 0.2508361204013378,
+          "nll": 1.412335991859436
+        },
+        "memory": {
+          "correct": 85,
+          "n": 299,
+          "accuracy": 0.2842809364548495,
+          "nll": 1.4581094980239868
+        },
+        "mini": {
+          "correct": 95,
+          "n": 299,
+          "accuracy": 0.3177257525083612,
+          "nll": 1.4492756128311157
+        },
+        "local": {
+          "correct": 88,
+          "n": 299,
+          "accuracy": 0.29431438127090304,
+          "nll": 1.469111680984497
+        },
+        "external": {
+          "correct": 93,
+          "n": 299,
+          "accuracy": 0.3110367892976589,
+          "nll": 1.462477684020996
+        },
+        "joint": {
+          "correct": 87,
+          "n": 299,
+          "accuracy": 0.2909698996655518,
+          "nll": 1.4714127779006958
+        },
+        "mini_cosine": {
+          "correct": 82,
+          "n": 299,
+          "accuracy": 0.27424749163879597,
+          "nll": 1.6268103122711182
+        }
+      },
+      "book": {
+        "legacy": {
+          "correct": 144,
+          "n": 500,
+          "accuracy": 0.288,
+          "nll": 1.3875195980072021
+        },
+        "native": {
+          "correct": 139,
+          "n": 500,
+          "accuracy": 0.278,
+          "nll": 1.392838478088379
+        },
+        "student": {
+          "correct": 147,
+          "n": 500,
+          "accuracy": 0.294,
+          "nll": 1.3718312978744507
+        },
+        "memory": {
+          "correct": 130,
+          "n": 500,
+          "accuracy": 0.26,
+          "nll": 1.5936341285705566
+        },
+        "mini": {
+          "correct": 211,
+          "n": 500,
+          "accuracy": 0.422,
+          "nll": 1.2963188886642456
+        },
+        "local": {
+          "correct": 137,
+          "n": 500,
+          "accuracy": 0.274,
+          "nll": 1.5669636726379395
+        },
+        "external": {
+          "correct": 192,
+          "n": 500,
+          "accuracy": 0.384,
+          "nll": 1.3978550434112549
+        },
+        "joint": {
+          "correct": 198,
+          "n": 500,
+          "accuracy": 0.396,
+          "nll": 1.3863966464996338
+        },
+        "mini_cosine": {
+          "correct": 144,
+          "n": 500,
+          "accuracy": 0.288,
+          "nll": 1.6750258207321167
+        }
+      },
+      "sciq": {
+        "legacy": {
+          "correct": 335,
+          "n": 1000,
+          "accuracy": 0.335,
+          "nll": 1.3544838428497314
+        },
+        "native": {
+          "correct": 353,
+          "n": 1000,
+          "accuracy": 0.353,
+          "nll": 1.344249963760376
+        },
+        "student": {
+          "correct": 356,
+          "n": 1000,
+          "accuracy": 0.356,
+          "nll": 1.336124300956726
+        },
+        "memory": {
+          "correct": 697,
+          "n": 1000,
+          "accuracy": 0.697,
+          "nll": 0.8967119455337524
+        },
+        "mini": {
+          "correct": 576,
+          "n": 1000,
+          "accuracy": 0.576,
+          "nll": 1.0068286657333374
+        },
+        "local": {
+          "correct": 684,
+          "n": 1000,
+          "accuracy": 0.684,
+          "nll": 0.8808155655860901
+        },
+        "external": {
+          "correct": 704,
+          "n": 1000,
+          "accuracy": 0.704,
+          "nll": 0.7629848718643188
+        },
+        "joint": {
+          "correct": 708,
+          "n": 1000,
+          "accuracy": 0.708,
+          "nll": 0.7626118659973145
+        },
+        "mini_cosine": {
+          "correct": 556,
+          "n": 1000,
+          "accuracy": 0.556,
+          "nll": 1.1244720220565796
+        }
+      }
+    },
+    "43": {
+      "arc": {
+        "legacy": {
+          "correct": 84,
+          "n": 299,
+          "accuracy": 0.2809364548494983,
+          "nll": 1.3884400129318237
+        },
+        "native": {
+          "correct": 89,
+          "n": 299,
+          "accuracy": 0.2976588628762542,
+          "nll": 1.3870387077331543
+        },
+        "student": {
+          "correct": 77,
+          "n": 299,
+          "accuracy": 0.25752508361204013,
+          "nll": 1.4112045764923096
+        },
+        "memory": {
+          "correct": 85,
+          "n": 299,
+          "accuracy": 0.2842809364548495,
+          "nll": 1.4581094980239868
+        },
+        "mini": {
+          "correct": 93,
+          "n": 299,
+          "accuracy": 0.3110367892976589,
+          "nll": 1.4440672397613525
+        },
+        "local": {
+          "correct": 88,
+          "n": 299,
+          "accuracy": 0.29431438127090304,
+          "nll": 1.4674326181411743
+        },
+        "external": {
+          "correct": 91,
+          "n": 299,
+          "accuracy": 0.30434782608695654,
+          "nll": 1.4558296203613281
+        },
+        "joint": {
+          "correct": 90,
+          "n": 299,
+          "accuracy": 0.3010033444816054,
+          "nll": 1.464342474937439
+        },
+        "mini_cosine": {
+          "correct": 82,
+          "n": 299,
+          "accuracy": 0.27424749163879597,
+          "nll": 1.6268103122711182
+        }
+      },
+      "book": {
+        "legacy": {
+          "correct": 160,
+          "n": 500,
+          "accuracy": 0.32,
+          "nll": 1.3883613348007202
+        },
+        "native": {
+          "correct": 143,
+          "n": 500,
+          "accuracy": 0.286,
+          "nll": 1.3861620426177979
+        },
+        "student": {
+          "correct": 161,
+          "n": 500,
+          "accuracy": 0.322,
+          "nll": 1.3676387071609497
+        },
+        "memory": {
+          "correct": 130,
+          "n": 500,
+          "accuracy": 0.26,
+          "nll": 1.5936341285705566
+        },
+        "mini": {
+          "correct": 194,
+          "n": 500,
+          "accuracy": 0.388,
+          "nll": 1.3022851943969727
+        },
+        "local": {
+          "correct": 140,
+          "n": 500,
+          "accuracy": 0.28,
+          "nll": 1.5612035989761353
+        },
+        "external": {
+          "correct": 195,
+          "n": 500,
+          "accuracy": 0.39,
+          "nll": 1.4055417776107788
+        },
+        "joint": {
+          "correct": 194,
+          "n": 500,
+          "accuracy": 0.388,
+          "nll": 1.3905519247055054
+        },
+        "mini_cosine": {
+          "correct": 144,
+          "n": 500,
+          "accuracy": 0.288,
+          "nll": 1.6750258207321167
+        }
+      },
+      "sciq": {
+        "legacy": {
+          "correct": 340,
+          "n": 1000,
+          "accuracy": 0.34,
+          "nll": 1.348570466041565
+        },
+        "native": {
+          "correct": 364,
+          "n": 1000,
+          "accuracy": 0.364,
+          "nll": 1.3370524644851685
+        },
+        "student": {
+          "correct": 347,
+          "n": 1000,
+          "accuracy": 0.347,
+          "nll": 1.341254711151123
+        },
+        "memory": {
+          "correct": 697,
+          "n": 1000,
+          "accuracy": 0.697,
+          "nll": 0.8967119455337524
+        },
+        "mini": {
+          "correct": 584,
+          "n": 1000,
+          "accuracy": 0.584,
+          "nll": 1.0130858421325684
+        },
+        "local": {
+          "correct": 682,
+          "n": 1000,
+          "accuracy": 0.682,
+          "nll": 0.8815811276435852
+        },
+        "external": {
+          "correct": 710,
+          "n": 1000,
+          "accuracy": 0.71,
+          "nll": 0.7654003500938416
+        },
+        "joint": {
+          "correct": 702,
+          "n": 1000,
+          "accuracy": 0.702,
+          "nll": 0.7661771774291992
+        },
+        "mini_cosine": {
+          "correct": 556,
+          "n": 1000,
+          "accuracy": 0.556,
+          "nll": 1.1244720220565796
+        }
+      }
+    },
+    "44": {
+      "arc": {
+        "legacy": {
+          "correct": 87,
+          "n": 299,
+          "accuracy": 0.2909698996655518,
+          "nll": 1.383437156677246
+        },
+        "native": {
+          "correct": 87,
+          "n": 299,
+          "accuracy": 0.2909698996655518,
+          "nll": 1.3887073993682861
+        },
+        "student": {
+          "correct": 84,
+          "n": 299,
+          "accuracy": 0.2809364548494983,
+          "nll": 1.403143048286438
+        },
+        "memory": {
+          "correct": 85,
+          "n": 299,
+          "accuracy": 0.2842809364548495,
+          "nll": 1.4581094980239868
+        },
+        "mini": {
+          "correct": 89,
+          "n": 299,
+          "accuracy": 0.2976588628762542,
+          "nll": 1.4457250833511353
+        },
+        "local": {
+          "correct": 83,
+          "n": 299,
+          "accuracy": 0.27759197324414714,
+          "nll": 1.464012622833252
+        },
+        "external": {
+          "correct": 88,
+          "n": 299,
+          "accuracy": 0.29431438127090304,
+          "nll": 1.4588291645050049
+        },
+        "joint": {
+          "correct": 89,
+          "n": 299,
+          "accuracy": 0.2976588628762542,
+          "nll": 1.4662529230117798
+        },
+        "mini_cosine": {
+          "correct": 82,
+          "n": 299,
+          "accuracy": 0.27424749163879597,
+          "nll": 1.6268103122711182
+        }
+      },
+      "book": {
+        "legacy": {
+          "correct": 158,
+          "n": 500,
+          "accuracy": 0.316,
+          "nll": 1.3812958002090454
+        },
+        "native": {
+          "correct": 143,
+          "n": 500,
+          "accuracy": 0.286,
+          "nll": 1.386175274848938
+        },
+        "student": {
+          "correct": 156,
+          "n": 500,
+          "accuracy": 0.312,
+          "nll": 1.3653357028961182
+        },
+        "memory": {
+          "correct": 130,
+          "n": 500,
+          "accuracy": 0.26,
+          "nll": 1.5936341285705566
+        },
+        "mini": {
+          "correct": 190,
+          "n": 500,
+          "accuracy": 0.38,
+          "nll": 1.3187159299850464
+        },
+        "local": {
+          "correct": 144,
+          "n": 500,
+          "accuracy": 0.288,
+          "nll": 1.5598543882369995
+        },
+        "external": {
+          "correct": 188,
+          "n": 500,
+          "accuracy": 0.376,
+          "nll": 1.4175647497177124
+        },
+        "joint": {
+          "correct": 193,
+          "n": 500,
+          "accuracy": 0.386,
+          "nll": 1.3998472690582275
+        },
+        "mini_cosine": {
+          "correct": 144,
+          "n": 500,
+          "accuracy": 0.288,
+          "nll": 1.6750258207321167
+        }
+      },
+      "sciq": {
+        "legacy": {
+          "correct": 332,
+          "n": 1000,
+          "accuracy": 0.332,
+          "nll": 1.3519638776779175
+        },
+        "native": {
+          "correct": 367,
+          "n": 1000,
+          "accuracy": 0.367,
+          "nll": 1.3434115648269653
+        },
+        "student": {
+          "correct": 348,
+          "n": 1000,
+          "accuracy": 0.348,
+          "nll": 1.3414386510849
+        },
+        "memory": {
+          "correct": 697,
+          "n": 1000,
+          "accuracy": 0.697,
+          "nll": 0.8967119455337524
+        },
+        "mini": {
+          "correct": 573,
+          "n": 1000,
+          "accuracy": 0.573,
+          "nll": 1.0092365741729736
+        },
+        "local": {
+          "correct": 682,
+          "n": 1000,
+          "accuracy": 0.682,
+          "nll": 0.8819714784622192
+        },
+        "external": {
+          "correct": 720,
+          "n": 1000,
+          "accuracy": 0.72,
+          "nll": 0.761235237121582
+        },
+        "joint": {
+          "correct": 706,
+          "n": 1000,
+          "accuracy": 0.706,
+          "nll": 0.7611551284790039
+        },
+        "mini_cosine": {
+          "correct": 556,
+          "n": 1000,
+          "accuracy": 0.556,
+          "nll": 1.1244720220565796
+        }
+      }
+    },
+    "average": {
+      "arc": {
+        "legacy": {
+          "correct": 81,
+          "n": 299,
+          "accuracy": 0.2709030100334448,
+          "nll": 1.3848075866699219
+        },
+        "native": {
+          "correct": 86,
+          "n": 299,
+          "accuracy": 0.28762541806020064,
+          "nll": 1.3867236375808716
+        },
+        "student": {
+          "correct": 77,
+          "n": 299,
+          "accuracy": 0.25752508361204013,
+          "nll": 1.4070265293121338
+        },
+        "memory": {
+          "correct": 85,
+          "n": 299,
+          "accuracy": 0.2842809364548495,
+          "nll": 1.4581093788146973
+        },
+        "mini": {
+          "correct": 95,
+          "n": 299,
+          "accuracy": 0.3177257525083612,
+          "nll": 1.4384444952011108
+        },
+        "local": {
+          "correct": 84,
+          "n": 299,
+          "accuracy": 0.2809364548494983,
+          "nll": 1.4658228158950806
+        },
+        "external": {
+          "correct": 92,
+          "n": 299,
+          "accuracy": 0.3076923076923077,
+          "nll": 1.452561855316162
+        },
+        "joint": {
+          "correct": 88,
+          "n": 299,
+          "accuracy": 0.29431438127090304,
+          "nll": 1.4608616828918457
+        },
+        "mini_cosine": {
+          "correct": 82,
+          "n": 299,
+          "accuracy": 0.27424749163879597,
+          "nll": 1.6268103122711182
+        }
+      },
+      "book": {
+        "legacy": {
+          "correct": 158,
+          "n": 500,
+          "accuracy": 0.316,
+          "nll": 1.3839246034622192
+        },
+        "native": {
+          "correct": 142,
+          "n": 500,
+          "accuracy": 0.284,
+          "nll": 1.3865182399749756
+        },
+        "student": {
+          "correct": 147,
+          "n": 500,
+          "accuracy": 0.294,
+          "nll": 1.366403579711914
+        },
+        "memory": {
+          "correct": 130,
+          "n": 500,
+          "accuracy": 0.26,
+          "nll": 1.5936341285705566
+        },
+        "mini": {
+          "correct": 200,
+          "n": 500,
+          "accuracy": 0.4,
+          "nll": 1.2979482412338257
+        },
+        "local": {
+          "correct": 140,
+          "n": 500,
+          "accuracy": 0.28,
+          "nll": 1.5617049932479858
+        },
+        "external": {
+          "correct": 189,
+          "n": 500,
+          "accuracy": 0.378,
+          "nll": 1.40070641040802
+        },
+        "joint": {
+          "correct": 193,
+          "n": 500,
+          "accuracy": 0.386,
+          "nll": 1.3859477043151855
+        },
+        "mini_cosine": {
+          "correct": 144,
+          "n": 500,
+          "accuracy": 0.288,
+          "nll": 1.6750258207321167
+        }
+      },
+      "sciq": {
+        "legacy": {
+          "correct": 338,
+          "n": 1000,
+          "accuracy": 0.338,
+          "nll": 1.3497631549835205
+        },
+        "native": {
+          "correct": 367,
+          "n": 1000,
+          "accuracy": 0.367,
+          "nll": 1.3395226001739502
+        },
+        "student": {
+          "correct": 363,
+          "n": 1000,
+          "accuracy": 0.363,
+          "nll": 1.337497591972351
+        },
+        "memory": {
+          "correct": 697,
+          "n": 1000,
+          "accuracy": 0.697,
+          "nll": 0.8967118263244629
+        },
+        "mini": {
+          "correct": 585,
+          "n": 1000,
+          "accuracy": 0.585,
+          "nll": 1.001205563545227
+        },
+        "local": {
+          "correct": 687,
+          "n": 1000,
+          "accuracy": 0.687,
+          "nll": 0.8805054426193237
+        },
+        "external": {
+          "correct": 714,
+          "n": 1000,
+          "accuracy": 0.714,
+          "nll": 0.75765460729599
+        },
+        "joint": {
+          "correct": 707,
+          "n": 1000,
+          "accuracy": 0.707,
+          "nll": 0.7576841115951538
+        },
+        "mini_cosine": {
+          "correct": 556,
+          "n": 1000,
+          "accuracy": 0.556,
+          "nll": 1.1244720220565796
+        }
+      }
+    }
+  }
+}

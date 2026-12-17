@@ -1,0 +1,265 @@
+{
+  "split": "ARC-Easy train, reserved only for replication and later replay",
+  "sha": "0069b6d005acedf6e232447164577b4b3d9c1fd75f6cd18219ff644f605876da",
+  "weights": {
+    "concept.pt": "c9d31f1db5ed4c40a47fccb1edb72f06e91bfc2ff29f2e1c8b37a860fd840f77",
+    "lexicon.pt": "58df768ca017c5336bc0503a888852705d068fe53de76c1e3486db8c1f923d29",
+    "science_42.pt": "764c04c057785e5bd20d585cb337559483e2ecf12792702a2acba492e28a0896",
+    "science_43.pt": "fe6d75e9e2c04e11202e820efa4ffce43935c58a14eee5c7ac22abea75e6f78e",
+    "science_44.pt": "2c6bd6d86d8705b8f14a1690aa79f5c4367f9f1c7e1e961a1c3b11966451a3f1"
+  },
+  "frozen": {
+    "random_42": {
+      "correct": 918,
+      "n": 2239,
+      "accuracy": 0.4100044662795891,
+      "nll": 1.2831788063049316
+    },
+    "permuted_42": {
+      "correct": 906,
+      "n": 2239,
+      "accuracy": 0.4046449307726664,
+      "nll": 1.296284556388855
+    },
+    "random_43": {
+      "correct": 896,
+      "n": 2239,
+      "accuracy": 0.4001786511835641,
+      "nll": 1.283092975616455
+    },
+    "permuted_43": {
+      "correct": 872,
+      "n": 2239,
+      "accuracy": 0.3894595801697186,
+      "nll": 1.2964304685592651
+    },
+    "random_44": {
+      "correct": 926,
+      "n": 2239,
+      "accuracy": 0.4135774899508709,
+      "nll": 1.2593553066253662
+    },
+    "permuted_44": {
+      "correct": 891,
+      "n": 2239,
+      "accuracy": 0.39794551138901296,
+      "nll": 1.279349446296692
+    },
+    "concept": {
+      "correct": 956,
+      "n": 2239,
+      "accuracy": 0.42697632871817776,
+      "nll": 1.2593317031860352
+    },
+    "lookup": {
+      "correct": 1127,
+      "n": 2239,
+      "accuracy": 0.5033497096918267,
+      "nll": 1.1771570444107056
+    },
+    "fact": {
+      "correct": 1111,
+      "n": 2239,
+      "accuracy": 0.49620366234926305,
+      "nll": 1.1721118688583374
+    },
+    "lex_fact": {
+      "correct": 1205,
+      "n": 2239,
+      "accuracy": 0.5381866904868244,
+      "nll": 1.091200590133667
+    },
+    "grounded": {
+      "correct": 1186,
+      "n": 2239,
+      "accuracy": 0.5297007592675301,
+      "nll": 1.0973364114761353
+    },
+    "native": {
+      "correct": 644,
+      "n": 2239,
+      "accuracy": 0.2876284055381867,
+      "nll": 1.381264328956604
+    },
+    "lex": {
+      "correct": 1091,
+      "n": 2239,
+      "accuracy": 0.4872711031710585,
+      "nll": 1.1680047512054443
+    },
+    "portable": {
+      "correct": 1081,
+      "n": 2239,
+      "accuracy": 0.48280482358195626,
+      "nll": 1.172504186630249
+    },
+    "uniform": {
+      "correct": 1267,
+      "n": 2239,
+      "accuracy": 0.5658776239392586,
+      "nll": 1.145443081855774
+    }
+  },
+  "paired": {
+    "concept_vs_native": {
+      "wins": 683,
+      "losses": 371,
+      "p_two_sided": 4.894633665189773e-22
+    },
+    "portable_vs_lex": {
+      "wins": 110,
+      "losses": 120,
+      "p_two_sided": 0.552979216745102
+    },
+    "fact_vs_lookup": {
+      "wins": 168,
+      "losses": 184,
+      "p_two_sided": 0.42403901780625
+    },
+    "grounded_vs_lex_fact": {
+      "wins": 104,
+      "losses": 123,
+      "p_two_sided": 0.23213103579452385
+    },
+    "concept_vs_random_42": {
+      "wins": 410,
+      "losses": 372,
+      "p_two_sided": 0.18576122816537768
+    },
+    "concept_vs_permuted_42": {
+      "wins": 436,
+      "losses": 386,
+      "p_two_sided": 0.08737608735653794
+    },
+    "concept_vs_random_43": {
+      "wins": 418,
+      "losses": 358,
+      "p_two_sided": 0.03410984189924887
+    },
+    "concept_vs_permuted_43": {
+      "wins": 458,
+      "losses": 374,
+      "p_two_sided": 0.00398163777026848
+    },
+    "concept_vs_random_44": {
+      "wins": 432,
+      "losses": 402,
+      "p_two_sided": 0.3152877353529985
+    },
+    "concept_vs_permuted_44": {
+      "wins": 451,
+      "losses": 386,
+      "p_two_sided": 0.026896075751869607
+    }
+  },
+  "experts": [
+    "native",
+    "concept",
+    "lex",
+    "lookup",
+    "grounded"
+  ],
+  "replay": {
+    "1": {
+      "released": 2238,
+      "metrics": {
+        "correct": 1214,
+        "n": 2239,
+        "accuracy": 0.5422063421170166,
+        "nll": 1.101582646369934
+      },
+      "vs_uniform": {
+        "wins": 70,
+        "losses": 123,
+        "p_two_sided": 0.00016678949831036802
+      },
+      "vs_grounded": {
+        "wins": 80,
+        "losses": 52,
+        "p_two_sided": 0.018430571670380386
+      }
+    },
+    "16": {
+      "released": 2223,
+      "metrics": {
+        "correct": 1209,
+        "n": 2239,
+        "accuracy": 0.5399732023224654,
+        "nll": 1.1000399589538574
+      },
+      "vs_uniform": {
+        "wins": 72,
+        "losses": 130,
+        "p_two_sided": 5.4321595258181454e-05
+      },
+      "vs_grounded": {
+        "wins": 73,
+        "losses": 50,
+        "p_two_sided": 0.04685007918645578
+      }
+    },
+    "64": {
+      "released": 2175,
+      "metrics": {
+        "correct": 1211,
+        "n": 2239,
+        "accuracy": 0.5408664582402859,
+        "nll": 1.1005555391311646
+      },
+      "vs_uniform": {
+        "wins": 72,
+        "losses": 128,
+        "p_two_sided": 9.129815585318742e-05
+      },
+      "vs_grounded": {
+        "wins": 85,
+        "losses": 60,
+        "p_two_sided": 0.04587706851008287
+      }
+    }
+  },
+  "posthoc_guard": {
+    "1": {
+      "active": 0,
+      "metrics": {
+        "correct": 1267,
+        "n": 2239,
+        "accuracy": 0.5658776239392586,
+        "nll": 1.145443081855774
+      },
+      "vs_uniform": {
+        "wins": 0,
+        "losses": 0,
+        "p_two_sided": 1.0
+      }
+    },
+    "16": {
+      "active": 0,
+      "metrics": {
+        "correct": 1267,
+        "n": 2239,
+        "accuracy": 0.5658776239392586,
+        "nll": 1.145443081855774
+      },
+      "vs_uniform": {
+        "wins": 0,
+        "losses": 0,
+        "p_two_sided": 1.0
+      }
+    },
+    "64": {
+      "active": 0,
+      "metrics": {
+        "correct": 1267,
+        "n": 2239,
+        "accuracy": 0.5658776239392586,
+        "nll": 1.145443081855774
+      },
+      "vs_uniform": {
+        "wins": 0,
+        "losses": 0,
+        "p_two_sided": 1.0
+      }
+    }
+  }
+}

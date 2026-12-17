@@ -1,0 +1,110 @@
+{
+  "weights": {
+    "concept.pt": "c9d31f1db5ed4c40a47fccb1edb72f06e91bfc2ff29f2e1c8b37a860fd840f77",
+    "lexicon.pt": "58df768ca017c5336bc0503a888852705d068fe53de76c1e3486db8c1f923d29",
+    "science_42.pt": "764c04c057785e5bd20d585cb337559483e2ecf12792702a2acba492e28a0896",
+    "science_43.pt": "fe6d75e9e2c04e11202e820efa4ffce43935c58a14eee5c7ac22abea75e6f78e",
+    "science_44.pt": "2c6bd6d86d8705b8f14a1690aa79f5c4367f9f1c7e1e961a1c3b11966451a3f1",
+    "strict.pt": "ceb8206eb5fd275d70a9828551f90bc16d60d12f0d702e9301caea2497a5c3b3"
+  },
+  "arc": {
+    "strict_lookup": {
+      "correct": 99,
+      "n": 299,
+      "accuracy": 0.3311036789297659,
+      "nll": 1.4095810651779175
+    },
+    "strict_lex_fact": {
+      "correct": 106,
+      "n": 299,
+      "accuracy": 0.35451505016722407,
+      "nll": 1.4210920333862305
+    },
+    "strict_all": {
+      "correct": 107,
+      "n": 299,
+      "accuracy": 0.35785953177257523,
+      "nll": 1.4237983226776123
+    }
+  },
+  "book": {
+    "strict_lookup": {
+      "correct": 149,
+      "n": 500,
+      "accuracy": 0.298,
+      "nll": 1.4278509616851807
+    },
+    "strict_lex_fact": {
+      "correct": 199,
+      "n": 500,
+      "accuracy": 0.398,
+      "nll": 1.3113744258880615
+    },
+    "strict_all": {
+      "correct": 205,
+      "n": 500,
+      "accuracy": 0.41,
+      "nll": 1.3059890270233154
+    }
+  },
+  "sciq": {
+    "strict_lookup": {
+      "correct": 733,
+      "n": 1000,
+      "accuracy": 0.733,
+      "nll": 0.7898542284965515
+    },
+    "strict_lex_fact": {
+      "correct": 727,
+      "n": 1000,
+      "accuracy": 0.727,
+      "nll": 0.7207058072090149
+    },
+    "strict_all": {
+      "correct": 728,
+      "n": 1000,
+      "accuracy": 0.728,
+      "nll": 0.7212232351303101
+    }
+  },
+  "easy": {
+    "strict_lookup": {
+      "correct": 314,
+      "n": 569,
+      "accuracy": 0.5518453427065027,
+      "nll": 1.1453311443328857
+    },
+    "strict_lex_fact": {
+      "correct": 335,
+      "n": 569,
+      "accuracy": 0.5887521968365553,
+      "nll": 1.0534732341766357
+    },
+    "strict_all": {
+      "correct": 325,
+      "n": 569,
+      "accuracy": 0.5711775043936731,
+      "nll": 1.066069483757019
+    }
+  },
+  "blind": {
+    "strict_lookup": {
+      "correct": 1191,
+      "n": 2239,
+      "accuracy": 0.5319338990620813,
+      "nll": 1.1605950593948364
+    },
+    "strict_lex_fact": {
+      "correct": 1266,
+      "n": 2239,
+      "accuracy": 0.5654309959803484,
+      "nll": 1.0733356475830078
+    },
+    "strict_all": {
+      "correct": 1243,
+      "n": 2239,
+      "accuracy": 0.5551585529254132,
+      "nll": 1.0796751976013184
+    }
+  }
+}
