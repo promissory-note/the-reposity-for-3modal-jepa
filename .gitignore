@@ -24,3 +24,6 @@ logs/
 !weights/hades_order/claim.pt
 !weights/hades_order/native.pt
 !weights/hades_order/adapt.pt
+!results/hades_v9_pilot/logs/**
+!results/hades_v9_pilot/logs/
+!results/hades_v9_pilot/logs/**
