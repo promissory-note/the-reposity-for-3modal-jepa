@@ -1,0 +1,2 @@
+hades:
+  tensor_reader: {rank: 8, order: 3, bits: 3, additive: true}

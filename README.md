@@ -1,4 +1,18 @@
-# TAV-JEPA-C · HADES V4
+# TAV-JEPA-C · HADES V5
+
+[研究报告及逐项结果](reports/HADES_V5.md) · [OpenCode 本地任务书](OPENCODE_V5.md)
+
+V5 基于 `1fa6639`，探索低秩多模态交互、按参与者筛选的冻结预测头和有延迟反馈的持续学习。新增分支按配置启用，原始 V3 和 V4 权重与默认推理保留。下列 CPU 命令不需要 EPIC 原视频。第三条使用三份 V3 LFS 权重重新拟合文字修正头。
+
+```bash
+bash scripts/train_v5.sh check
+bash scripts/train_v5.sh demo
+bash scripts/train_v5.sh text
+```
+
+以下为历史说明。V5 使用本页顶部任务书。
+
+## TAV-JEPA-C · HADES V4
 
 [OpenCode 训练任务](OPENCODE_V4.md) · [三份新权重的审查和 27 次合成训练](reports/HADES_V4.md)
 

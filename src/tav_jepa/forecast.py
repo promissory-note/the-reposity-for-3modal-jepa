@@ -8,8 +8,9 @@ from .models import JepaCore, select_future_text_latents
 def load_world(path, device="cpu"):
     from .training.teacher import read_weights
 
-    payload, _ = read_weights(path)
+    payload, digest = read_weights(path)
     world = JepaCore(payload["config"])
+    world.checkpoint_hash = digest
     world.load_state_dict(payload["model"], strict=True)
     world.tokenizer_hash = payload.get("tokenizer_sha256") or payload.get(
         "metadata", {}
@@ -23,6 +24,7 @@ def forecast(
     context,
     *,
     observation_prior=None,
+    tensor_heads=None,
     text_video_weight=1.0,
     native_lm=None,
     prompt_ids=None,
@@ -76,6 +78,12 @@ def forecast(
             output["calibrated_observations"] = calibrated(
                 raw, context, observation_prior
             )
+    if tensor_heads is not None:
+        from .training.tensor_search import apply_heads
+
+        output["tensor_observations"], output["tensor_features"] = apply_heads(
+            world, tensor_heads, result.context.latents, context
+        )
     if native_lm is not None:
         if prompt_ids is None:
             raise ValueError("native LM needs prompt_ids")

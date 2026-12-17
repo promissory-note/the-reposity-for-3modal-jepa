@@ -5,7 +5,7 @@ import torch
 from ..models import JepaCore
 from .teacher import native
 
-NEW = ("reader.", "memory.", "memory_gain", "semantic.", "window_queue.")
+NEW = ("tensor_reader.", "reader.", "memory.", "memory_gain", "semantic.", "window_queue.")
 TRAINABLE = NEW + ("observations.",)
 
 

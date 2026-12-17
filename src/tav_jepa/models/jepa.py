@@ -230,6 +230,7 @@ class JepaCore(nn.Module):
 
         v3 = config.get("hades", {})
         self.reader = self.semantic = self.window_queue = None
+        self.tensor_reader = None
         self.window_weight = float(v3.get("window_weight", 0))
         self.text_without_video = float(v3.get("text_without_video", 0))
         if not 0 <= self.text_without_video <= 1:
@@ -254,10 +255,19 @@ class JepaCore(nn.Module):
             with torch.random.fork_rng(devices=[]):
                 if v3.get("teacher_dim"):
                     self.semantic = SemanticHead(self.d_model, self.d_private, v3)
+            if "tensor_reader" in v3:
+                from .tensor_geometry import TensorReader
+
+                with torch.random.fork_rng(devices=[]):
+                    self.tensor_reader = TensorReader(
+                        self.d_model, self.d_shared, **v3["tensor_reader"]
+                    )
             if self.window_weight:
                 self.window_queue = WindowQueue(self.d_model, v3.get("queue_size", 128))
 
     def _read(self, pred, latents):
+        if self.tensor_reader is not None:
+            pred = self.tensor_reader(pred, latents)
         if self.reader is None:
             return pred
         return self.reader(
