@@ -1,4 +1,16 @@
-# TAV-JEPA-C · HADES V5
+# TAV-JEPA-C · HADES V6
+
+[算术张量几何原文、定理与 JEPA 实验](reports/ATG.md) · [OpenCode 复核任务](OPENCODE_ATG.md)
+
+本分支基于 `804c35d`。根据 OpenAI 的 [Arithmetic tensor geometry](https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026) 实现共享索引的几何权重、结构替换必要条件与几何预算搜索。V5 原算法保持可用，V6 是可选实验。以下 CPU 命令可以复现数学对照，无需下载模型。
+
+```bash
+export PYTHONPATH=src
+python scripts/atg_lab.py --controls --out runs/atg_math
+bash scripts/test_core.sh
+```
+
+## TAV-JEPA-C · HADES V5
 
 [研究报告及逐项结果](reports/HADES_V5.md) · [OpenCode 本地任务书](OPENCODE_V5.md)
 

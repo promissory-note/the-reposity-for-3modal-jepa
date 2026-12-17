@@ -265,6 +265,10 @@ def evolve(samples, name, inputs, max_width=56, penalty=8.0):
 def signal(pack, inputs):
     if not pack["design"]:
         return None
+    if "atg" in pack["design"]:
+        from .atg_search import features
+
+        return features(coordinates(pack["frames"], inputs), pack["design"]["atg"])
     return Circuit(**pack["design"]).features(coordinates(pack["frames"], inputs))
 
 
