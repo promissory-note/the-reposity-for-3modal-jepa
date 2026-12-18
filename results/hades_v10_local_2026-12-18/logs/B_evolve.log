@@ -1,0 +1,10 @@
+sentence_42 r8x1 r0x1 2.865
+exhaustive r0x1 6.405195446999642
+sentence_43 r0x1 r0x1 2.123
+sentence_44 r8x1 r0x1 2.054
+terms_42 r0x1 r0x1 1.839
+exhaustive r0x1 6.080622805999155
+terms_43 r8x1 r0x1 2.109
+terms_44 r0x1 r0x1 1.833
+dev {'published': 672, 'sentence_fixed': 662, 'sentence_winner': 667, 'sentence_protected': 662, 'terms_fixed': 645, 'terms_winner': 664, 'terms_protected': 645}
+arc_easy {'published': 694, 'sentence_fixed': 700, 'sentence_winner': 694, 'sentence_protected': 700, 'terms_fixed': 710, 'terms_winner': 715, 'terms_protected': 710}

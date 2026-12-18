@@ -1,0 +1,8 @@
+lex_42 r0x1 r0x1 2.461
+lex_43 r0x1 r0x1 1.745
+lex_44 r0x1 r0x1 1.899
+reinvest_42 r0x1 r0x1 3.674
+reinvest_43 r0x1 r0x1 3.773
+reinvest_44 r0x1 r0x1 3.705
+dev {'published': 685, 'lex_fixed': 894, 'lex_winner': 894, 'lex_protected': 894, 'reinvest_fixed': 839, 'reinvest_winner': 839, 'reinvest_protected': 839}
+arc_easy {'published': 707, 'lex_fixed': 1068, 'lex_winner': 1068, 'lex_protected': 1068, 'reinvest_fixed': 1057, 'reinvest_winner': 1057, 'reinvest_protected': 1057}
