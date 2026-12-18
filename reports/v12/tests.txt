@@ -1,0 +1,13 @@
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_encoders_joint.py:163: CUDA is not available
+SKIPPED [1] tests/test_encoders_real_data.py:22: legal real three-modality validation asset is not present
+SKIPPED [1] tests/test_real_media.py:21: legal real-media validation asset is not present
+SKIPPED [1] tests/test_real_media.py:35: legal real-media validation asset is not present
+SKIPPED [1] tests/test_stage5_training.py:75: synthetic Stage 1 manifest is not available
+SKIPPED [1] tests/test_stage5_training.py:122: synthetic Stage 1 manifest is not available
+SKIPPED [1] tests/test_stage5_training.py:197: synthetic Stage 1 manifest is not available
+SKIPPED [1] tests/test_stage5_training.py:272: synthetic Stage 1 manifest is not available
+SKIPPED [1] tests/test_text_encoder.py:194: CUDA is not available
+SKIPPED [1] tests/test_text_encoder.py:218: Stage 1 synthetic manifest is not present
+SKIPPED [1] tests/test_video_encoder.py:120: CUDA is not available
+265 passed, 11 skipped, 234 warnings in 29.84s

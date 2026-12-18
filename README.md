@@ -1,4 +1,10 @@
-# TAV-JEPA-C · HADES V11
+# TAV-JEPA-C · HADES V12
+
+[实验报告](reports/HADES_V12.md) · [交给 OpenCode 的任务](OPENCODE_V12.md) · [适配器与读出权重](weights/hades_v12) · [实测记录](reports/v12)
+
+V12 在冻结的 V9 主干上加入等宽张量交互、连续遮蔽、门控残差、液态记忆和多步纠错。三种子音视频综合误差下降约 2.5%，文字塌缩仍待解决。真实同步三路需用本机 EPIC 媒体复验。保留旧版默认行为。
+
+## TAV-JEPA-C · HADES V11
 
 [实验报告](reports/HADES_V11.md) · [交给 OpenCode 的任务](OPENCODE_V11.md) · [原生文字权重与控制器](weights/hades_v11) · [实测记录](reports/v11)
 

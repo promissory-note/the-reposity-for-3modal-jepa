@@ -1,0 +1,267 @@
+{
+  "meta": {
+    "ratios": [
+      0.2,
+      0.35,
+      0.6
+    ],
+    "source": "f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89",
+    "initial": 13786716,
+    "compressed": 11975516,
+    "mode": "text",
+    "manifest": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1",
+    "teacher": "c9d27d3620b9581ffeb4237eb5c8a2b775ec783769ac9fbf2290e254bf8104aa",
+    "llm": null,
+    "sha": "094546e2bffa83a30a141002973347d5b12eaefff6861387728d85d38ecab57c",
+    "participants": {
+      "fit": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P06",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15"
+      ],
+      "search": [
+        "P19",
+        "P20",
+        "P21"
+      ],
+      "guard": [
+        "P26",
+        "P27",
+        "P28"
+      ],
+      "validation": [
+        "P07",
+        "P29",
+        "P30"
+      ]
+    },
+    "used": {
+      "fit": 259,
+      "search": 44,
+      "guard": 50,
+      "validation": 68
+    },
+    "no_context": 80
+  },
+  "seed": 42,
+  "budget": 32,
+  "guard": {
+    "initial": {
+      "teacher_cosine": 0.2453470230102539,
+      "mse": {
+        "text": 0.5739521384239197
+      },
+      "latent": 0.15696295723319054,
+      "score": 0.4753084433951551,
+      "people": {
+        "17": 0.3824437215951979,
+        "19": 0.5681731651951123
+      }
+    },
+    "without_replay": {
+      "teacher_cosine": 0.300398588180542,
+      "mse": {
+        "text": 0.4632183462381363
+      },
+      "latent": 0.07312381826341152,
+      "score": 0.3568282136918544,
+      "people": {
+        "17": 0.22795528172752896,
+        "19": 0.48570114565617983
+      }
+    },
+    "adaptive": {
+      "teacher_cosine": 0.27288752794265747,
+      "mse": {
+        "text": 0.46467064321041107
+      },
+      "latent": 0.10502057150006294,
+      "score": 0.37378069946995685,
+      "people": {
+        "17": 0.27784539315096124,
+        "19": 0.46971600578895245
+      }
+    }
+  },
+  "decision": {
+    "wins": 2,
+    "people": 2,
+    "no_modality_regression": true,
+    "accepted": false
+  },
+  "stream": [
+    {
+      "actor": 7,
+      "incoming": 13,
+      "replay": 32,
+      "pre_update": {
+        "initial": 0.5800879348853591,
+        "adaptive": 0.5800879348853591
+      }
+    },
+    {
+      "actor": 8,
+      "incoming": 28,
+      "replay": 32,
+      "pre_update": {
+        "initial": 0.3993448226064672,
+        "adaptive": 0.36280804174546116
+      }
+    },
+    {
+      "actor": 9,
+      "incoming": 9,
+      "replay": 32,
+      "pre_update": {
+        "initial": 0.38517620402148633,
+        "adaptive": 0.3263330862436555
+      }
+    },
+    {
+      "actor": 10,
+      "incoming": 27,
+      "replay": 32,
+      "pre_update": {
+        "initial": 0.476402799654375,
+        "adaptive": 0.4694090528486244
+      }
+    },
+    {
+      "actor": 11,
+      "incoming": 21,
+      "replay": 32,
+      "pre_update": {
+        "initial": 0.5784039696925739,
+        "adaptive": 0.54568587159456
+      }
+    },
+    {
+      "actor": 12,
+      "incoming": 6,
+      "replay": 32,
+      "pre_update": {}
+    },
+    {
+      "actor": 13,
+      "incoming": 19,
+      "replay": 32,
+      "pre_update": {
+        "initial": 0.34760409696943667,
+        "adaptive": 0.2919944562782903
+      }
+    }
+  ],
+  "without_replay": [
+    {
+      "actor": 7,
+      "incoming": 13,
+      "replay": 0,
+      "pre_update": {
+        "initial": 0.5800879348853591,
+        "adaptive": 0.5800879348853591
+      }
+    },
+    {
+      "actor": 8,
+      "incoming": 28,
+      "replay": 0,
+      "pre_update": {
+        "initial": 0.3993448226064672,
+        "adaptive": 0.35548724252602487
+      }
+    },
+    {
+      "actor": 9,
+      "incoming": 9,
+      "replay": 0,
+      "pre_update": {
+        "initial": 0.38517620402148633,
+        "adaptive": 0.33582016605379417
+      }
+    },
+    {
+      "actor": 10,
+      "incoming": 27,
+      "replay": 0,
+      "pre_update": {
+        "initial": 0.476402799654375,
+        "adaptive": 0.4420256350011663
+      }
+    },
+    {
+      "actor": 11,
+      "incoming": 21,
+      "replay": 0,
+      "pre_update": {
+        "initial": 0.5784039696925739,
+        "adaptive": 0.5284545541569026
+      }
+    },
+    {
+      "actor": 12,
+      "incoming": 6,
+      "replay": 0,
+      "pre_update": {}
+    },
+    {
+      "actor": 13,
+      "incoming": 19,
+      "replay": 0,
+      "pre_update": {
+        "initial": 0.34760409696943667,
+        "adaptive": 0.21488391194004763
+      }
+    }
+  ],
+  "validation": {
+    "initial": {
+      "teacher_cosine": 0.03144121170043945,
+      "mse": {
+        "text": 0.8424844741821289
+      },
+      "latent": 0.15405534207820892,
+      "score": 0.6595162347733627,
+      "people": {
+        "5": 0.6530943008160172,
+        "20": 0.6605230749030006,
+        "21": 0.6649313286010705
+      }
+    },
+    "without_replay": {
+      "teacher_cosine": 0.05456751585006714,
+      "mse": {
+        "text": 0.8635464310646057
+      },
+      "latent": 0.13426384826501211,
+      "score": 0.664182594813384,
+      "people": {
+        "5": 0.6630934269884275,
+        "20": 0.6324382970459027,
+        "21": 0.6970160604058218
+      }
+    },
+    "adaptive": {
+      "teacher_cosine": 0.06840753555297852,
+      "mse": {
+        "text": 0.8174398938814799
+      },
+      "latent": 0.1234372357527415,
+      "score": 0.6268915134224238,
+      "people": {
+        "5": 0.5954151802789118,
+        "20": 0.6222547340094364,
+        "21": 0.6630046259789231
+      }
+    }
+  }
+}
