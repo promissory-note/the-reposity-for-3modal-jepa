@@ -52,21 +52,24 @@ class ExchangeDecoder(DepthDecoder):
         self.eval()
 
 
-def exchange(world, lexicon):
-    """Replace weights in a dedicated inference copy only. Keep every original output."""
+def compress_private(world):
+    """Reallocate V9 private weights on a fresh, dedicated inference instance."""
     if (
         world.training
         or hasattr(world, "lexical_student")
-        or lexicon["w"].shape != (14150, 128)
+        or any(
+            isinstance(world.private_predictors[m].decoder, ExchangeDecoder)
+            for m in ("audio", "video")
+        )
     ):
-        raise ValueError("expected fresh V9 in eval mode and the V8 lexical student")
+        raise ValueError("expected fresh V9 in eval mode")
     base = world.online_parameter_count()
     expected = 0
     for m in ("audio", "video"):
         first = world.private_predictors[m].decoder.layers[0]
         for name, g in schedule(m).items():
             expected += saved(first.get_parameter(name).shape, g)
-    if expected != lexicon["w"].numel():
+    if expected != 1811200:
         raise ValueError("incompatible architecture")
     replacements = {
         m: ExchangeDecoder(world.private_predictors[m].decoder, m)
@@ -75,6 +78,16 @@ def exchange(world, lexicon):
     for name, decoder in replacements.items():
         world.private_predictors[name].decoder = decoder
     small = world.online_parameter_count()
+    if base - small != expected:
+        raise RuntimeError("compression did not release the requested capacity")
+    return base, small
+
+
+def exchange(world, lexicon):
+    """Replace weights in a dedicated inference copy only. Keep every original output."""
+    if lexicon["w"].shape != (14150, 128):
+        raise ValueError("expected the V8 lexical student")
+    base, small = compress_private(world)
     world.lexical_student = nn.Parameter(lexicon["w"].detach().clone())
     total = world.online_parameter_count()
     if base != total:

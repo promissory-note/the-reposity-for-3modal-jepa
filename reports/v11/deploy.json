@@ -1,0 +1,105 @@
+{
+  "source": {
+    "world": "f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89",
+    "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e"
+  },
+  "budget": {
+    "original": 13786716,
+    "compressed": 11975516,
+    "overlay": 1259811,
+    "readout": 11750,
+    "postings": 498566,
+    "total": 13745643,
+    "limit": 13860828
+  },
+  "dev": {
+    "adaptive": {
+      "correct": 906,
+      "n": 1799,
+      "accuracy": 0.5036131183991106,
+      "nll": 1.1955910921096802
+    },
+    "retrieved": 1396,
+    "native": {
+      "correct": 675,
+      "n": 1799,
+      "accuracy": 0.3752084491384102,
+      "nll": 1.3186434507369995
+    },
+    "facts": {
+      "correct": 942,
+      "n": 1799,
+      "accuracy": 0.5236242356864925,
+      "nll": 1.1642299890518188
+    },
+    "hybrid": {
+      "correct": 949,
+      "n": 1799,
+      "accuracy": 0.5275152862701501,
+      "nll": 1.1498080492019653
+    },
+    "connected": {
+      "correct": 936,
+      "n": 1799,
+      "accuracy": 0.5202890494719289,
+      "nll": 1.1267451047897339
+    },
+    "connected_native": {
+      "correct": 936,
+      "n": 1799,
+      "accuracy": 0.5202890494719289,
+      "nll": 1.1177617311477661
+    },
+    "protected": {
+      "correct": 952,
+      "n": 1799,
+      "accuracy": 0.5291828793774319,
+      "nll": 1.1600315570831299
+    }
+  },
+  "arc_easy": {
+    "adaptive": {
+      "correct": 1175,
+      "n": 2239,
+      "accuracy": 0.5247878517195177,
+      "nll": 1.1703826189041138
+    },
+    "retrieved": 1875,
+    "native": {
+      "correct": 809,
+      "n": 2239,
+      "accuracy": 0.3613220187583743,
+      "nll": 1.341518759727478
+    },
+    "facts": {
+      "correct": 1279,
+      "n": 2239,
+      "accuracy": 0.5712371594461814,
+      "nll": 1.142034649848938
+    },
+    "hybrid": {
+      "correct": 1235,
+      "n": 2239,
+      "accuracy": 0.5515855292541313,
+      "nll": 1.134002447128296
+    },
+    "connected": {
+      "correct": 1252,
+      "n": 2239,
+      "accuracy": 0.5591782045556052,
+      "nll": 1.1131162643432617
+    },
+    "connected_native": {
+      "correct": 1234,
+      "n": 2239,
+      "accuracy": 0.551138901295221,
+      "nll": 1.1095736026763916
+    },
+    "protected": {
+      "correct": 1250,
+      "n": 2239,
+      "accuracy": 0.5582849486377848,
+      "nll": 1.139918565750122
+    }
+  }
+}

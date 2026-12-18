@@ -1,4 +1,10 @@
-# TAV-JEPA-C · HADES V10
+# TAV-JEPA-C · HADES V11
+
+[实验报告](reports/HADES_V11.md) · [交给 OpenCode 的任务](OPENCODE_V11.md) · [原生文字权重与控制器](weights/hades_v11) · [实测记录](reports/v11)
+
+V11 可单独训练 JEPA 文字编码器，分开评估语义和事实检索，并在十种等参数拓扑上实测液态早停。两份主干均有原生文字提升，常识迁移仍落后于 V10。保留旧版默认行为，V11 作为实验分支。
+
+## TAV-JEPA-C · HADES V10
 
 [固定总参数的能力实验与自进化](reports/HADES_V10.md) · [OpenCode 本机复核](OPENCODE_V10.md) · [候选权重](weights/hades_v10) · [原始结果](reports/v10)
 

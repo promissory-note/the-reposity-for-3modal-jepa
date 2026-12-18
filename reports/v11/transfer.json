@@ -1,0 +1,136 @@
+{
+  "source": {
+    "world": "f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89",
+    "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e"
+  },
+  "sha": "3210497fdaae614ac085d9eb873dd7f4d49b6f965a93adadc803e1229fd8a02a",
+  "n": 1221,
+  "overlaps": 0,
+  "adaptive_calls": 937,
+  "v10": {
+    "correct": 321,
+    "n": 1221,
+    "accuracy": 0.2628992628992629,
+    "nll": 1.634421944618225,
+    "novel": {
+      "correct": 321,
+      "n": 1221,
+      "accuracy": 0.2628992628992629,
+      "nll": 1.634421944618225
+    },
+    "ties": 7,
+    "random_tie_accuracy": 0.2633087633087633
+  },
+  "base": {
+    "correct": 251,
+    "n": 1221,
+    "accuracy": 0.20556920556920558,
+    "nll": 1.610979437828064,
+    "novel": {
+      "correct": 251,
+      "n": 1221,
+      "accuracy": 0.20556920556920558,
+      "nll": 1.610979437828064
+    },
+    "ties": 18,
+    "random_tie_accuracy": 0.20633360636126888
+  },
+  "native": {
+    "correct": 286,
+    "n": 1221,
+    "accuracy": 0.23423423423423423,
+    "nll": 1.6322389841079712,
+    "novel": {
+      "correct": 286,
+      "n": 1221,
+      "accuracy": 0.23423423423423423,
+      "nll": 1.6322389841079712
+    },
+    "ties": 31,
+    "random_tie_accuracy": 0.23540813546020609
+  },
+  "facts": {
+    "correct": 281,
+    "n": 1221,
+    "accuracy": 0.23013923013923013,
+    "nll": 1.7828638553619385,
+    "novel": {
+      "correct": 281,
+      "n": 1221,
+      "accuracy": 0.23013923013923013,
+      "nll": 1.7828638553619385
+    },
+    "ties": 54,
+    "random_tie_accuracy": 0.23150423158152392
+  },
+  "hybrid": {
+    "correct": 286,
+    "n": 1221,
+    "accuracy": 0.23423423423423423,
+    "nll": 1.7902692556381226,
+    "novel": {
+      "correct": 286,
+      "n": 1221,
+      "accuracy": 0.23423423423423423,
+      "nll": 1.7902692556381226
+    },
+    "ties": 54,
+    "random_tie_accuracy": 0.23409773416689045
+  },
+  "connected": {
+    "correct": 308,
+    "n": 1221,
+    "accuracy": 0.25225225225225223,
+    "nll": 1.724318265914917,
+    "novel": {
+      "correct": 308,
+      "n": 1221,
+      "accuracy": 0.25225225225225223,
+      "nll": 1.724318265914917
+    },
+    "ties": 78,
+    "random_tie_accuracy": 0.2517745018762023
+  },
+  "connected_native": {
+    "correct": 292,
+    "n": 1221,
+    "accuracy": 0.23914823914823916,
+    "nll": 1.7302782535552979,
+    "novel": {
+      "correct": 292,
+      "n": 1221,
+      "accuracy": 0.23914823914823916,
+      "nll": 1.7302782535552979
+    },
+    "ties": 79,
+    "random_tie_accuracy": 0.2394212395148039
+  },
+  "adaptive": {
+    "correct": 294,
+    "n": 1221,
+    "accuracy": 0.24078624078624078,
+    "nll": 1.7584749460220337,
+    "novel": {
+      "correct": 294,
+      "n": 1221,
+      "accuracy": 0.24078624078624078,
+      "nll": 1.7584749460220337
+    },
+    "ties": 44,
+    "random_tie_accuracy": 0.23969423974712398
+  },
+  "protected": {
+    "correct": 286,
+    "n": 1221,
+    "accuracy": 0.23423423423423423,
+    "nll": 1.7862919569015503,
+    "novel": {
+      "correct": 286,
+      "n": 1221,
+      "accuracy": 0.23423423423423423,
+      "nll": 1.7862919569015503
+    },
+    "ties": 53,
+    "random_tie_accuracy": 0.23409773416689045
+  }
+}

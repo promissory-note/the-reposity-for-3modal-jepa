@@ -1,0 +1,30 @@
+{
+  "source": {
+    "world": "f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89",
+    "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e"
+  },
+  "facts": 41199,
+  "pairs": 13995,
+  "terms": 11612,
+  "index_items": 443371,
+  "signature": "2348238ac3bbe99bf9de83f2618f710feded01d70111ba80c5c3ec9b4c319283",
+  "torch": "2.8.0+cpu",
+  "initial_rank": 57.17396835918863,
+  "final_rank": 81.2454791082379,
+  "train_loss": [
+    6.723928313890983,
+    5.320484486276677,
+    4.384762902938207,
+    3.7818869892334552,
+    3.3984491356150923,
+    3.1200044152657,
+    2.8935587370021976,
+    2.7018158007111586
+  ],
+  "rows": 2531,
+  "training_alignment": 0.38612836599349976,
+  "weights": {
+    "native.pt": "57242ed3c6a0f661103c33baceed8de8580086ec18e89fc42557ed52b20ce48c",
+    "postings.pt": "fa8addee55e865fa3d279b1d46a6b5578b8f2e22fc1503313fe38f8100e78283"
+  }
+}
