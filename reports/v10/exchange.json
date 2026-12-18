@@ -1,0 +1,88 @@
+{
+  "media": false,
+  "lexicon": "58df768ca017c5336bc0503a888852705d068fe53de76c1e3486db8c1f923d29",
+  "A_cosine_s42": {
+    "before": 13786716,
+    "after_compression": 11975516,
+    "student": 1811200,
+    "after": 13786716,
+    "n": 68,
+    "sha": "f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89",
+    "drift": {
+      "unified": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "semantic": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "text": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "audio": {
+        "max_abs": 0.006896287202835083,
+        "relative_l2": 0.0021629009112524708
+      },
+      "video": {
+        "max_abs": 0.006086230278015137,
+        "relative_l2": 0.0012621499758334706
+      },
+      "observed_audio": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "observed_text": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "observed_video": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      }
+    }
+  },
+  "B_prototype_s42": {
+    "before": 13786716,
+    "after_compression": 11975516,
+    "student": 1811200,
+    "after": 13786716,
+    "n": 68,
+    "sha": "941fb1896037a05d026239fa249a1ddd3fba0d059239c176d76b6492d2a77f43",
+    "drift": {
+      "unified": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "semantic": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "text": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "audio": {
+        "max_abs": 0.007666438817977905,
+        "relative_l2": 0.0021296584998956895
+      },
+      "video": {
+        "max_abs": 0.006573915481567383,
+        "relative_l2": 0.0013909655416636574
+      },
+      "observed_audio": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "observed_text": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      },
+      "observed_video": {
+        "max_abs": 0.0,
+        "relative_l2": 0.0
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ from statistics import mean
 import torch
 
 from ..models.atg import contract, label, plans, weight
+from .atg_compiled import by_participant, fold_errors
 from .tensor_search import errors, grouped, ridge, setup
 
 
@@ -18,7 +19,14 @@ def features(z, edges):
 
 @torch.no_grad()
 def search(
-    samples, name, inputs, budgets=(2.0, 3.0, 4.5), penalty=8.0, *, random_control=None
+    samples,
+    name,
+    inputs,
+    budgets=(2.0, 3.0, 4.5),
+    penalty=8.0,
+    *,
+    random_control=None,
+    compiled=False,
 ):
     """Fit up to 84 fixed-width candidates. Choose independently at each requested cap."""
     s = samples
@@ -54,15 +62,21 @@ def search(
         train = ~test
         _, _, base, z = setup(s, name, inputs, train)
         loss[()][test] = errors(base, s)[test]
+        if compiled and pool:
+            scores = fold_errors(z, pool, base, s, train, penalty)
+            for e, value in zip(pool, scores, strict=True):
+                loss[e][test] = value
+            continue
         for e in pool:
             x = features(z, e)
             w = ridge(x[train], (s.target - base)[train], s.valid[train], penalty)
             loss[e][test] = errors(base + (x @ w)[:, None], s)[test]
+    groups_all = by_participant(loss, s.participants) if compiled else None
     stats = {}
     for e, values in loss.items():
         if not torch.isfinite(values[s.valid.any(1)]).all():
             raise ValueError("nonfinite design")
-        groups = grouped(values, s.participants)
+        groups = groups_all[e] if compiled else grouped(values, s.participants)
         if len(groups) < 3:
             raise ValueError("insufficient labeled groups")
         if not e:

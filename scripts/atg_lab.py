@@ -97,7 +97,9 @@ def probe(a):
     loaded = perf_counter()
     selected, results = {}, {}
     for name, s in samples.items():
-        models, results[name] = search(s, name, x, tuple(a.budgets))
+        models, results[name] = search(
+            s, name, x, tuple(a.budgets), compiled=a.compiled
+        )
         for cap, head in models.items():
             selected.setdefault(cap, {})[name] = head
     fitted = perf_counter()
@@ -155,6 +157,11 @@ def main():
     group.add_argument("--world", type=Path)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--manifest", type=Path)
+    p.add_argument(
+        "--compiled",
+        action="store_true",
+        help="Share ATG feature products and train-only statistics across candidates",
+    )
     p.add_argument(
         "--compare-v5",
         action="store_true",

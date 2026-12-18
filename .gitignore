@@ -30,3 +30,4 @@ logs/
 !results/hades_v9_pilot/**/*.pt
 
 !weights/hades_v9/*.pt
+!weights/hades_v10/*.pt

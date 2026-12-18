@@ -1,4 +1,10 @@
-# TAV-JEPA-C · HADES V9
+# TAV-JEPA-C · HADES V10
+
+[固定总参数的能力实验与自进化](reports/HADES_V10.md) · [OpenCode 本机复核](OPENCODE_V10.md) · [候选权重](weights/hades_v10) · [原始结果](reports/v10)
+
+V10 用音视频私有解码器的跨层共享换取蒸馏知识容量。提供三模态候选共享计算、同宽结构选型和独立替换检查。问答有改善且存在子任务退化，保留 V9 默认行为。
+
+## TAV-JEPA-C · HADES V9
 
 [交付复核与算术张量几何实验](reports/HADES_V9.md) · [OpenCode 复验与配对训练](OPENCODE_V9.md) · [三组问答读出器](weights/hades_v9) · [原始交付](results/hades_v9_pilot)
 

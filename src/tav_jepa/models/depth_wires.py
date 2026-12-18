@@ -30,30 +30,31 @@ def geometry(kind, depth, out_rank, in_rank):
     raise ValueError(kind)
 
 
-def triangle_fit(delta, u, v):
-    """Tensor ring with bonds 2,2,8. Fit only the projected 4 x 16 x 16 core.
+def triangle_fit(delta, u, v, g=8):
+    """Tensor ring with bonds 2,2,g. Fit only the projected depth core.
 
     Alternate least squares with a fixed orientation and damping by SVD cutoff.
     No activations or held-out labels are used.
     """
-    left = u[:, -16:].double()
-    right = v[:, -16:].T.double()
+    width = 2 * g
+    left = u[:, -width:].double()
+    right = v[:, -width:].T.double()
     y = left.T @ delta.double() @ right.T
     n, o, i = y.shape
-    a = torch.eye(16, device=y.device, dtype=y.dtype)[:o].reshape(o, 2, 8)
-    c = torch.eye(16, device=y.device, dtype=y.dtype)[:i].T.reshape(2, 8, i)
+    a = torch.eye(width, device=y.device, dtype=y.dtype)[:o].reshape(o, 2, g)
+    c = torch.eye(width, device=y.device, dtype=y.dtype)[:i].T.reshape(2, g, i)
     for _ in range(10):
         # Each step solves for the output at exactly one of the three sites.
         design = torch.einsum("oag,bgi->aboi", a, c).reshape(4, -1)
         b = (y.flatten(1) @ torch.linalg.pinv(design, rtol=1e-6)).reshape(n, 2, 2)
-        design = torch.einsum("lab,bgi->agli", b, c).reshape(16, -1)
+        design = torch.einsum("lab,bgi->agli", b, c).reshape(width, -1)
         a = (
             y.transpose(0, 1).flatten(1) @ torch.linalg.pinv(design, rtol=1e-6)
-        ).reshape(o, 2, 8)
-        design = torch.einsum("oag,lab->lobg", a, b).reshape(-1, 16)
-        c = (torch.linalg.pinv(design, rtol=1e-6) @ y.reshape(-1, i)).reshape(2, 8, i)
+        ).reshape(o, 2, g)
+        design = torch.einsum("oag,lab->lobg", a, b).reshape(-1, width)
+        c = (torch.linalg.pinv(design, rtol=1e-6) @ y.reshape(-1, i)).reshape(2, g, i)
     return [
-        (left @ a.flatten(1)).reshape(-1, 2, 8).to(delta),
+        (left @ a.flatten(1)).reshape(-1, 2, g).to(delta),
         b.to(delta),
         (c @ right).to(delta),
     ]
