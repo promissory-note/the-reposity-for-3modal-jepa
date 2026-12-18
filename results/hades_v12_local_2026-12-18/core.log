@@ -1,0 +1,20 @@
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+............s........................ss.............................s.s. [ 78%]
+.ss......................s..................................             [100%]
+=============================== warnings summary ===============================
+tests/test_causal_v2.py::test_prediction_only_native_lm
+  /home/promissory/Documents/tav-hades-v12/src/tav_jepa/models/native_lm.py:46: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+    self.transformer = nn.TransformerEncoder(layer, num_layers=int(num_layers))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_encoders_real_data.py:22: legal real three-modality validation asset is not present
+SKIPPED [1] tests/test_real_media.py:21: legal real-media validation asset is not present
+SKIPPED [1] tests/test_real_media.py:35: legal real-media validation asset is not present
+SKIPPED [1] tests/test_stage5_training.py:75: synthetic Stage 1 manifest is not available
+SKIPPED [1] tests/test_stage5_training.py:122: synthetic Stage 1 manifest is not available
+SKIPPED [1] tests/test_stage5_training.py:197: synthetic Stage 1 manifest is not available
+SKIPPED [1] tests/test_stage5_training.py:272: synthetic Stage 1 manifest is not available
+SKIPPED [1] tests/test_text_encoder.py:218: Stage 1 synthetic manifest is not present
+268 passed, 8 skipped, 1 warning in 18.88s

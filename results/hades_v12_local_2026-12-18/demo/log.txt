@@ -1,0 +1,3 @@
+{'ratios': [0.2, 0.35, 0.6], 'source': 'f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89', 'initial': 13786716, 'compressed': 11975516, 'mode': 'media', 'manifest': '0772654e4449898dcb4a64c9f306fc84353b0278fcb123899034d5f84b70e39b', 'teacher': None, 'llm': None} 18 tensor([18, 72, 72])
+slow False {'simple': 2.69342, 'full': 2.6727, 'no_liquid': 2.67947, 'no_mask': 2.67324, 'no_skip': 2.67276, 'no_geometry': 2.67772, 'no_replay': 2.67276, 'no_teacher': 2.6727, 'add': 2.69366, 'diag': 2.67572, 'r4': 2.6497, 'r8': 2.66733, 'slow': 2.66575, 'mask_obs': 2.68941, 'frozen': 27.69877, 'mean': 2.00454, 'persist': 3.15514, 'masked': 2.72662}
+0.04406040022149682 2.5601476306134545

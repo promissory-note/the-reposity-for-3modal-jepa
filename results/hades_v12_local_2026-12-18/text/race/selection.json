@@ -1,0 +1,686 @@
+{
+  "meta": {
+    "ratios": [
+      0.2,
+      0.35,
+      0.6
+    ],
+    "source": "f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89",
+    "initial": 13786716,
+    "compressed": 11975516,
+    "mode": "text",
+    "manifest": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1",
+    "teacher": "33a741dde2a18a39b67ae7b5b666fec83960ba69ca7545d7d6ed9ff3fc961d24",
+    "llm": null,
+    "sha": "ee706b8010728b355a0a4423c9e8c14aa0ca0f84929506c264a066888cc30b9c",
+    "participants": {
+      "fit": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P06",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15"
+      ],
+      "search": [
+        "P19",
+        "P20",
+        "P21"
+      ],
+      "guard": [
+        "P26",
+        "P27",
+        "P28"
+      ],
+      "validation": [
+        "P07",
+        "P29",
+        "P30"
+      ]
+    },
+    "used": {
+      "fit": 259,
+      "search": 44,
+      "guard": 50,
+      "validation": 68
+    },
+    "no_context": 80
+  },
+  "plans": {
+    "simple": {
+      "bond": 0,
+      "liquid": false,
+      "residual": false,
+      "mask": 0.0,
+      "geometry": 0.0,
+      "recovery": 0.0,
+      "distill": 0.0,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "full": {
+      "bond": 2,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "no_liquid": {
+      "bond": 2,
+      "liquid": false,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "no_mask": {
+      "bond": 2,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.0,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "no_skip": {
+      "bond": 2,
+      "liquid": true,
+      "residual": false,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "no_geometry": {
+      "bond": 2,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.0,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "no_replay": {
+      "bond": 2,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.0,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "no_teacher": {
+      "bond": 2,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.0,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "add": {
+      "bond": 0,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "diag": {
+      "bond": 1,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "r4": {
+      "bond": 4,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "r8": {
+      "bond": 8,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": false
+    },
+    "slow": {
+      "bond": 4,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.25,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 0.5,
+      "lr": 0.0015,
+      "masked_observations": false
+    },
+    "mask_obs": {
+      "bond": 2,
+      "liquid": true,
+      "residual": true,
+      "mask": 0.5,
+      "geometry": 0.05,
+      "recovery": 0.35,
+      "distill": 0.25,
+      "rate": 1.0,
+      "lr": 0.003,
+      "masked_observations": true
+    }
+  },
+  "seed": 42,
+  "epochs": 8,
+  "circuits": {
+    "1": {
+      "edges": [
+        [
+          "ATV",
+          64
+        ]
+      ],
+      "weight": 9.0,
+      "site_ranks": [
+        64,
+        64,
+        64
+      ],
+      "products": 64
+    },
+    "2": {
+      "edges": [
+        [
+          "ATV",
+          16
+        ],
+        [
+          "AT",
+          2
+        ],
+        [
+          "TV",
+          2
+        ],
+        [
+          "AV",
+          2
+        ]
+      ],
+      "weight": 9.0,
+      "site_ranks": [
+        64,
+        64,
+        64
+      ],
+      "products": 128
+    },
+    "4": {
+      "edges": [
+        [
+          "ATV",
+          4
+        ],
+        [
+          "AT",
+          4
+        ],
+        [
+          "TV",
+          4
+        ],
+        [
+          "AV",
+          4
+        ]
+      ],
+      "weight": 9.0,
+      "site_ranks": [
+        64,
+        64,
+        64
+      ],
+      "products": 256
+    },
+    "8": {
+      "edges": [
+        [
+          "AT",
+          8
+        ],
+        [
+          "TV",
+          8
+        ],
+        [
+          "AV",
+          8
+        ]
+      ],
+      "weight": 9.0,
+      "site_ranks": [
+        64,
+        64,
+        64
+      ],
+      "products": 512
+    }
+  },
+  "controller_training_s": 21.66982554599963,
+  "training_scores": [
+    [
+      0.43709339775471656,
+      0.4149470523905042,
+      0.4394123296133152,
+      0.4211793486909146,
+      0.4340607855057506,
+      0.4177965674730124,
+      0.4149470523905042,
+      0.4308960913758147,
+      0.4434554145140746,
+      0.4222133707083461,
+      0.45126352726432245,
+      0.42821489161302373,
+      0.436081048753014,
+      0.4149728725303511
+    ],
+    [
+      0.42592223932825113,
+      0.4205481472663233,
+      0.4276694095164071,
+      0.4204325015814079,
+      0.4266621993462347,
+      0.41863168475169177,
+      0.4205481472663233,
+      0.4342568568173734,
+      0.42210569081809524,
+      0.4149584300520905,
+      0.4193271877770256,
+      0.4257951087742503,
+      0.42918195940843396,
+      0.4366261391056713
+    ]
+  ],
+  "live": {
+    "choices": {
+      "add": "simple",
+      "static": "full",
+      "greedy": "mask_obs",
+      "linear": "no_mask",
+      "liquid": "no_mask"
+    },
+    "seconds": 4.36292861399852,
+    "finished": [
+      "simple",
+      "no_mask"
+    ],
+    "regret": {
+      "add": 0.03019970613726025,
+      "static": 0.01911036166201263,
+      "greedy": 0.0,
+      "linear": 0.03253259940311898,
+      "liquid": 0.03253259940311898
+    },
+    "speedup": 2.3555323108031856
+  },
+  "search": {
+    "simple": {
+      "search": {
+        "teacher_cosine": -0.04679107666015625,
+        "mse": {
+          "text": 0.5585146397352219
+        },
+        "latent": 0.05094227194786072,
+        "score": 0.44224224759920466,
+        "people": {
+          "15": 0.38189793579231657,
+          "16": 0.5025865594060928
+        }
+      },
+      "replay_size": 0
+    },
+    "full": {
+      "search": {
+        "teacher_cosine": 0.24016326665878296,
+        "mse": {
+          "text": 0.5346638709306717
+        },
+        "latent": 0.06435910984873772,
+        "score": 0.43115290312395704,
+        "people": {
+          "15": 0.38356948276382946,
+          "16": 0.4787363234840846
+        }
+      },
+      "replay_size": 0
+    },
+    "no_liquid": {
+      "search": {
+        "teacher_cosine": 0.2408353090286255,
+        "mse": {
+          "text": 0.5428295433521271
+        },
+        "latent": 0.07641483284533024,
+        "score": 0.44327409885225877,
+        "people": {
+          "15": 0.3981910431777536,
+          "16": 0.488357154526764
+        }
+      },
+      "replay_size": 0
+    },
+    "no_mask": {
+      "search": {
+        "teacher_cosine": 0.24402785301208496,
+        "mse": {
+          "text": 0.5375882387161255
+        },
+        "latent": 0.08683918043971062,
+        "score": 0.4445751408650634,
+        "people": {
+          "15": 0.4099172175109261,
+          "16": 0.4792330642192007
+        }
+      },
+      "replay_size": 0
+    },
+    "no_skip": {
+      "search": {
+        "teacher_cosine": 0.23993390798568726,
+        "mse": {
+          "text": 0.5521210581064224
+        },
+        "latent": 0.05083542875945568,
+        "score": 0.43741784968114983,
+        "people": {
+          "15": 0.3776796533857163,
+          "16": 0.4971560459765833
+        }
+      },
+      "replay_size": 0
+    },
+    "no_geometry": {
+      "search": {
+        "teacher_cosine": 0.242678701877594,
+        "mse": {
+          "text": 0.5332863628864288
+        },
+        "latent": 0.047259170562028885,
+        "score": 0.421575018511097,
+        "people": {
+          "15": 0.36523539323436405,
+          "16": 0.47791464378783005
+        }
+      },
+      "replay_size": 1
+    },
+    "no_replay": {
+      "search": {
+        "teacher_cosine": 0.24016326665878296,
+        "mse": {
+          "text": 0.5346638709306717
+        },
+        "latent": 0.06435910984873772,
+        "score": 0.43115290312395704,
+        "people": {
+          "15": 0.38356948276382946,
+          "16": 0.4787363234840846
+        }
+      },
+      "replay_size": 0
+    },
+    "no_teacher": {
+      "search": {
+        "teacher_cosine": -0.0787285566329956,
+        "mse": {
+          "text": 0.5410760939121246
+        },
+        "latent": 0.06788340955972672,
+        "score": 0.4376999397305602,
+        "people": {
+          "15": 0.3902685008573378,
+          "16": 0.4851313786037826
+        }
+      },
+      "replay_size": 1
+    },
+    "add": {
+      "search": {
+        "teacher_cosine": 0.2371751070022583,
+        "mse": {
+          "text": 0.558481901884079
+        },
+        "latent": 0.06403300166130066,
+        "score": 0.4487631830325177,
+        "people": {
+          "15": 0.3967046208995981,
+          "16": 0.5008217451654373
+        }
+      },
+      "replay_size": 1
+    },
+    "diag": {
+      "search": {
+        "teacher_cosine": 0.23636656999588013,
+        "mse": {
+          "text": 0.5363701283931732
+        },
+        "latent": 0.06889496371150017,
+        "score": 0.4346940622479677,
+        "people": {
+          "15": 0.3888671395977843,
+          "16": 0.48052098489815104
+        }
+      },
+      "replay_size": 1
+    },
+    "r4": {
+      "search": {
+        "teacher_cosine": 0.254092812538147,
+        "mse": {
+          "text": 0.5276197195053101
+        },
+        "latent": 0.04699722304940224,
+        "score": 0.4172155194966947,
+        "people": {
+          "15": 0.35734710091701416,
+          "16": 0.4770839380763753
+        }
+      },
+      "replay_size": 0
+    },
+    "r8": {
+      "search": {
+        "teacher_cosine": 0.23339664936065674,
+        "mse": {
+          "text": 0.5520176887512207
+        },
+        "latent": 0.09093021228909492,
+        "score": 0.4573881058473469,
+        "people": {
+          "15": 0.4268315812326223,
+          "16": 0.4879446304620715
+        }
+      },
+      "replay_size": 0
+    },
+    "slow": {
+      "search": {
+        "teacher_cosine": 0.22179102897644043,
+        "mse": {
+          "text": 0.5519812256097794
+        },
+        "latent": 0.06016014702618122,
+        "score": 0.44197586393092114,
+        "people": {
+          "15": 0.38141475572786515,
+          "16": 0.5025369721339772
+        }
+      },
+      "replay_size": 0
+    },
+    "mask_obs": {
+      "search": {
+        "teacher_cosine": 0.24748200178146362,
+        "mse": {
+          "text": 0.5230567753314972
+        },
+        "latent": 0.04346112720668316,
+        "score": 0.4120425414619444,
+        "people": {
+          "15": 0.3530954097892517,
+          "16": 0.4709896731346371
+        }
+      },
+      "replay_size": 1
+    }
+  },
+  "full_seconds": 10.277019320001273,
+  "best": "mask_obs",
+  "guard": {
+    "candidate": {
+      "teacher_cosine": 0.2822563648223877,
+      "mse": {
+        "text": 0.49150361120700836
+      },
+      "latent": 0.1329868845641613,
+      "score": 0.4332600260688428,
+      "people": {
+        "17": 0.34208653200775585,
+        "19": 0.5244335201299297
+      }
+    },
+    "simple": {
+      "teacher_cosine": -0.03361678123474121,
+      "mse": {
+        "text": 0.506956085562706
+      },
+      "latent": 0.043228618800640106,
+      "score": 0.399911736707385,
+      "people": {
+        "17": 0.3242081523234352,
+        "19": 0.47561532109133475
+      }
+    },
+    "frozen": {
+      "mse": {
+        "text": 0.9233697056770325
+      },
+      "latent": 1.1322860717773438,
+      "score": 1.2551738889716986,
+      "people": {
+        "17": 1.1665711862107493,
+        "19": 1.3437765917326476
+      }
+    },
+    "mean": {
+      "mse": {
+        "text": 0.48842786252498627
+      },
+      "latent": 1.1322860717773438,
+      "score": 0.9306144547753804,
+      "people": {
+        "17": 0.8446277018192938,
+        "19": 1.016601207731467
+      }
+    },
+    "persist": {
+      "mse": {
+        "text": 1.5065383911132812
+      },
+      "latent": 1.1322860717773438,
+      "score": 1.6903421800115508,
+      "people": {
+        "17": 1.3147019583708939,
+        "19": 2.065982401652208
+      }
+    }
+  },
+  "decisions": {
+    "simple": {
+      "wins": 0,
+      "people": 2,
+      "no_modality_regression": true,
+      "accepted": false
+    },
+    "frozen": {
+      "wins": 2,
+      "people": 2,
+      "no_modality_regression": true,
+      "accepted": false
+    },
+    "mean": {
+      "wins": 2,
+      "people": 2,
+      "no_modality_regression": true,
+      "accepted": false
+    },
+    "persist": {
+      "wins": 2,
+      "people": 2,
+      "no_modality_regression": true,
+      "accepted": false
+    }
+  },
+  "eligible_for_trial": false,
+  "budget": {
+    "compressed": 11975516,
+    "reserved": 1770127,
+    "adapter": 80442,
+    "total": 13826085,
+    "limit": 13860828
+  }
+}

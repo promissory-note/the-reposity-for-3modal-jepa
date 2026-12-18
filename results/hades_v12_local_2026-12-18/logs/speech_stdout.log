@@ -1,0 +1,19 @@
+encoded 80
+encoded 160
+encoded 240
+encoded 320
+encoded 400
+{'ratios': [0.2, 0.35, 0.6], 'source': 'f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89', 'initial': 13786716, 'compressed': 11975516, 'mode': 'crema', 'manifest': None, 'teacher': None, 'llm': 'fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe'} 456 tensor([   0, 1824, 1824])
+meta 0 10.946900759998243
+meta 1 9.894959289002145
+no_teacher True {'simple': 0.26927, 'full': 0.30586, 'no_liquid': 0.29939, 'no_mask': 0.28737, 'no_skip': 0.2913, 'no_geometry': 0.30503, 'no_replay': 0.30564, 'no_teacher': 0.25966, 'add': 0.30605, 'diag': 0.31426, 'r4': 0.29703, 'r8': 0.2708, 'slow': 0.30084, 'mask_obs': 3.13141, 'frozen': 12.14594, 'mean': 3.27842, 'persist': 0.43972, 'masked': 28.46648}
+0.013633047958137468 0.3807265058960215
+{'wins': 4, 'people': 4, 'no_modality_regression': True, 'accepted': True} {'initial': 0.3182862345397745, 'without_replay': 0.3172123685919783, 'adaptive': 0.30717144580835387}
+True {'mean': (0.013633014226797968, None), 'original': (0.026005791150964797, 22.498296879515397), 'residual': (0.011390357336495072, 2.587491751515751), 'shift': (0.011457292217528448, 2.5874917517600853)}
+True {'mean': (0.013633014226797968, None), 'original': (0.026005791150964797, 22.498296879515397), 'residual': (0.012586100638145581, 9.092034931198576), 'shift': (0.012625211093109101, 9.092034931348412)}
+{'mean': 0.421875, 'audio': 0.4270833432674408, 'video': 0.21875, 'time': 0.4583333432674408} 13854885 0.21875
+{'normal': {'original': {'score': 0.25966360642227565, 'mse': {'audio': 0.01774711237521842, 'video': 6.049487308246171e-05}, 'latent': 0.02600579720456153}, 'protected': {'score': 0.25966361042236835, 'mse': {'audio': 0.017747112433426082, 'video': 6.049489786619233e-05}, 'latent': 0.02600579720456153}}, 'masked': {'original': {'score': 28.466476707069727, 'mse': {'audio': 0.01973691547755152, 'video': 0.21813622443005443}, 'latent': 0.02661107713356614}, 'protected': {'score': 0.28995355516416843, 'mse': {'audio': 0.019736915128305554, 'video': 8.234259394157561e-05}, 'latent': 0.02661107713356614}}}
+42 {'simple': 0.26927, 'no_teacher': 0.25966, 'no_liquid': 0.26127, 'no_mask': 0.25774, 'no_geometry': 0.26309, 'no_skip': 0.25755, 'add': 0.28291, 'no_replay': 0.26308, 'r8': 0.26962, 'full': 0.30586}
+45 {'simple': 0.27082, 'no_teacher': 0.26441, 'no_liquid': 0.26079, 'no_mask': 0.26351, 'no_geometry': 0.26042, 'no_skip': 0.26841, 'add': 0.28627, 'no_replay': 0.26628, 'r8': 0.26513, 'full': 0.26659}
+46 {'simple': 0.27547, 'no_teacher': 0.27074, 'no_liquid': 0.26581, 'no_mask': 0.26485, 'no_geometry': 0.2626, 'no_skip': 0.2612, 'add': 0.28157, 'no_replay': 0.27056, 'r8': 0.26032, 'full': 0.28136}
+Review runs/v12_20261218_1534/speech/race/selection.json and the controls before considering any replacement.

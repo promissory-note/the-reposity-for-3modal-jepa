@@ -1,0 +1,18 @@
+{"manifest": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1", "policy": "completed", "dim": 192, "teacher": "/home/promissory/Documents/tav-hades-v8/runs/hades_v9_pilot/qwen_data/qwen", "tokenizer": null, "max_tokens": null, "white": true, "tie": false, "ridge": 0.1, "history_events": 688, "classes": 198}
+encoded 80
+encoded 160
+encoded 240
+encoded 320
+encoded 400
+{'ratios': [0.2, 0.35, 0.6], 'source': 'f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89', 'initial': 13786716, 'compressed': 11975516, 'mode': 'media', 'manifest': 'b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1', 'teacher': '33a741dde2a18a39b67ae7b5b666fec83960ba69ca7545d7d6ed9ff3fc961d24', 'llm': None} 501 tensor([ 109, 2004, 2004])
+meta 0 22.089322775002074
+meta 1 19.632104657997843
+r8 False {'simple': 0.76905, 'full': 0.77408, 'no_liquid': 0.77501, 'no_mask': 0.77372, 'no_skip': 0.7721, 'no_geometry': 0.77205, 'no_replay': 0.77366, 'no_teacher': 0.76956, 'add': 0.77115, 'diag': 0.77404, 'r4': 0.769, 'r8': 0.76943, 'slow': 0.77865, 'mask_obs': 0.88476, 'frozen': 2.1726, 'mean': 1.1207, 'persist': 0.95023, 'masked': 1.5811}
+0.014368354342877865 0.9043715534003484
+{'wins': 2, 'people': 3, 'no_modality_regression': False, 'accepted': False} {'initial': 0.725313592221701, 'without_replay': 0.7355452878671095, 'adaptive': 0.79077264928618}
+True {'mean': (0.014368395321071148, None), 'original': (0.0181060703471303, 15.673653146511377), 'residual': (0.013442327889303366, 11.371660593706967), 'shift': (0.01377556100487709, 11.371660594954315)}
+True {'mean': (0.014368395321071148, None), 'original': (0.0181060703471303, 15.673653146511377), 'residual': (0.013428248775502047, 14.271007028463428), 'shift': (0.013836783356964588, 14.271007028924728)}
+42 {'simple': 0.76905, 'no_teacher': 0.76956, 'no_liquid': 0.76774, 'no_mask': 0.76725, 'no_geometry': 0.77364, 'no_skip': 0.77105, 'add': 0.76154, 'no_replay': 0.7725, 'r8': 0.76732, 'full': 0.77408}
+45 {'simple': 0.79024, 'no_teacher': 0.78447, 'no_liquid': 0.78581, 'no_mask': 0.78665, 'no_geometry': 0.78247, 'no_skip': 0.78652, 'add': 0.78193, 'no_replay': 0.77311, 'r8': 0.77916, 'full': 0.78027}
+46 {'simple': 0.78866, 'no_teacher': 0.77546, 'no_liquid': 0.78536, 'no_mask': 0.77618, 'no_geometry': 0.78273, 'no_skip': 0.77854, 'add': 0.7892, 'no_replay': 0.77497, 'r8': 0.77596, 'full': 0.77843}
+Review runs/v12_20261218_1534/media/race/selection.json and the controls before considering any replacement.
