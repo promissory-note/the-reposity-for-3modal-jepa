@@ -35,3 +35,5 @@ logs/
 !weights/hades_v11/*.pt
 
 !weights/hades_v12/*.pt
+
+!weights/hades_v13/*.pt

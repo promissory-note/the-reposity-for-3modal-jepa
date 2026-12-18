@@ -1,4 +1,10 @@
-# TAV-JEPA-C · HADES V12
+# TAV-JEPA-C · HADES V13
+
+[实验报告](reports/HADES_V13.md) · [交给 OpenCode 的任务](OPENCODE_V13.md) · [小型权重](weights/hades_v13) · [实测和复核](reports/v13)
+
+V13 增加短时语音识别、四步未来匹配、事件起止监督和科学问答比较器。16 位新演员的六选一短句识别从 74/192 提升到 115/192。中心化未来匹配有改善，常识迁移、文字塌缩与三模态互补仍待解决。原有默认权重保持不变。
+
+## TAV-JEPA-C · HADES V12
 
 [实验报告](reports/HADES_V12.md) · [交给 OpenCode 的任务](OPENCODE_V12.md) · [适配器与读出权重](weights/hades_v12) · [实测记录](reports/v12)
 
