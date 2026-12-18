@@ -1,0 +1,42 @@
+{
+  "world": "941fb1896037a05d026239fa249a1ddd3fba0d059239c176d76b6492d2a77f43",
+  "training_guard": {
+    "n": 952,
+    "before": 365,
+    "after": 450,
+    "nll_gain": 0.13963891565799713,
+    "se": 0.015239058993756771,
+    "correct_delta": 85,
+    "accepted": true
+  },
+  "domains": {
+    "arc": {
+      "n": 69,
+      "before": 20,
+      "after": 16,
+      "nll_gain": -0.10446136444807053,
+      "se": 0.058334216475486755,
+      "correct_delta": -4,
+      "accepted": false
+    },
+    "book": {
+      "n": 267,
+      "before": 98,
+      "after": 110,
+      "nll_gain": 0.03349442407488823,
+      "se": 0.02932736836373806,
+      "correct_delta": 12,
+      "accepted": true
+    },
+    "sciq": {
+      "n": 616,
+      "before": 247,
+      "after": 324,
+      "nll_gain": 0.2129887491464615,
+      "se": 0.01800139620900154,
+      "correct_delta": 77,
+      "accepted": true
+    }
+  },
+  "eligible_for_media_trial": false
+}
