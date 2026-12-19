@@ -1,0 +1,18 @@
+completed search 0.52183
+onsets search 0.52128
+slots search 0.52139
+loop search 0.52079
+r2 search 0.52259
+r8 search 0.52344
+single search 0.51932
+no_rank_loss search 0.52127
+no_dynamic search 0.52253
+r8 42 {'checks': {'enough_people': True, 'wins_majority': True, 'beats_chance': True, 'beats_completed': False, 'uses_history': True, 'both_sources': False}, 'wins': 2, 'semantic': False, 'delta': {'audio': False, 'video': False}} {'completed': 0.515157303876347, 'onsets': 0.5179635302888023, 'slots': 0.5181050482723448, 'loop': 0.5173281845119264, 'r2': 0.52055224776268, 'r8': 0.5173715005318323, 'single': 0.5149277216858335, 'no_rank_loss': 0.5179565035634571, 'no_dynamic': 0.5189090669155121}
+simple 0.4694066799382343
+one_step 0.4826651901940668
+sum 0.46501332026000314
+r2 0.4790994017417916
+r8 0.4618507098657776
+no_rank 0.43288567798184835
+one_step 46 {'latent': False, 'delta': {'audio': False, 'video': False}} 0.5358143268553485
+Results in $V14_RUN/v13/media. No automatic replacement.

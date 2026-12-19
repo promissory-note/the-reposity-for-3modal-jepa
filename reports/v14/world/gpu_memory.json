@@ -1,0 +1,37 @@
+{
+  "world_success": {
+    "steps": 640,
+    "micro_batches": 640,
+    "elapsed_seconds": 272.37783285300065,
+    "gpu_peak_allocated_gib": 5.5713,
+    "gpu_peak_reserved_gib": 5.7168,
+    "gpu_free_after_gib": 1.0989,
+    "optimizer": "AdamW8bit",
+    "batch_size": 1,
+    "gradient_accumulation_steps": 1
+  },
+  "failed_world_accum16": {
+    "note": "OOM at optimizer step 8; peak allocated ~6.886 GiB, reserved ~6.80 GiB, GPU free ~0.02 GiB",
+    "log": "reports/v14/memory_attempts/world_accum16_oom.log"
+  },
+  "probe_accum1": {
+    "steps": 3,
+    "micro_batches": 3,
+    "elapsed_seconds": 2.274160144000234,
+    "gpu_peak_allocated_gib": 5.5711,
+    "gpu_peak_reserved_gib": 5.7148,
+    "gpu_free_after_gib": 1.1014,
+    "optimizer": "AdamW8bit",
+    "log": "reports/v14/memory_attempts/probe_accum1/train.log"
+  },
+  "probe_noteacher_accum16": {
+    "steps": 2,
+    "micro_batches": 32,
+    "elapsed_seconds": 9.489439435999884,
+    "gpu_peak_allocated_gib": 6.7218,
+    "gpu_peak_reserved_gib": 6.7969,
+    "gpu_free_after_gib": 0.0194,
+    "optimizer": "AdamW8bit",
+    "log": "reports/v14/memory_attempts/probe_noteacher_accum16/train.log"
+  }
+}

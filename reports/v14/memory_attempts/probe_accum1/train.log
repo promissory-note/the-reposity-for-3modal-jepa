@@ -1,0 +1,4 @@
+step 1/3 epoch 1 elapsed 1.4s peak_alloc 5704.0 MiB nonfinite 0
+step 2/3 epoch 1 elapsed 1.7s peak_alloc 5704.8 MiB nonfinite 0
+step 3/3 epoch 1 elapsed 2.3s peak_alloc 5704.8 MiB nonfinite 0
+{"out": "$V14_PROBE_ACCUM1", "no_save": true, "online": 560344252, "target": 70256928, "steps": 3, "elapsed_seconds": 2.27, "peak_reserved_gib": 5.7148, "free_after_gib": 1.1014}

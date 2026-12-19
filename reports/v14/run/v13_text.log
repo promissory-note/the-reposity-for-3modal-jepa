@@ -1,0 +1,11 @@
+completed search 0.53048
+onsets search 0.52678
+slots search 0.52515
+loop search 0.60362
+r2 search 0.55881
+r8 search 0.57483
+single search 0.51542
+no_rank_loss search 0.52967
+no_dynamic search 0.55881
+loop 42 {'checks': {'enough_people': True, 'wins_majority': False, 'beats_chance': True, 'beats_completed': False, 'uses_history': True, 'both_sources': False}, 'wins': 0, 'semantic': False, 'delta': {}} {'completed': 0.5165358202324973, 'onsets': 0.5138535847266515, 'slots': 0.5144452866580751, 'loop': 0.45796127286222243, 'r2': 0.45685127046373153, 'r8': 0.46041758192910087, 'single': 0.4834842284520467, 'no_rank_loss': 0.5125036189953486, 'no_dynamic': 0.45685127046373153}
+Results in $V14_RUN/v13/text. No automatic replacement.

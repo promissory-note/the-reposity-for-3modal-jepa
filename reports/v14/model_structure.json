@@ -1,0 +1,402 @@
+{
+  "architecture": {
+    "d_model": 1024,
+    "d_shared": 1024,
+    "d_private": 512,
+    "attention_heads": 16,
+    "dim_feedforward": 2128,
+    "predictor_layers": 9,
+    "fusion_layers": 2,
+    "fusion_queries": 12,
+    "video_encoder_layers": 2,
+    "audio_encoder_layers": 2,
+    "text_encoder_layers": 2,
+    "time_encoding_bands": 512
+  },
+  "parameters": {
+    "online": 560344252,
+    "target_ema": 70256928,
+    "all_model_parameters": 630601180,
+    "total_online_plus_target": 630601180,
+    "unassigned_top_level": 0
+  },
+  "top_level_modules": [
+    {
+      "name": "encoders",
+      "parameters": 61581600,
+      "online_parameters": 61581600,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 9.7655,
+      "children": [
+        {
+          "name": "text",
+          "parameters": 25539744,
+          "online_parameters": 25539744,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "audio",
+          "parameters": 18536544,
+          "online_parameters": 18536544,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "video",
+          "parameters": 17505312,
+          "online_parameters": 17505312,
+          "target_or_frozen_parameters": 0
+        }
+      ]
+    },
+    {
+      "name": "projections",
+      "parameters": 8675328,
+      "online_parameters": 8675328,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 1.3757,
+      "children": [
+        {
+          "name": "text",
+          "parameters": 2891776,
+          "online_parameters": 2891776,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "audio",
+          "parameters": 2891776,
+          "online_parameters": 2891776,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "video",
+          "parameters": 2891776,
+          "online_parameters": 2891776,
+          "target_or_frozen_parameters": 0
+        }
+      ]
+    },
+    {
+      "name": "fusion",
+      "parameters": 25545888,
+      "online_parameters": 25545888,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 4.051,
+      "children": [
+        {
+          "name": "modality_embedding",
+          "parameters": 3072,
+          "online_parameters": 3072,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "decoder",
+          "parameters": 25528480,
+          "online_parameters": 25528480,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "output_norm",
+          "parameters": 2048,
+          "online_parameters": 2048,
+          "target_or_frozen_parameters": 0
+        }
+      ]
+    },
+    {
+      "name": "shared_predictor",
+      "parameters": 115933904,
+      "online_parameters": 115933904,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 18.3847,
+      "children": [
+        {
+          "name": "decoder",
+          "parameters": 114878160,
+          "online_parameters": 114878160,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "output_head",
+          "parameters": 1049600,
+          "online_parameters": 1049600,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "output_norm",
+          "parameters": 2048,
+          "online_parameters": 2048,
+          "target_or_frozen_parameters": 0
+        }
+      ]
+    },
+    {
+      "name": "private_predictors",
+      "parameters": 347800176,
+      "online_parameters": 347800176,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 55.1537,
+      "children": [
+        {
+          "name": "text",
+          "parameters": 115933392,
+          "online_parameters": 115933392,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "audio",
+          "parameters": 115933392,
+          "online_parameters": 115933392,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "video",
+          "parameters": 115933392,
+          "online_parameters": 115933392,
+          "target_or_frozen_parameters": 0
+        }
+      ]
+    },
+    {
+      "name": "target_encoder",
+      "parameters": 70256928,
+      "online_parameters": 0,
+      "target_or_frozen_parameters": 70256928,
+      "percent_of_total": 11.1413,
+      "children": [
+        {
+          "name": "encoders",
+          "parameters": 61581600,
+          "online_parameters": 0,
+          "target_or_frozen_parameters": 61581600
+        },
+        {
+          "name": "projections",
+          "parameters": 8675328,
+          "online_parameters": 0,
+          "target_or_frozen_parameters": 8675328
+        }
+      ]
+    },
+    {
+      "name": "criterion",
+      "parameters": 0,
+      "online_parameters": 0,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 0.0
+    },
+    {
+      "name": "observations",
+      "parameters": 61500,
+      "online_parameters": 61500,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 0.0098,
+      "children": [
+        {
+          "name": "audio",
+          "parameters": 16400,
+          "online_parameters": 16400,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "text",
+          "parameters": 32800,
+          "online_parameters": 32800,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "video",
+          "parameters": 12300,
+          "online_parameters": 12300,
+          "target_or_frozen_parameters": 0
+        }
+      ]
+    },
+    {
+      "name": "semantic",
+      "parameters": 491904,
+      "online_parameters": 491904,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 0.078,
+      "children": [
+        {
+          "name": "future",
+          "parameters": 295104,
+          "online_parameters": 295104,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "past",
+          "parameters": 196800,
+          "online_parameters": 196800,
+          "target_or_frozen_parameters": 0
+        }
+      ]
+    },
+    {
+      "name": "tensor_reader",
+      "parameters": 253952,
+      "online_parameters": 253952,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 0.0403,
+      "children": [
+        {
+          "name": "factors",
+          "parameters": 196608,
+          "online_parameters": 196608,
+          "target_or_frozen_parameters": 0
+        },
+        {
+          "name": "output",
+          "parameters": 57344,
+          "online_parameters": 57344,
+          "target_or_frozen_parameters": 0
+        }
+      ]
+    }
+  ],
+  "encoders": {
+    "text": {
+      "parameters": 25539744,
+      "online_parameters": 25539744
+    },
+    "audio": {
+      "parameters": 18536544,
+      "online_parameters": 18536544
+    },
+    "video": {
+      "parameters": 17505312,
+      "online_parameters": 17505312
+    }
+  },
+  "projections": {
+    "text": {
+      "parameters": 2891776,
+      "online_parameters": 2891776
+    },
+    "audio": {
+      "parameters": 2891776,
+      "online_parameters": 2891776
+    },
+    "video": {
+      "parameters": 2891776,
+      "online_parameters": 2891776
+    }
+  },
+  "recovery_adapter": {
+    "arch": {
+      "d_shared": 1024,
+      "d_private": 512,
+      "d_model": 1024,
+      "hidden": 64,
+      "teacher_dim": 192
+    },
+    "state_dict_scalars": 247674,
+    "modules": {
+      "shared": {
+        "parameters": 65536,
+        "state_dict_scalars": 65536
+      },
+      "unique": {
+        "parameters": 32768,
+        "state_dict_scalars": 32768
+      },
+      "mix": {
+        "parameters": 65,
+        "state_dict_scalars": 65
+      },
+      "clock": {
+        "parameters": 16512,
+        "state_dict_scalars": 16512
+      },
+      "transition": {
+        "parameters": 8256,
+        "state_dict_scalars": 8256
+      },
+      "lift": {
+        "parameters": 65536,
+        "state_dict_scalars": 65536
+      },
+      "private": {
+        "parameters": 32768,
+        "state_dict_scalars": 32768
+      },
+      "teacher": {
+        "parameters": 12480,
+        "state_dict_scalars": 12480
+      },
+      "read": {
+        "parameters": 3900,
+        "state_dict_scalars": 3900
+      },
+      "gate": {
+        "parameters": 65,
+        "state_dict_scalars": 65
+      },
+      "persistence": {
+        "parameters": 195,
+        "state_dict_scalars": 195
+      },
+      "risk": {
+        "parameters": 65,
+        "state_dict_scalars": 65
+      }
+    }
+  },
+  "v13_heads": {
+    "transitional_event_dims": 96,
+    "event_reader_hidden": 64,
+    "future_center_dim": 1024,
+    "prefix_head_d_shared": 1024,
+    "prefix_head_tokens": 64
+  },
+  "release_weights": {
+    "balanced.pt": {
+      "bytes": 109637,
+      "tensor_scalars": 26664,
+      "sha256": "ea9c84dbb40eb17830275320ac8f078a8758cc463f3e1f182d9304e324df0d9a"
+    },
+    "error.pt": {
+      "bytes": 59909,
+      "tensor_scalars": 14364,
+      "sha256": "315ccf6a258d0070d0c2738692bd30c1426027136184e423e99d959e2b56ec1d"
+    },
+    "future.pt": {
+      "bytes": 413341,
+      "tensor_scalars": 102012,
+      "sha256": "764e4de1ee33ac991f57e6cef5e19f0c80acbc39a3432237a15afab8d7851b56"
+    },
+    "linear.pt": {
+      "bytes": 78498,
+      "tensor_scalars": 19200,
+      "sha256": "1ac119fe49170d7bdff68347d2b02e1cc153d8c3c24e9792b1df303165c59e8c"
+    },
+    "phonetic.pt": {
+      "bytes": 122675,
+      "tensor_scalars": 28454,
+      "sha256": "40fee6f584be1337a92a639c225f686e986d4b4f94b9cb4661033cf0e86ae90a"
+    },
+    "speech.pt": {
+      "bytes": 1005365,
+      "tensor_scalars": 247674,
+      "sha256": "a1239cdf5baaac6726e25642fcd5da5b68e19ee4dacd641e98a37564b43dbfbe"
+    },
+    "temporal.pt": {
+      "bytes": 591536,
+      "tensor_scalars": 147456,
+      "sha256": "3b7f8ec7bcb106b663106865f8b4e4cc1e2bfc1b541b0a7f7095bbff972e8017"
+    }
+  },
+  "budget_accounting": {
+    "V14_budget_limit": 563344252,
+    "V11_reserve": 1770127,
+    "recovery_adapter_state_dict": 247674,
+    "world_online_parameters": 560344252,
+    "world_target_ema_parameters": 70256928,
+    "media_events_total": 562389313,
+    "text_events_total": 562389313,
+    "media_future_total": 562464065,
+    "speech_future_total": 562465217,
+    "speech_linear_total": 562382405,
+    "speech_phonetic_total": 562391659
+  }
+}

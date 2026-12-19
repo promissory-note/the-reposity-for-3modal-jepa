@@ -1,0 +1,3 @@
+meta 0 77.52461013599986
+meta 1 75.748416464
+no_teacher False {'simple': 0.76685, 'full': 0.76558, 'no_liquid': 0.76587, 'no_mask': 0.76657, 'no_skip': 0.76564, 'no_geometry': 0.76672, 'no_replay': 0.76562, 'no_teacher': 0.76732, 'add': 0.77044, 'diag': 0.76539, 'r4': 0.76267, 'r8': 0.7676, 'slow': 0.77363, 'mask_obs': 0.93461, 'frozen': 1.2122, 'mean': 1.09771, 'persist': 0.92724, 'masked': 1.61783}

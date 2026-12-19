@@ -1,0 +1,226 @@
+{
+  "steps": 2,
+  "micro_batches": 32,
+  "epochs_seen": 1,
+  "seed": 42,
+  "online_parameters": 560344252,
+  "target_parameters": 70256928,
+  "optimizer": "AdamW8bit",
+  "teacher": null,
+  "teacher_sha": null,
+  "optimizer_module": "bitsandbytes.optim.adamw",
+  "torch": "2.13.0+cu132",
+  "device": "cuda",
+  "manifest": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1",
+  "tokenizer": "ca55c2bda4c46aca8ccc66474f2a046673376ae8ab2b95edc8dfd8b1306cf41e",
+  "elapsed_seconds": 9.489439435999884,
+  "train_seconds": 9.489439435999884,
+  "steps_log": [
+    {
+      "step": 1,
+      "epoch": 1,
+      "micro_batches": 16,
+      "elapsed_s": 6.816139092000412,
+      "step_s_per_optimizer": 6.816139092000412,
+      "gpu_peak_allocated_mib": 5929.578125,
+      "loss_nonfinite": 0
+    },
+    {
+      "step": 2,
+      "epoch": 1,
+      "micro_batches": 32,
+      "elapsed_s": 9.489400303000366,
+      "step_s_per_optimizer": 4.744700151500183,
+      "gpu_peak_allocated_mib": 6883.0986328125,
+      "loss_nonfinite": 0
+    }
+  ],
+  "loss_nonfinite_micro_batches": 0,
+  "skipped_optimizer_steps": 0,
+  "gpu_peak_allocated_bytes": 7217452032,
+  "gpu_peak_reserved_bytes": 7298088960,
+  "gpu_peak_allocated_gib": 6.7218,
+  "gpu_peak_reserved_gib": 6.7969,
+  "gpu_free_after_gib": 0.0194,
+  "validation": null,
+  "config": {
+    "project": {
+      "name": "TAV-JEPA-C-HADES-V14",
+      "version": "0.14",
+      "seed": 42
+    },
+    "runtime": {
+      "device": "cuda",
+      "mixed_precision": true,
+      "prefer_bf16": true,
+      "gradient_checkpointing": true,
+      "num_workers": 0,
+      "pin_memory": false,
+      "resume": true,
+      "save_every_epoch": true
+    },
+    "data": {
+      "window_semantics": "half_open",
+      "context_seconds": 4.0,
+      "future_seconds": 1.0,
+      "future_bin_seconds": 0.25,
+      "video_fps": 4,
+      "video_width": 160,
+      "video_height": 160,
+      "audio_sample_rate": 16000,
+      "audio_channels": 1,
+      "mel_bins": 80,
+      "n_fft": 400,
+      "win_length": 400,
+      "hop_length": 320,
+      "max_text_tokens": 96,
+      "vocab_size": 8192,
+      "processing": {
+        "video_backend": "pyav",
+        "audio_backend": "pyav",
+        "audio_mel_backend": "torchaudio",
+        "video_resize_interpolation": "area",
+        "context_frame_policy": "earliest_in_bin",
+        "future_frame_policy": "earliest_in_bin",
+        "min_audio_coverage": 0.9,
+        "min_video_coverage": 1.0,
+        "log_mel_eps": 1e-06,
+        "seek_preroll_seconds": 1.0,
+        "video_cache": "data/processed/cache/stage26_video_windows.pt"
+      },
+      "manifest": {
+        "strict_timing": true,
+        "duration_tolerance": 0.001,
+        "future_bins": 4
+      },
+      "license_guard": {
+        "require_training_eligible": true
+      },
+      "annotation_policy": "completed"
+    },
+    "model": {
+      "d_model": 1024,
+      "d_shared": 1024,
+      "d_private": 512,
+      "attention_heads": 16,
+      "dim_feedforward": 2128,
+      "dropout": 0.1,
+      "text_type_count": 9,
+      "language_count": 8,
+      "text_pad_token_id": 0,
+      "audio_cnn_channels": [
+        32,
+        64,
+        128
+      ],
+      "video_cnn_channels": [
+        32,
+        64,
+        128
+      ],
+      "text_encoder_layers": 2,
+      "audio_encoder_layers": 2,
+      "video_encoder_layers": 2,
+      "video_position_encoding": "continuous",
+      "video_position_scale": 1.0,
+      "video_spatial_pool": "avg",
+      "video_spatial_tokens": 1,
+      "video_input_mode": "rgb",
+      "video_diff_lags": [
+        1
+      ],
+      "video_target_position_encoding": "none",
+      "fusion_layers": 2,
+      "fusion_queries": 12,
+      "predictor_layers": 9,
+      "future_queries": 4,
+      "shared_predictor_mode": "unified",
+      "shared_predictor_loops": 1,
+      "target_fusion_mode": "fixed",
+      "target_fusion_temperature": 1.0,
+      "target_fusion_prior": false,
+      "residual_target": false,
+      "context_action_condition": false,
+      "context_action_mode": "token",
+      "context_action_dropout": 0.0,
+      "action_verb_vocab": 128,
+      "action_noun_vocab": 512,
+      "max_action_tokens": 8,
+      "future_spatial_tokens": 1,
+      "alignment_bins": 4,
+      "time_encoding_bands": 512,
+      "variance_target": 1.0,
+      "varcov_variance_weight": 1.0,
+      "varcov_covariance_weight": 0.04,
+      "caption_decoder_layers": 2,
+      "caption_max_tokens": 32,
+      "caption_label_smoothing": 0.0,
+      "online_parameter_budget_m": 563,
+      "time_memory": "off",
+      "unified_fusion_weights": {
+        "text": 0.2,
+        "audio": 0.2,
+        "video": 0.6
+      },
+      "video_bin_centers": true
+    },
+    "training": {
+      "batch_size": 1,
+      "gradient_accumulation_steps": 16,
+      "optimizer": "AdamW8bit",
+      "learning_rate": 0.0003,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "gradient_clip_norm": 1.0,
+      "ema_decay": 0.996,
+      "epochs": 30,
+      "max_steps": 7500
+    },
+    "loss": {
+      "shared": 1.0,
+      "private": 0.5,
+      "alignment": 0.05,
+      "varcov": 1.0,
+      "orthogonality": 0.01,
+      "caption": 0.0,
+      "centered": 1.0,
+      "centered_momentum": 0.9,
+      "modality_weights": {
+        "text": 1.0,
+        "audio": 1.0,
+        "video": 5.0
+      },
+      "unified": 1.0,
+      "observation": 0.5,
+      "cross": 0.0
+    },
+    "conversation": {
+      "max_messages": 12,
+      "max_characters": 12000
+    },
+    "paths": {
+      "raw_dir": "data/raw",
+      "processed_dir": "data/processed",
+      "cache_dir": "data/processed/cache",
+      "stage1_manifest": "data/processed/stage1_synthetic.jsonl",
+      "real_manifest": "data/processed/stage1_real.jsonl",
+      "real_three_modality_manifest": "data/processed/stage1_real_three_modality.jsonl",
+      "tokenizer_model": "data/processed/stage17_epic_tokenizer.model"
+    },
+    "hades": {
+      "horizon_center": true,
+      "horizon_warmup": 16,
+      "horizon_momentum": 0.98,
+      "semantic_past": 0.05,
+      "semantic_future": 0.05,
+      "tensor_reader": {
+        "rank": 8,
+        "order": 3,
+        "bits": 3,
+        "additive": false
+      },
+      "teacher_dim": 192
+    }
+  },
+  "checkpoint_policy": "weights-only final model.pt; optimizer states not written to disk"
+}

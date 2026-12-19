@@ -1,0 +1,223 @@
+{
+  "choice": "raw_jitter",
+  "adapter_sha": "a1239cdf5baaac6726e25642fcd5da5b68e19ee4dacd641e98a37564b43dbfbe",
+  "old_sha": "3b7f8ec7bcb106b663106865f8b4e4cc1e2bfc1b541b0a7f7095bbff972e8017",
+  "budget": 562382405,
+  "cache": "ef1689de57bc34efecdfc1e4d6630a0a666392ecb791ba5031a8230aa3c38546",
+  "search": {
+    "audio": {
+      "mode": "audio",
+      "jitter": false,
+      "ridge": 0.001,
+      "risk": 0.11692096292972565,
+      "metric": {
+        "correct": 22,
+        "n": 48,
+        "accuracy": 0.4583333432674408,
+        "actors": [
+          0.5,
+          0.4166666567325592,
+          0.5,
+          0.4166666567325592
+        ]
+      }
+    },
+    "video": {
+      "mode": "video",
+      "jitter": false,
+      "ridge": 0.001,
+      "risk": 0.13444633781909943,
+      "metric": {
+        "correct": 11,
+        "n": 48,
+        "accuracy": 0.2291666716337204,
+        "actors": [
+          0.1666666716337204,
+          0.1666666716337204,
+          0.3333333432674408,
+          0.25
+        ]
+      }
+    },
+    "time": {
+      "mode": "time",
+      "jitter": false,
+      "ridge": 0.001,
+      "risk": 0.11396756768226624,
+      "metric": {
+        "correct": 23,
+        "n": 48,
+        "accuracy": 0.4791666567325592,
+        "actors": [
+          0.5,
+          0.5,
+          0.5,
+          0.4166666567325592
+        ]
+      }
+    },
+    "raw": {
+      "mode": "raw",
+      "jitter": false,
+      "ridge": 0.1,
+      "risk": 0.11040876805782318,
+      "metric": {
+        "correct": 30,
+        "n": 48,
+        "accuracy": 0.625,
+        "actors": [
+          0.75,
+          0.5833333134651184,
+          0.5833333134651184,
+          0.5833333134651184
+        ]
+      }
+    },
+    "raw_jitter": {
+      "mode": "raw",
+      "jitter": true,
+      "ridge": 0.1,
+      "risk": 0.10776908695697784,
+      "metric": {
+        "correct": 27,
+        "n": 48,
+        "accuracy": 0.5625,
+        "actors": [
+          0.6666666865348816,
+          0.5833333134651184,
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "mel": {
+      "mode": "mel",
+      "jitter": false,
+      "ridge": 1.0,
+      "risk": 0.12779882550239563,
+      "metric": {
+        "correct": 18,
+        "n": 48,
+        "accuracy": 0.375,
+        "actors": [
+          0.5,
+          0.3333333432674408,
+          0.4166666567325592,
+          0.25
+        ]
+      }
+    },
+    "mel_jitter": {
+      "mode": "mel",
+      "jitter": true,
+      "ridge": 1.0,
+      "risk": 0.1272660344839096,
+      "metric": {
+        "correct": 18,
+        "n": 48,
+        "accuracy": 0.375,
+        "actors": [
+          0.5,
+          0.4166666567325592,
+          0.3333333432674408,
+          0.25
+        ]
+      }
+    },
+    "audio_mel": {
+      "mode": "audio_mel",
+      "jitter": false,
+      "ridge": 1.0,
+      "risk": 0.12777352333068848,
+      "metric": {
+        "correct": 18,
+        "n": 48,
+        "accuracy": 0.375,
+        "actors": [
+          0.5,
+          0.3333333432674408,
+          0.4166666567325592,
+          0.25
+        ]
+      }
+    },
+    "audio_mel_jitter": {
+      "mode": "audio_mel",
+      "jitter": true,
+      "ridge": 1.0,
+      "risk": 0.12549015879631042,
+      "metric": {
+        "correct": 19,
+        "n": 48,
+        "accuracy": 0.3958333432674408,
+        "actors": [
+          0.5,
+          0.3333333432674408,
+          0.4166666567325592,
+          0.3333333432674408
+        ]
+      }
+    },
+    "fusion": {
+      "mode": "fusion",
+      "jitter": false,
+      "ridge": 1.0,
+      "risk": 0.12788265943527222,
+      "metric": {
+        "correct": 17,
+        "n": 48,
+        "accuracy": 0.3541666567325592,
+        "actors": [
+          0.5,
+          0.3333333432674408,
+          0.4166666567325592,
+          0.1666666716337204
+        ]
+      }
+    },
+    "fusion_jitter": {
+      "mode": "fusion",
+      "jitter": true,
+      "ridge": 1.0,
+      "risk": 0.12529264390468597,
+      "metric": {
+        "correct": 20,
+        "n": 48,
+        "accuracy": 0.4166666567325592,
+        "actors": [
+          0.5,
+          0.3333333432674408,
+          0.5,
+          0.3333333432674408
+        ]
+      }
+    }
+  },
+  "guard": {
+    "V12": {
+      "correct": 18,
+      "n": 48,
+      "accuracy": 0.375,
+      "actors": [
+        0.5,
+        0.3333333432674408,
+        0.25,
+        0.4166666567325592
+      ]
+    },
+    "raw_jitter": {
+      "correct": 25,
+      "n": 48,
+      "accuracy": 0.5208333134651184,
+      "actors": [
+        0.5833333134651184,
+        0.4166666567325592,
+        0.5,
+        0.5833333134651184
+      ]
+    }
+  },
+  "wins": 4,
+  "accepted": true,
+  "sha": "1ac119fe49170d7bdff68347d2b02e1cc153d8c3c24e9792b1df303165c59e8c"
+}

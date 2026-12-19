@@ -1,0 +1,16 @@
+simple 0.5378633909755283
+one_step 0.5994782016012403
+sum 0.5961930288208855
+r2 0.5953513111008538
+r8 0.6020007917616103
+no_rank 0.5198229948679607
+r8 45 {'latent': True, 'delta': {'audio': False, 'video': True}} 0.6229166666666668
+raw_jitter True 562382405 {'audio': 83, 'video': 49, 'time': 75, 'raw': 87, 'raw_jitter': 90, 'mel': 68, 'mel_jitter': 72, 'audio_mel': 67, 'audio_mel_jitter': 73, 'fusion': 67, 'fusion_jitter': 73, 'V12': 77}
+audio42 33
+fusion42 34
+audio45 32
+fusion45 34
+audio46 33
+fusion46 32
+fusion42 True 562391659 {'audio42': 123, 'fusion42': 121, 'audio45': 122, 'fusion45': 118, 'audio46': 121, 'fusion46': 123, 'V12': 77}
+Results in $V14_RUN/v13/speech. No automatic replacement.
