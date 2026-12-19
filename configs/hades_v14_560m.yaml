@@ -1,0 +1,39 @@
+# HADES V14: expanded online backbone following the V13 frozen-world reader design.
+project:
+  name: TAV-JEPA-C-HADES-V14
+  version: "0.14"
+
+model:
+  d_model: 1024
+  d_shared: 1024
+  d_private: 512
+  attention_heads: 16
+  dim_feedforward: 2128
+  predictor_layers: 9
+  fusion_layers: 2
+  fusion_queries: 12
+  video_encoder_layers: 2
+  audio_encoder_layers: 2
+  text_encoder_layers: 2
+  time_encoding_bands: 512
+  online_parameter_budget_m: 563
+
+training:
+  optimizer: AdamW8bit
+  batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  ema_decay: 0.996
+  epochs: 30
+  max_steps: 7500
+
+runtime:
+  gradient_checkpointing: true
+  mixed_precision: true
+  prefer_bf16: true
+  num_workers: 0
+  pin_memory: false
+
+hades:
+  teacher_dim: 192

@@ -26,7 +26,7 @@ def fit_calibration(net, train, search):
     mu = (y * mask[..., None]).sum(0) / mask.sum(0).clamp_min(1)[:, None]
     mu = torch.where(mask.any(0)[:, None], mu, y[mask].mean(0))
     cal = {
-        "past": anchors(train["x"], train["available"]).mean(0),
+        "past": anchors(train["x"], train["available"], net.d_shared).mean(0),
         "prediction": predict(net, train)["z"].mean(0),
         "target": mu,
     }

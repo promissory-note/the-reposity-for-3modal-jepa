@@ -65,6 +65,7 @@ def main():
     )
     p.add_argument("--adapter", type=Path, default=Path("weights/hades_v12/speech.pt"))
     p.add_argument("--download", action="store_true")
+    p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     p.add_argument(
         "--checksums", type=Path, default=Path("reports/v13/holdout_sha.json")
     )
@@ -77,14 +78,18 @@ def main():
             json.dump(sha, f, indent=2)
             f.write("\n")
     print(len(sha), "verified", flush=True)
-    net, head = load_pair(a.world, a.adapter)
+    net, head = load_pair(a.world, a.adapter, a.device)
     rows = list(clips())
     tensors = []
     for start in range(0, len(rows), 8):
         batch = rows[start : start + 8]
-        past = av_window([a.dir / f for f, _, _ in batch], 0.0, 0.8, "cpu")
+        past = av_window([a.dir / f for f, _, _ in batch], 0.0, 0.8, a.device)
         o = recover(net, head, past)
-        tensors.append((o["context_features"], o["available"], past["audio"]["mel"]))
+        tensors.append((
+            o["context_features"].float().cpu(),
+            o["available"].cpu(),
+            past["audio"]["mel"].float().cpu(),
+        ))
     keys = ("x", "available", "mel")
     d = {
         k: torch.cat(items)

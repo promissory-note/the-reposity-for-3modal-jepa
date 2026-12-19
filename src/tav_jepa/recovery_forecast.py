@@ -4,7 +4,7 @@ import torch
 from torch.nn import functional as F
 
 from .forecast import load_world
-from .models.exchange import compress_private
+from .models.exchange import optional_compress_private
 from .models.recovery import (
     LIMIT,
     MODES,
@@ -20,7 +20,8 @@ from .training.checkpoint import file_sha256
 
 
 def restore_adapter(bundle, device="cpu"):
-    model = Recovery(Plan(**bundle["plan"]))
+    arch = bundle.get("arch") or bundle.get("meta", {}).get("arch")
+    model = Recovery(Plan(**bundle["plan"]), arch=arch)
     model.load_state_dict(bundle["state"], strict=True)
     if not all(torch.isfinite(v).all() for v in model.state_dict().values()):
         raise ValueError("invalid adapter tensors")
@@ -32,14 +33,16 @@ def load_pair(world_path, adapter_path, device="cpu"):
     world = load_world(world_path)
     if world.checkpoint_hash != bundle["meta"]["source"]:
         raise ValueError("wrong V9 weights")
-    original, compressed = compress_private(world)
+    original, compressed, applied = optional_compress_private(world)
     if (original, compressed) != (
         bundle["meta"]["initial"],
         bundle["meta"]["compressed"],
     ):
         raise ValueError("budget mismatch")
+    if bundle["meta"].get("compression") not in (None, "v9_exchange" if applied else "none"):
+        raise ValueError("compression mismatch")
     model = restore_adapter(bundle, device)
-    count(model, compressed)
+    count(model, compressed, limit=bundle["meta"].get("budget_limit", LIMIT))
     return world.to(device).eval(), model
 
 
@@ -50,15 +53,18 @@ def load_calibration(path, adapter_path, device="cpu", extra_items=0):
         adapter_path
     ):
         raise ValueError("unapproved or mismatched calibration")
+    b = torch.load(adapter_path, weights_only=True, map_location="cpu")
+    arch = b.get("arch") or b.get("meta", {}).get("arch")
+    d_model = int((arch or {}).get("d_model", 192))
     cal = bundle["cal"]
     shapes = {
-        "past": (6, 192),
-        "prediction": (4, 192),
-        "target": (4, 192),
+        "past": (6, d_model),
+        "prediction": (4, d_model),
+        "target": (4, d_model),
         "gain": (4, 7),
     }
     if "axes" in cal:
-        shapes.update(axes=(192, 12), attenuation=(12,))
+        shapes.update(axes=(d_model, 12), attenuation=(12,))
     if set(cal) != set(shapes) or any(
         cal[k].shape != shape
         or cal[k].dtype != torch.float32
@@ -66,15 +72,17 @@ def load_calibration(path, adapter_path, device="cpu", extra_items=0):
         for k, shape in shapes.items()
     ):
         raise ValueError("invalid calibration")
-    b = torch.load(adapter_path, weights_only=True, map_location="cpu")
-    n = count(restore_adapter(b), b["meta"]["compressed"])["total"]
+    limit = int(b["meta"].get("budget_limit", LIMIT))
+    n = count(
+        restore_adapter(b), b["meta"]["compressed"], limit=limit
+    )["total"]
     if (
         extra_items < 0
         or n
         + extra_items
         + sum(t.numel() for t in cal.values())
         + (b["proto"].numel() if b.get("proto") is not None else 0)
-        > LIMIT
+        > limit
     ):
         raise ValueError("calibration exceeds budget")
     return {k: v.to(device) for k, v in cal.items()}
@@ -93,7 +101,7 @@ def recover(world, model, context, calibration=None, *, protect_history=False):
     private = {}
     for j, k in enumerate(MODES):
         p = F.normalize(base.private[k].half().float(), dim=-1)
-        private[k] = F.normalize(p + r["p_delta"][:, :, j] / 96**0.5, dim=-1)
+        private[k] = F.normalize(p + r["p_delta"][:, :, j] / model.d_private**0.5, dim=-1)
     result = {
         "context_features": x.half(),
         "available": available,

@@ -87,9 +87,9 @@ def dataset(cache, adapter, manifest):
     return splits, meta, net, proto.numel() if proto is not None else 0
 
 
-def train(d, circuit, seed):
+def train(d, circuit, seed, arch=None):
     torch.manual_seed(seed)
-    net = FutureReader(circuit)
+    net = FutureReader(circuit, arch=arch)
     opt = torch.optim.AdamW(net.parameters(), lr=0.003, weight_decay=0.01)
     net.center.copy_(d["y"].mean(0))
     calibrate(net, d)
@@ -244,8 +244,9 @@ def main():
     }
     candidates = {}
     dev = {}
+    arch = meta.get("arch")
     for name, plan in plans.items():
-        candidates[name] = {i: train(fit, plan, i) for i in [42, 45, 46]}
+        candidates[name] = {i: train(fit, plan, i, arch=arch) for i in [42, 45, 46]}
         dev[name] = {
             i: evaluate(n, d["search"], fit) for i, n in candidates[name].items()
         }
@@ -253,8 +254,9 @@ def main():
     pick = max(dev, key=lambda k: mean(utility(v) for v in dev[k].values()))
     seed = sorted(dev[pick], key=lambda i: utility(dev[pick][i]))[1]
     best = candidates[pick][seed]
-    total = budget(base, best, meta["compressed"]) + extra
-    if total > LIMIT:
+    limit = int(meta.get("budget_limit", LIMIT))
+    total = budget(base, best, meta["compressed"], limit=limit) + extra
+    if total > limit:
         raise ValueError("over budget")
     guard = evaluate(best, d["guard"], fit)
     ref = evaluate(None, d["guard"], fit)
@@ -273,6 +275,7 @@ def main():
     }
     pack = {
         "state": best.state_dict(),
+        "arch": best.arch,
         "circuit": asdict(plans[pick]),
         "decision": decision,
         "adapter_sha": file_sha256(a.adapter),

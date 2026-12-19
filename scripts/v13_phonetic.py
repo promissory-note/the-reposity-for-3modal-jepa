@@ -23,9 +23,9 @@ def score(head, d):
         return {**metric(logits, d), "loss": float(F.cross_entropy(logits, d["label"]))}
 
 
-def train(s, seed, fuse):
+def train(s, seed, fuse, d_shared=192):
     torch.manual_seed(seed)
-    model = PrefixHead(fuse)
+    model = PrefixHead(fuse, d_shared=d_shared)
     opt = torch.optim.AdamW(model.parameters(), lr=0.003)
     lr = torch.optim.lr_scheduler.CosineAnnealingLR(opt, 40)
     d = s["fit"]
@@ -84,17 +84,19 @@ def main():
     data = raw_mels(a.clips)
     for d in s.values():
         d["mel"] = data[d["id"]]
+    d_shared = int((meta.get("arch") or {}).get("d_shared", 192))
     runs = {}
     for seed in (42, 45, 46):
         for fuse in (False, True):
             name = ("fusion" if fuse else "audio") + str(seed)
-            runs[name] = train(s, seed, fuse)
+            runs[name] = train(s, seed, fuse, d_shared=d_shared)
             print(name, runs[name][1]["search"]["correct"], flush=True)
     pick = min(runs, key=lambda k: runs[k][1]["search"]["loss"])
     head, conf = runs[pick]
     n = sum(t.numel() for t in head.state_dict().values())
-    total = count(net, meta["compressed"])["total"] + b["proto"].numel() + n
-    if total > LIMIT:
+    limit = int(meta.get("budget_limit", LIMIT))
+    total = count(net, meta["compressed"], limit=limit)["total"] + b["proto"].numel() + n
+    if total > limit:
         raise ValueError("budget exceeded")
     ref = assess(net, s["guard"], old)
     challenge = score(head, s["guard"])
@@ -105,6 +107,7 @@ def main():
     torch.save(
         {
             "fuse": conf["fuse"],
+            "d_shared": d_shared,
             "adapter_sha": digest,
             "accepted": accept,
             "state": head.state_dict(),

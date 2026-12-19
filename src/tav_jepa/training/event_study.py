@@ -113,9 +113,9 @@ def objective(net, d):
     return cost
 
 
-def train(circuit, d, seed, epochs):
+def train(circuit, d, seed, epochs, arch=None):
     torch.manual_seed(seed)
-    net = EventReader(circuit)
+    net = EventReader(circuit, arch=arch)
     calibrate(net, d)
     opt = torch.optim.AdamW(net.parameters(), lr=0.002)
     groups = d["video"].unique()

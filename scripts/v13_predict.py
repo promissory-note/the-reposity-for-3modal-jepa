@@ -24,13 +24,14 @@ def main():
     p.add_argument("--head", type=Path, default=Path("weights/hades_v13/phonetic.pt"))
     p.add_argument("--clip", required=True, type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     a = p.parse_args()
     torch.set_num_threads(1)
-    head = load_phone(a.head, a.adapter)
-    world, net = load_pair(a.world, a.adapter)
-    past = av_window([a.clip], 0.0, 0.8, "cpu")
+    head = load_phone(a.head, a.adapter).to(a.device)
+    world, net = load_pair(a.world, a.adapter, a.device)
+    past = av_window([a.clip], 0.0, 0.8, a.device)
     z = recover(world, net, past)
-    logits = head(past["audio"]["mel"], z["context_features"], z["available"])[0]
+    logits = head(past["audio"]["mel"], z["context_features"], z["available"])[0].float().cpu()
     result = {
         "candidate": list(SENTENCES.values())[int(logits.argmax())],
         "logits": dict(zip(SENTENCES, logits.tolist(), strict=True)),

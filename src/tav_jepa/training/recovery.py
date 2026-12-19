@@ -120,9 +120,10 @@ def predict(net, d, masked=False):
     )
 
 
-def private(out, d):
+def private(out, d, d_private=96):
     return F.normalize(
-        F.normalize(d["pbase"].float(), dim=-1) + out["p_delta"] / 96**0.5, dim=-1
+        F.normalize(d["pbase"].float(), dim=-1) + out["p_delta"] / d_private**0.5,
+        dim=-1,
     )
 
 
@@ -187,7 +188,7 @@ def loss(net, d, pool, rng):
     out = predict(net, d)
     plan = net.plan
     z = out["z"]
-    priv = private(out, d)
+    priv = private(out, d, net.d_private)
     value = tasks(net, out, d) + 0.3 * cosine(priv, d["private"], d["private_ok"])
     if plan.geometry:
         reg = spectrum_loss(z, d["z"], d["z_ok"])
@@ -244,10 +245,10 @@ def loss(net, d, pool, rng):
 
 
 class Trainer:
-    def __init__(self, plan, fit, seed, inherit=None):
+    def __init__(self, plan, fit, seed, inherit=None, arch=None):
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
-            self.net = Recovery(plan).calibrate(fit)
+            self.net = Recovery(plan, arch=arch).calibrate(fit)
         if inherit is not None:
             self.net.load_state_dict(inherit)
         self.opt = torch.optim.AdamW(
@@ -335,7 +336,7 @@ def evaluate(net, d, proto=None, mode="normal", detail=True):
         out = predict(net, d, mode == "masked")
         z = out["z"]
         obs = out["obs"]
-        p = private(out, d)
+        p = private(out, d, net.d_private)
         teacher = d["teacher"]
         ok = teacher.norm(dim=-1) > 0
         if ok.any():

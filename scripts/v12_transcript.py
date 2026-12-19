@@ -89,8 +89,9 @@ def main():
             "guard": metric(x(guard, kind) @ heads[kind], guard),
         }
     w = heads["time"]
-    used = count(net, meta["compressed"])["total"] + w.numel() + proto.numel()
-    if used > LIMIT:
+    limit = int(meta.get("budget_limit", LIMIT))
+    used = count(net, meta["compressed"], limit=limit)["total"] + w.numel() + proto.numel()
+    if used > limit:
         raise ValueError("budget exceeded")
     torch.save(
         {"weight": w, "adapter_sha": file_sha256(a.adapter)}, a.out / "temporal.pt"

@@ -9,7 +9,7 @@ from time import perf_counter
 import torch
 
 from tav_jepa.models.atg_answer import invariants
-from tav_jepa.models.recovery import Plan, count
+from tav_jepa.models.recovery import LIMIT, Plan, count
 from tav_jepa.training.checkpoint import file_sha256
 from tav_jepa.training.liquid_race import choose, controller
 from tav_jepa.training.recovery import Trainer, evaluate, load_views
@@ -56,11 +56,11 @@ def gate(result, base):
     }
 
 
-def race(fit, search, plans, seed, epochs, policy=None):
+def race(fit, search, plans, seed, epochs, policy=None, arch=None):
     start = perf_counter()
     # Shared parent initialization, including calibration. No validation/guard access.
-    parent = Trainer(Plan(), fit, seed).net.state_dict()
-    runners = [Trainer(p, fit, seed, parent) for p in plans.values()]
+    parent = Trainer(Plan(), fit, seed, arch=arch).net.state_dict()
+    runners = [Trainer(p, fit, seed, parent, arch=arch) for p in plans.values()]
     trace = []
     for epoch in (1, 2, 3):
         row = []
@@ -128,7 +128,7 @@ def main():
     labels = []
     start = perf_counter()
     for i in range(a.meta):
-        x, results, _, seconds = race(fit, search, plans, a.seed + 1 + i, a.epochs)
+        x, results, _, seconds = race(fit, search, plans, a.seed + 1 + i, a.epochs, arch=meta.get("arch"))
         traces.append(x)
         labels.append([r["search"]["score"] for r in results.values()])
         print("meta", i, seconds, flush=True)
@@ -153,7 +153,7 @@ def main():
             return int(ctrl(trace).detach().argmax())
 
         live, quick, live_models, elapsed = race(
-            fit, search, plans, a.seed, a.epochs, policy
+            fit, search, plans, a.seed, a.epochs, policy, arch=meta.get("arch")
         )
         choices = choose(live, ctrl, ridge, static)
         summary["live"] = {
@@ -161,7 +161,7 @@ def main():
             "seconds": elapsed,
             "finished": list(quick),
         }
-    trace, results, runners, seconds = race(fit, search, plans, a.seed, a.epochs)
+    trace, results, runners, seconds = race(fit, search, plans, a.seed, a.epochs, arch=meta.get("arch"))
     best = min(results, key=lambda k: results[k]["search"]["score"])
     if traces:
         torch.testing.assert_close(trace, live, atol=0, rtol=0)
@@ -198,13 +198,14 @@ def main():
     }
     summary["decisions"] = decisions
     summary["eligible_for_trial"] = all(r["accepted"] for r in decisions.values())
-    summary["budget"] = count(candidate, meta["compressed"])
+    summary["budget"] = count(candidate, meta["compressed"], limit=meta.get("budget_limit", LIMIT))
     for name in sorted({best, "full", "simple"}):
         net = runners[name].net
         bundle = {
             "state": net.state_dict(),
             "plan": asdict(net.plan),
             "meta": meta,
+            "arch": net.arch,
             "name": name,
             "proto": proto,
         }

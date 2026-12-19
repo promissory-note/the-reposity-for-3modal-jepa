@@ -16,7 +16,7 @@ from tav_jepa.data.text_tokenizer import load_text_tokenizer
 from tav_jepa.data.video_processor import decode_video_window
 from tav_jepa.experiment import loaders
 from tav_jepa.forecast import load_world
-from tav_jepa.models.exchange import compress_private
+from tav_jepa.models.exchange import optional_compress_private
 from tav_jepa.models.recovery import MODES as ORDER
 from tav_jepa.models.recovery import observations, pooled, recent
 from tav_jepa.training.batch import prepare_batch
@@ -102,7 +102,9 @@ def epic(a, net):
         if a.mode == "media":
             net.config["training"]["batch_size"] = a.batch
             net.config["runtime"]["num_workers"] = 0
-            net.config["data"]["processing"]["video_cache"] = None
+            net.config["data"]["processing"]["video_cache"] = (
+                str(a.video_cache) if a.video_cache else None
+            )
             for loader in loaders(a.manifest, net.config):
                 for item in loader:
                     b = prepare_batch(item, tok, a.device, net.config)
@@ -165,6 +167,7 @@ def main():
     p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--ratios", nargs=3, type=float, default=[0.2, 0.35, 0.6])
+    p.add_argument("--video-cache", type=Path)
     a = p.parse_args()
     if a.batch < 1 or a.out.exists():
         p.error("need a positive batch and a fresh output")
@@ -172,7 +175,7 @@ def main():
     net = load_world(a.world)
     if net.config["data"]["annotation_policy"] != "completed":
         raise ValueError("need V9 completed policy")
-    initial, compressed = compress_private(net)
+    initial, compressed, compressed_private = optional_compress_private(net)
     net.to(a.device).eval()
     if a.mode == "crema":
         stream, proto = crema(a)
@@ -235,11 +238,21 @@ def main():
     data = {k: torch.cat(v) for k, v in tables.items()}
     if len({r[0] for r in records}) != len(records):
         raise ValueError("duplicate rows")
+    arch = {
+        "d_shared": int(net.d_shared),
+        "d_private": int(net.d_private),
+        "d_model": int(net.d_model),
+        "hidden": 64,
+        "teacher_dim": 192,
+    }
     cfg = {
         "ratios": a.ratios,
         "source": net.checkpoint_hash,
         "initial": initial,
         "compressed": compressed,
+        "compression": "v9_exchange" if compressed_private else "none",
+        "arch": arch,
+        "budget_limit": 13_860_828 if compressed_private else int(initial) + 3_000_000,
         "mode": a.mode,
         "manifest": file_sha256(a.manifest) if a.mode != "crema" else None,
         "teacher": file_sha256(a.teacher) if a.teacher and a.mode != "crema" else None,

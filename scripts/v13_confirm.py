@@ -41,7 +41,7 @@ def load_phone(path, adapter):
     b = torch.load(path, map_location="cpu", weights_only=True)
     if b["adapter_sha"] != file_sha256(adapter):
         raise ValueError("wrong adapter")
-    head = PrefixHead(b["fuse"])
+    head = PrefixHead(b["fuse"], d_shared=b.get("d_shared", 192))
     head.load_state_dict(b["state"], strict=True)
     if not all(torch.isfinite(v).all() for v in head.state_dict().values()):
         raise ValueError("nonfinite weights")

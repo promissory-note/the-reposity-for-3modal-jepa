@@ -6,9 +6,18 @@ from torch.nn import functional as F
 
 
 class PrefixHead(nn.Module):
-    def __init__(self, fuse=True):
+    def __init__(self, fuse=True, d_shared=192):
         super().__init__()
         self.fuse = fuse
+        self.d_shared = int(d_shared)
+        if self.d_shared == 192:
+            self.tokens = 48
+        elif self.d_shared % 64 == 0:
+            self.tokens = 64
+        elif self.d_shared % 48 == 0:
+            self.tokens = 48
+        else:
+            raise ValueError("d_shared must be divisible by 48 or 64")
         layers = []
         cin = 1
         for i, cout in enumerate([12, 24, 32, 32]):
@@ -30,7 +39,7 @@ class PrefixHead(nn.Module):
         )
         if fuse:
             self.skip = nn.Sequential(
-                nn.Dropout(0.3), nn.Linear(8 * 2 * 48, 6, bias=False)
+                nn.Dropout(0.3), nn.Linear(8 * 2 * self.tokens, 6, bias=False)
             )
             nn.init.zeros_(self.skip[1].weight)
 
@@ -44,7 +53,12 @@ class PrefixHead(nn.Module):
         if self.fuse:
             if latent is None or available is None or available[:, :, 0].any():
                 raise ValueError("expected past audio and video only")
-            y = latent.float()[:, :, 1:, :192].reshape(len(x), 8, 2, 48, 4).mean(-1)
+            y = latent.float()[:, :, 1:, : self.d_shared]
+            if y.shape[-1] != self.d_shared:
+                raise ValueError("latent width does not match d_shared")
+            y = y.reshape(
+                len(x), 8, 2, self.tokens, self.d_shared // self.tokens
+            ).mean(-1)
             y = F.normalize(y, dim=-1) * available[:, :, 1:, None]
             logits = logits + self.skip(y.flatten(1))
         return logits

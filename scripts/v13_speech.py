@@ -109,12 +109,13 @@ def main():
     }
     choice = min(runs, key=lambda k: runs[k]["risk"])
     best = runs[choice]
+    limit = int(meta.get("budget_limit", LIMIT))
     budget = (
-        count(net, meta["compressed"])["total"]
+        count(net, meta["compressed"], limit=limit)["total"]
         + b["proto"].numel()
         + best["weight"].numel()
     )
-    if budget > LIMIT:
+    if budget > limit:
         raise ValueError("budget exceeded")
     record = {
         "choice": choice,

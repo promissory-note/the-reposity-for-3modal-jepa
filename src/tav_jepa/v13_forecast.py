@@ -17,12 +17,13 @@ def load_events(world_path, adapter_path, events_path, device="cpu"):
         raise ValueError("wrong data or mode")
     world, base = load_pair(world_path, adapter_path, device)
     cls = FutureReader if "latent" in b["decision"] else EventReader
-    reader = cls(Circuit(**b["circuit"]))
+    reader = cls(Circuit(**b["circuit"]), arch=b.get("arch") or adapter["meta"].get("arch"))
     reader.load_state_dict(b["state"], strict=True)
     if not all(torch.isfinite(t).all() for t in reader.state_dict().values()):
         raise ValueError("nonfinite reader")
-    total = budget(base, reader, adapter["meta"]["compressed"])
-    if adapter.get("proto") is not None and total + adapter["proto"].numel() > LIMIT:
+    limit = int(adapter["meta"].get("budget_limit", LIMIT))
+    total = budget(base, reader, adapter["meta"]["compressed"], limit=limit)
+    if adapter.get("proto") is not None and total + adapter["proto"].numel() > limit:
         raise ValueError("reader exceeds budget with prototypes")
     return world, base, reader.to(device).eval(), b["decision"]
 

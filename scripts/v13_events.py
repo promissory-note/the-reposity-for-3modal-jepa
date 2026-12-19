@@ -9,6 +9,7 @@ from statistics import mean
 import torch
 from v9_audit import MANIFEST
 
+from tav_jepa.models.recovery import LIMIT
 from tav_jepa.models.v13_memory import Circuit, budget
 from tav_jepa.training.checkpoint import file_sha256
 from tav_jepa.training.event_study import coverage, data, forward, metrics, shift, train
@@ -97,8 +98,9 @@ def main():
     models = {}
     dev = {}
     seeds = [42, 45, 46]
+    arch = meta.get("arch")
     for name, circuit in plans.items():
-        models[name] = {i: train(circuit, s["fit"], i, a.epochs) for i in seeds}
+        models[name] = {i: train(circuit, s["fit"], i, a.epochs, arch=arch) for i in seeds}
         dev[name] = {i: evaluate(net, s["search"]) for i, net in models[name].items()}
         print(
             name,
@@ -120,6 +122,7 @@ def main():
     decision = gate(g["selected"], g["completed"], g["shifted"])
     pack = {
         "circuit": asdict(plans[choice]),
+        "arch": net.arch,
         "state": net.state_dict(),
         "decision": decision,
         "adapter_sha": file_sha256(a.adapter),
@@ -139,7 +142,9 @@ def main():
         "seed": seed,
         "guard": g,
         "decision": decision,
-        "total": budget(base, net, meta["compressed"]),
+        "total": budget(
+            base, net, meta["compressed"], limit=meta.get("budget_limit", LIMIT)
+        ),
         "model_sha": file_sha256(a.out / "events.pt"),
         "adapter_sha": pack["adapter_sha"],
         "labels": pack["labels"],

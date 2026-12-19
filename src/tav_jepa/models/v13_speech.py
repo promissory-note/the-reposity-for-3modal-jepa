@@ -54,7 +54,11 @@ def design(net, x, available, mel, mode):
         return torch.cat([sqrt(0.3) * a, sqrt(0.7) * acoustic(mel)], 1)
     if mode == "fusion":
         # Pair adjacent channels before concatenation. No data-dependent projection.
-        compact = F.normalize(seq.unflatten(-1, (144, 2)).mean(-1).flatten(1), dim=1)
+        if seq.shape[-1] % 2:
+            raise ValueError("fusion requires an even feature width")
+        compact = F.normalize(
+            seq.unflatten(-1, (seq.shape[-1] // 2, 2)).mean(-1).flatten(1), dim=1
+        )
         return torch.cat([sqrt(0.35) * compact, sqrt(0.65) * acoustic(mel)], 1)
     raise ValueError("bad mode")
 

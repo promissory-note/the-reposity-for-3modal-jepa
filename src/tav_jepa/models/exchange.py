@@ -52,6 +52,38 @@ class ExchangeDecoder(DepthDecoder):
         self.eval()
 
 
+def can_compress_private(world):
+    """Check the exact four-layer V9-A exchange contract without mutating the model."""
+    if world.training or hasattr(world, "lexical_student"):
+        return False
+    if any(
+        isinstance(world.private_predictors[m].decoder, ExchangeDecoder)
+        for m in ("audio", "video")
+    ):
+        return False
+    try:
+        expected = 0
+        for m in ("audio", "video"):
+            decoder = world.private_predictors[m].decoder
+            if len(decoder.layers) != 4 or decoder.norm is not None:
+                return False
+            first = decoder.layers[0]
+            for name, g in schedule(m).items():
+                expected += saved(first.get_parameter(name).shape, g)
+        return expected == 1811200
+    except (AttributeError, KeyError, RuntimeError, ValueError):
+        return False
+
+
+def optional_compress_private(world):
+    """Apply V9-A exchange when applicable, otherwise leave a larger backbone intact."""
+    base = world.online_parameter_count()
+    if not can_compress_private(world):
+        return base, base, False
+    compressed = compress_private(world)[1]
+    return base, compressed, True
+
+
 def compress_private(world):
     """Reallocate V9 private weights on a fresh, dedicated inference instance."""
     if (

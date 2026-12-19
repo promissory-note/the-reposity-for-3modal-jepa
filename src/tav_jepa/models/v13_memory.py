@@ -45,15 +45,24 @@ def evidence(base, x, available, unified, past, present):
 
 
 class EventReader(nn.Module):
-    def __init__(self, circuit):
+    def __init__(self, circuit, arch=None):
         super().__init__()
         self.circuit = circuit
-        self.project = nn.Linear(64, 64)
-        self.transition = nn.Linear(128, 64)
-        self.slot = nn.Parameter(0.02 * torch.randn(4, 64))
-        self.semantic = nn.Linear(64, 192)
-        self.timing = nn.Linear(64, 4)
-        self.change = nn.Linear(64, 28)
+        self.arch = {
+            "d_model": 192,
+            "hidden": 64,
+            "event_dim": 96,
+            **(arch or {}),
+        }
+        self.d_model = int(self.arch["d_model"])
+        self.hidden = int(self.arch["hidden"])
+        self.event_dim = int(self.arch["event_dim"])
+        self.project = nn.Linear(self.hidden, self.hidden)
+        self.transition = nn.Linear(2 * self.hidden, self.hidden)
+        self.slot = nn.Parameter(0.02 * torch.randn(4, self.hidden))
+        self.semantic = nn.Linear(self.hidden, 2 * self.event_dim)
+        self.timing = nn.Linear(self.hidden, 4)
+        self.change = nn.Linear(self.hidden, 28)
         nn.init.zeros_(self.change.weight)
         nn.init.zeros_(self.change.bias)
         self.register_buffer("scale", torch.ones(28))
@@ -95,7 +104,7 @@ class EventReader(nn.Module):
             step = self.transition(torch.cat([interaction, v], -1)).tanh()
             h = torch.lerp(h, step, 0.5)
         logits = self.timing(h)
-        z = self.semantic(h).unflatten(-1, (2, 96))
+        z = self.semantic(h).unflatten(-1, (2, self.event_dim))
         weights = logits[:, :, :2].softmax(1)
         meaning = F.normalize((z * weights[..., None]).sum(1), dim=-1)
         # Predict deviations directly in units of fit-only change RMS.
@@ -115,14 +124,16 @@ class EventReader(nn.Module):
             "finished": logits[:, :, 2:],
             "delta": delta,
             "forecast": forecast,
+            "hidden": h,
         }
 
 
-def budget(base, reader, compressed):
-    n = count(base, compressed)["total"] + sum(
+def budget(base, reader, compressed, limit=None):
+    cap = LIMIT if limit is None else int(limit)
+    n = count(base, compressed, limit=cap)["total"] + sum(
         x.numel() for x in reader.state_dict().values()
     )
-    if n > LIMIT:
+    if n > cap:
         raise ValueError("deploy budget exceeded")
     return n
 
@@ -130,10 +141,14 @@ def budget(base, reader, compressed):
 class FutureReader(EventReader):
     """Use the same recurrent circuit for four continuous latent targets."""
 
-    def __init__(self, circuit):
-        super().__init__(circuit)
-        self.register_buffer("center", torch.zeros(4, 192))
-        self.register_buffer("predicted_center", torch.zeros(4, 192))
+    def __init__(self, circuit, arch=None):
+        super().__init__(circuit, arch=arch)
+        self.register_buffer("center", torch.zeros(4, self.d_model))
+        self.register_buffer("predicted_center", torch.zeros(4, self.d_model))
+        if self.d_model == 2 * self.event_dim:
+            self.latent_head = None
+        else:
+            self.latent_head = nn.Linear(self.hidden, self.d_model)
 
     def match(self, prediction, candidates):
         """Query rows by candidate columns. Use the fit partition means only."""
@@ -143,8 +158,15 @@ class FutureReader(EventReader):
 
     def forward(self, tokens, available, state, past, present, prior):
         o = super().forward(tokens, available, state, past, present, prior)
+        if self.latent_head is None:
+            prediction = F.normalize(self.center + o["step_vectors"] / 64.0, dim=-1)
+        else:
+            prediction = F.normalize(
+                self.center + self.latent_head(o["hidden"]) / self.d_model**0.5,
+                dim=-1,
+            )
         return {
-            "prediction": F.normalize(self.center + o["step_vectors"] / 64.0, dim=-1),
+            "prediction": prediction,
             "forecast": o["forecast"],
             "delta": o["delta"],
         }
