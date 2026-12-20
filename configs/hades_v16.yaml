@@ -1,0 +1,28 @@
+# Layer on top of hades_v14_560m. V15 checkpointing without zeroed private outputs.
+project:
+  name: TAV-JEPA-HADES-V16
+  version: "0.16"
+model:
+  time_memory: "off" # V16 uses the residual memory below, not the old additive core.
+  residual_target: false
+  zero_init_predictor_output: false
+  online_parameter_budget_m: 561
+  unified_fusion_weights: {text: 1.0, audio: 1.0, video: 1.0}
+training:
+  gradient_accumulation_steps: 1
+  learning_rate: 0.00008
+runtime:
+  gradient_checkpointing: true
+  checkpoint_predictors: true
+loss:
+  modality_weights: {text: 1.0, audio: 1.0, video: 1.0}
+v16:
+  memory: 1.0
+  iterations: 2
+  active_rank: 8
+  skip: 1.0
+  mask: 0.6
+  geometry: 0.08
+  retrieval: 0.1
+  replay: 0.12
+  queue: 64

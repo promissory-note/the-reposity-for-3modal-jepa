@@ -9,11 +9,11 @@ import numpy as np
 from .manifest import SampleRecord, write_manifest
 
 
-def demo_files(root):
+def demo_files(root, train_sources=4):
     root = Path(root).resolve()
     root.mkdir(parents=True, exist_ok=False)
     records = []
-    for i in range(6):
+    for i in range(train_sources + 2):
         clip, sound = root / f"s{i}.avi", root / f"s{i}.wav"
         movie = cv2.VideoWriter(
             str(clip), cv2.VideoWriter_fourcc(*"MJPG"), 8.0, (64, 48)
@@ -61,7 +61,7 @@ def demo_files(root):
                     original_audio_path=str(sound),
                     video_valid=True,
                     audio_valid=True,
-                    split="train" if i < 4 else "validation",
+                    split="train" if i < train_sources else "validation",
                     context_text_segments=events(t - 4, t),
                     future_text_segments=events(t, t + 1),
                     original_media_license="generated",

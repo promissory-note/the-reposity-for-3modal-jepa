@@ -191,9 +191,8 @@ def main():
         # This second view cannot read the clean latents or full-context forecast.
         masked = net.encode_context(**occlude(c, 42 + len(records), a.ratios))
         mx, mm = pooled(masked.latents)
-        masked_base = net.shared_predictor(
-            masked.joint, masked.joint_mask, net.future_positions
-        )
+        # Use the same residual anchor and reader as the clean view, from masked inputs only.
+        masked_base = net.predict(masked).unified
         if not torch.equal(mm, available):
             raise ValueError("mask changed timing")
         tables["mx"].append(mx.half().cpu())

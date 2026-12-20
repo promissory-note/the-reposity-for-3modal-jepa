@@ -139,6 +139,9 @@ class JepaCore(nn.Module):
             {name: ModalityProjection.from_config(config) for name in MODALITY_ORDER}
         )
         self.fusion = SharedFusionTransformer.from_config(config)
+        if "v16" in config:
+            from .v16 import install
+            install(self.fusion)
         self.unified_fusion_weights = {
             str(name): float(value)
             for name, value in model.get(
@@ -152,6 +155,11 @@ class JepaCore(nn.Module):
         self.zero_init_predictor_output = bool(
             model.get("zero_init_predictor_output", False)
         )
+        zero_gain = bool(model.get("zero_init_shared_gain", False))
+        if zero_gain and not (
+            model.get("residual_target") and model.get("shared_predictor_mode") == "unified"
+        ):
+            raise ValueError("zero shared gain requires a unified residual predictor")
         self.shared_predictor = SharedPredictor(
             d_model=self.d_model,
             num_layers=int(model["predictor_layers"]),
@@ -162,8 +170,12 @@ class JepaCore(nn.Module):
             time_encoding_bands=int(model["time_encoding_bands"]),
             mode=str(model.get("shared_predictor_mode", "joint")),
             recurrent_loops=int(model.get("shared_predictor_loops", 1)),
-            zero_init_output=self.zero_init_predictor_output,
+            zero_init_output=self.zero_init_predictor_output and not zero_gain,
         )
+        if zero_gain:
+            # Keep the residual identically zero but normalize a nonconstant projection.
+            nn.init.zeros_(self.shared_predictor.output_norm.weight)
+            nn.init.zeros_(self.shared_predictor.output_norm.bias)
         self.target_fusion_mode = str(model.get("target_fusion_mode", "fixed"))
         if self.target_fusion_mode not in {"fixed", "adaptive"}:
             raise ValueError("target_fusion_mode must be 'fixed' or 'adaptive'")
@@ -188,7 +200,10 @@ class JepaCore(nn.Module):
                     num_future_queries=self.num_future_queries,
                     time_encoding_bands=int(model["time_encoding_bands"]),
                     modality_index=index,
-                    zero_init_output=self.zero_init_predictor_output,
+                    # Private predictions lack the shared branch's residual anchor.
+                    zero_init_output=bool(model.get(
+                        "zero_init_private_output", self.zero_init_predictor_output
+                    )),
                 )
                 for index, name in enumerate(MODALITY_ORDER)
             }
@@ -278,7 +293,10 @@ class JepaCore(nn.Module):
 
     def _read(self, pred, latents):
         if self.tensor_reader is not None:
-            pred = self.tensor_reader(pred, latents)
+            pred = self.tensor_reader(pred, latents, self.config.get("v16", {}).get("active_rank"))
+        if "v16" in self.config:
+            from .v16 import residual
+            pred = residual(pred, latents, self.fusion.control, self.config["v16"])
         if self.reader is None:
             return pred
         return self.reader(

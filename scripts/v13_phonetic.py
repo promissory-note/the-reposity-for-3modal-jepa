@@ -23,6 +23,29 @@ def score(head, d):
         return {**metric(logits, d), "loss": float(F.cross_entropy(logits, d["label"]))}
 
 
+def beats(candidate, reference):
+    wins = sum(x > y for x, y in zip(candidate["actors"], reference["actors"], strict=True))
+    return wins * 2 > len(reference["actors"]) and candidate["correct"] > reference["correct"]
+
+
+def guard_video(runs, guard):
+    # Lock both candidates on search. Never inspect validation or new actors here.
+    def best(fuse):
+        return min((k for k, (_, c) in runs.items() if c["fuse"] == fuse),
+                   key=lambda k: runs[k][1]["search"]["loss"])
+
+    audio, fusion = best(False), best(True)
+    available = guard["available"].clone()
+    available[:, :, 2] = False
+    scores = {
+        audio: score(runs[audio][0], guard),
+        fusion: score(runs[fusion][0], guard),
+        "no_video": score(runs[fusion][0], {**guard, "available": available}),
+    }
+    keep = all(beats(scores[fusion], scores[k]) for k in (audio, "no_video"))
+    return (fusion if keep else audio), {"scores": scores, "keep_video": keep}
+
+
 def train(s, seed, fuse, d_shared=192):
     torch.manual_seed(seed)
     model = PrefixHead(fuse, d_shared=d_shared)
@@ -68,6 +91,8 @@ def main():
     p.add_argument("--old", type=Path, default=Path("weights/hades_v12/temporal.pt"))
     p.add_argument("--clips", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--guard-video", action="store_true",
+                   help="Require video to beat acoustic-only and video removal on guard actors.")
     a = p.parse_args()
     torch.set_num_threads(1)
     s, meta, _ = load_views(a.cache)
@@ -92,6 +117,9 @@ def main():
             runs[name] = train(s, seed, fuse, d_shared=d_shared)
             print(name, runs[name][1]["search"]["correct"], flush=True)
     pick = min(runs, key=lambda k: runs[k][1]["search"]["loss"])
+    video_check = None
+    if a.guard_video:
+        pick, video_check = guard_video(runs, s["guard"])
     head, conf = runs[pick]
     n = sum(t.numel() for t in head.state_dict().values())
     limit = int(meta.get("budget_limit", LIMIT))
@@ -126,6 +154,8 @@ def main():
         "cache": meta["sha"],
         "adapter_sha": digest,
     }
+    if video_check is not None:
+        report["video_check"] = video_check
     dump(a.out / "selection.json", report)
     val = s["validation"]
     report["validation"] = {k: score(v[0], val) for k, v in runs.items()}

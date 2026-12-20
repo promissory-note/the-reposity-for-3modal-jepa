@@ -67,7 +67,7 @@ class TensorReader(nn.Module):
         self.output = nn.Linear(width, dim, bias=False)
         nn.init.zeros_(self.output.weight)
 
-    def forward(self, pred, latents):
+    def forward(self, pred, latents, active_rank=None):
         factors = []
         for m in MODALITY_ORDER:
             if m not in latents:
@@ -80,4 +80,10 @@ class TensorReader(nn.Module):
             z = dyadic(z.tanh(), self.bits).reshape(len(pred), 4, self.rank)
             factors.append(z.masked_fill(~observed[:, None, None], 0.0))
         terms = monomials(torch.stack(factors, -2), self.order, self.additive)
+        if active_rank is not None and active_rank != self.rank:
+            if type(active_rank) is not int or not 1 <= active_rank <= self.rank:
+                raise ValueError("invalid active CP rank")
+            # Same factor indices for each subset. Retain the full stored rank.
+            indices = torch.arange(terms.size(-1), device=terms.device) % self.rank
+            terms = terms.masked_fill(indices >= active_rank, 0)
         return pred + self.output(terms).to(pred.dtype)

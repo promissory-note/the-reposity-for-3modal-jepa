@@ -120,7 +120,10 @@ class SharedFusionTransformer(nn.Module):
         token_mask = torch.cat(mask_parts, dim=1)
         has_any = token_mask.any(dim=1)
         safe_mask, _ = ensure_safe_mask(token_mask)
-        queries = self.query_tokens.to(device=device, dtype=dtype).expand(
+        bank = self.query_tokens
+        if hasattr(self, "anchor_query"):
+            bank = torch.cat((bank, self.anchor_query), dim=1)
+        queries = bank.to(device=device, dtype=dtype).expand(
             batch_size, -1, -1
         )
         joint = self.decoder(

@@ -1,0 +1,2 @@
+{"train_only": true, "min_anchor_cosine": 0.9999999403953552, "train_windows": 421, "before_windows": 90, "after_windows": 421, "before_bins": 91, "after_bins": 756}
+original fields unchanged, validation untouched

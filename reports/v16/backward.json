@@ -1,0 +1,1 @@
+{"kind": "one synthetic CPU backward, no teacher or optimizer", "norms": {"text": 0.3920973539352417, "audio": 0.3798355162143707, "video": 0.39632827043533325, "controller": 0.018409769982099533, "global": 9.289351463317871}}

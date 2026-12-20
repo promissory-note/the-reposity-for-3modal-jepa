@@ -43,6 +43,10 @@ def main():
     p.add_argument("--no-save", action="store_true")
     p.add_argument("--grad-accum", type=int, default=None)
     p.add_argument("--freeze-predictor-steps", type=int, default=None)
+    p.add_argument("--nonzero-private-init", action="store_true",
+                   help="Keep shared zero init, use nn.Linear defaults for private outputs.")
+    p.add_argument("--zero-shared-gain", action="store_true",
+                   help="Start shared residual at zero via LayerNorm gain instead of projection.")
     p.add_argument("--val-every", type=int, default=0)
     p.add_argument("--validation-max-batches", type=int, default=0)
     a = p.parse_args()
@@ -73,6 +77,10 @@ def main():
     ]
     cfg = load_config(*overrides)
     cfg["model"]["time_memory"] = "off"
+    if a.nonzero_private_init:
+        cfg["model"]["zero_init_private_output"] = False
+    if a.zero_shared_gain:
+        cfg["model"]["zero_init_shared_gain"] = True
     cfg["data"]["annotation_policy"] = "completed"
     cfg["runtime"]["device"] = str(device)
     cfg["training"]["batch_size"] = 1
@@ -153,6 +161,12 @@ def main():
                     "loss_nonfinite": int("loss_nonfinite" in metrics),
                     "active_trainable_parameters": active_now,
                     "predictor_frozen": bool(predictors_frozen),
+                    "train": {
+                        k: float(metrics[k]) for k in (
+                            "grad_norm", "total", "private", "unified", "unified_centered",
+                            "private_text_count", "private_audio_count", "private_video_count",
+                        ) if k in metrics
+                    },
                 }
                 rows.append(row)
                 last_logged = step
