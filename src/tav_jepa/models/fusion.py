@@ -78,7 +78,7 @@ class SharedFusionTransformer(nn.Module):
             d_model=int(model["d_model"]),
             num_layers=int(model["fusion_layers"]),
             num_heads=int(model["attention_heads"]),
-            dim_feedforward=int(model["dim_feedforward"]),
+            dim_feedforward=int(model.get("fusion_dim_feedforward", model["dim_feedforward"])),
             dropout=float(model["dropout"]),
             num_queries=int(model["fusion_queries"]),
             time_encoding_bands=int(model["time_encoding_bands"]),

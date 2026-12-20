@@ -1,0 +1,13 @@
+{
+  "candidate": "That is exactly what happened",
+  "logits": {
+    "DFA": 1.8794355392456055,
+    "IOM": -1.6802505254745483,
+    "MTI": -2.0017611980438232,
+    "TAI": -5.261259078979492,
+    "TIE": 2.228559732437134,
+    "WSI": -1.4498803615570068
+  },
+  "closed_set": true,
+  "prefix_seconds": 0.8
+}

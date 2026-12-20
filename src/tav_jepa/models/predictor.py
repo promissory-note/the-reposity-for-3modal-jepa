@@ -20,6 +20,7 @@ class SharedPredictor(nn.Module):
         time_encoding_bands,
         mode="joint",
         recurrent_loops=1,
+        zero_init_output=False,
     ):
         super().__init__()
         if mode not in {"unified", "joint"}:
@@ -39,6 +40,9 @@ class SharedPredictor(nn.Module):
         if mode == "unified":
             self.output_head = nn.Linear(d_model, d_model)
             self.output_norm = nn.LayerNorm(d_model)
+            if zero_init_output:
+                nn.init.zeros_(self.output_head.weight)
+                nn.init.zeros_(self.output_head.bias)
         else:
             self.heads = nn.ModuleDict(
                 {
@@ -46,6 +50,10 @@ class SharedPredictor(nn.Module):
                     for m in MODALITY_ORDER
                 }
             )
+            if zero_init_output:
+                for head in self.heads.values():
+                    nn.init.zeros_(head[0].weight)
+                    nn.init.zeros_(head[0].bias)
 
     def decode(self, query, memory, memory_mask):
         safe, _ = ensure_safe_mask(memory_mask)
@@ -70,16 +78,47 @@ class SharedPredictor(nn.Module):
 
 class PrivatePredictor(SharedPredictor):
     def __init__(self, d_model, d_private, modality_index, **kwargs):
-        super().__init__(d_model=d_model, mode="unified", **kwargs)
+        zero_init_output = bool(kwargs.pop("zero_init_output", False))
+        super().__init__(
+            d_model=d_model, mode="unified", zero_init_output=False, **kwargs
+        )
         self.modality_index = modality_index
         self.input_projection = nn.Linear(d_private, d_model)
         self.output_head = nn.Linear(d_model, d_private)
         self.output_norm = nn.LayerNorm(d_private)
+        if zero_init_output:
+            nn.init.zeros_(self.output_head.weight)
+            nn.init.zeros_(self.output_head.bias)
 
     def forward(self, joint, joint_mask, latent, positions):
         if latent is not None:
-            code = continuous_time_encoding(latent.token_positions, self.d_model)
-            tokens = self.input_projection(latent.private) + code.to(joint)
+            return self.forward_parts(
+                joint,
+                joint_mask,
+                latent.private,
+                latent.token_positions,
+                latent.token_mask,
+                True,
+                positions,
+            )
+        empty = joint.new_empty((0,))
+        return self.forward_parts(
+            joint, joint_mask, empty, empty, empty, False, positions
+        )
+
+    def forward_parts(
+        self,
+        joint,
+        joint_mask,
+        private,
+        token_positions,
+        token_mask,
+        has_latent,
+        positions,
+    ):
+        if has_latent:
+            code = continuous_time_encoding(token_positions, self.d_model)
+            tokens = self.input_projection(private) + code.to(joint)
             joint = torch.cat([joint, tokens], 1)
-            joint_mask = torch.cat([joint_mask, latent.token_mask], 1)
+            joint_mask = torch.cat([joint_mask, token_mask], 1)
         return super().forward(joint, joint_mask, positions)

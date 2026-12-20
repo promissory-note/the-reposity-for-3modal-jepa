@@ -1,0 +1,7 @@
+encoded 80
+encoded 160
+encoded 240
+encoded 320
+encoded 400
+encoded 480
+{'ratios': [0.2, 0.35, 0.6], 'source': '0e26d6cbda005d85439a1e72b8333e997cb2e911da53511ae4be7ad4e983b793', 'initial': 483811068, 'compressed': 483811068, 'compression': 'none', 'arch': {'d_shared': 1024, 'd_private': 512, 'd_model': 1024, 'hidden': 64, 'teacher_dim': 192}, 'budget_limit': 486811068, 'mode': 'text', 'manifest': 'b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1', 'teacher': '33a741dde2a18a39b67ae7b5b666fec83960ba69ca7545d7d6ed9ff3fc961d24', 'llm': None} 501 tensor([109,   0,   0])

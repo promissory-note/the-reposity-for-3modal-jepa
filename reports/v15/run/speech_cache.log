@@ -1,0 +1,6 @@
+encoded 80
+encoded 160
+encoded 240
+encoded 320
+encoded 400
+{'ratios': [0.2, 0.35, 0.6], 'source': '0e26d6cbda005d85439a1e72b8333e997cb2e911da53511ae4be7ad4e983b793', 'initial': 483811068, 'compressed': 483811068, 'compression': 'none', 'arch': {'d_shared': 1024, 'd_private': 512, 'd_model': 1024, 'hidden': 64, 'teacher_dim': 192}, 'budget_limit': 486811068, 'mode': 'crema', 'manifest': None, 'teacher': None, 'llm': 'fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe'} 456 tensor([   0, 1824, 1824])

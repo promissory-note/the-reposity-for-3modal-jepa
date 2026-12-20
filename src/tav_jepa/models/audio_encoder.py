@@ -145,7 +145,7 @@ class AudioEncoder(nn.Module):
             d_model=int(model["d_model"]),
             num_layers=int(model["audio_encoder_layers"]),
             num_heads=int(model["attention_heads"]),
-            dim_feedforward=int(model["dim_feedforward"]),
+            dim_feedforward=int(model.get("encoder_dim_feedforward", model["dim_feedforward"])),
             dropout=float(model["dropout"]),
             cnn_channels=model["audio_cnn_channels"],
             input_mode=str(model.get("audio_input_mode", "cnn")),

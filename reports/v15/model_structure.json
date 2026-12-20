@@ -1,0 +1,179 @@
+{
+  "architecture": {
+    "d_model": 1024,
+    "d_shared": 1024,
+    "d_private": 512,
+    "attention_heads": 16,
+    "dim_feedforward": 1280,
+    "encoder_dim_feedforward": 4096,
+    "fusion_dim_feedforward": 2048,
+    "predictor_dim_feedforward": 1408,
+    "predictor_layers": 6,
+    "fusion_layers": 3,
+    "fusion_queries": 12,
+    "video_encoder_layers": 4,
+    "audio_encoder_layers": 4,
+    "text_encoder_layers": 4,
+    "time_encoding_bands": 512,
+    "residual_target": true,
+    "zero_init_predictor_output": true,
+    "runtime": {
+      "gradient_checkpointing": true,
+      "checkpoint_predictors": true,
+      "mixed_precision": true,
+      "prefer_bf16": true
+    },
+    "training": {
+      "optimizer": "AdamW8bit",
+      "batch_size": 1,
+      "gradient_accumulation_steps": 16,
+      "freeze_predictor_steps": 160,
+      "learning_rate": 0.0003,
+      "weight_decay": 0.01,
+      "ema_decay": 0.996
+    }
+  },
+  "parameters": {
+    "online": 483811068,
+    "target_ema": 170028864,
+    "total": 653839932,
+    "all_model_parameters": 653839932,
+    "unassigned_top_level": 0
+  },
+  "top_level_modules": [
+    {
+      "name": "encoders",
+      "parameters": 161353536,
+      "online_parameters": 161353536,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 24.6778
+    },
+    {
+      "name": "projections",
+      "parameters": 8675328,
+      "online_parameters": 8675328,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 1.3268
+    },
+    {
+      "name": "fusion",
+      "parameters": 37818368,
+      "online_parameters": 37818368,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 5.784
+    },
+    {
+      "name": "shared_predictor",
+      "parameters": 68789504,
+      "online_parameters": 68789504,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 10.5208
+    },
+    {
+      "name": "private_predictors",
+      "parameters": 206366976,
+      "online_parameters": 206366976,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 31.5623
+    },
+    {
+      "name": "target_encoder",
+      "parameters": 170028864,
+      "online_parameters": 0,
+      "target_or_frozen_parameters": 170028864,
+      "percent_of_total": 26.0047
+    },
+    {
+      "name": "observations",
+      "parameters": 61500,
+      "online_parameters": 61500,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 0.0094
+    },
+    {
+      "name": "semantic",
+      "parameters": 491904,
+      "online_parameters": 491904,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 0.0752
+    },
+    {
+      "name": "tensor_reader",
+      "parameters": 253952,
+      "online_parameters": 253952,
+      "target_or_frozen_parameters": 0,
+      "percent_of_total": 0.0388
+    }
+  ],
+  "recovery_adapter": {
+    "arch": {
+      "d_shared": 1024,
+      "d_private": 512,
+      "d_model": 1024,
+      "hidden": 64,
+      "teacher_dim": 192
+    },
+    "state_dict_scalars": 247674
+  },
+  "release_weights": {
+    "balanced.pt": {
+      "bytes": 109637,
+      "tensor_scalars": 26664,
+      "sha256": "23de9d58d68196aede0d60db2e82517dd45801e572176daae56b1ebe9be2ef33"
+    },
+    "error.pt": {
+      "bytes": 59909,
+      "tensor_scalars": 14364,
+      "sha256": "8a5ea7efd1c6c00a984c0cfe398a3d1fec3c7bfa0e9e7582f6138e98d8cbcb42"
+    },
+    "future.pt": {
+      "bytes": 413341,
+      "tensor_scalars": 102012,
+      "sha256": "83718817462f5e8288ff44450864b7d5915e4d026f22efb997a8a25ac5aa61b0"
+    },
+    "linear.pt": {
+      "bytes": 78498,
+      "tensor_scalars": 19200,
+      "sha256": "8ca3a721db624d15cf4b45cb30596840f802e3e1cc0629e734a9fa2369921604"
+    },
+    "phonetic.pt": {
+      "bytes": 122675,
+      "tensor_scalars": 28454,
+      "sha256": "ac875744b414f9eb9be670ad06a0f2d05e70e83e5b8a6ce34ddfaf3865799487"
+    },
+    "speech.pt": {
+      "bytes": 1003957,
+      "tensor_scalars": 247674,
+      "sha256": "d027cb70a96719fdde897c444f4b4eb845013141af3d7ac9e5b76e923f0f23e0"
+    },
+    "temporal.pt": {
+      "bytes": 591536,
+      "tensor_scalars": 147456,
+      "sha256": "569a2d2aa0d1ca678f20b4be0da34f1e918c115a0a515b3ca7b88335d89c6c58"
+    }
+  },
+  "budget_accounting": {
+    "budget_limit": 486811068,
+    "V11_reserve": 1770127,
+    "recovery_adapter_state_dict": 247674,
+    "world_online": 483811068,
+    "world_target_ema": 170028864,
+    "media_events_total": 485856129,
+    "text_events_total": 485856129,
+    "media_future_total": 485930881,
+    "speech_future_total": 485932033,
+    "speech_linear_total": 485849221,
+    "speech_phonetic_total": 485858475
+  },
+  "training_run": {
+    "steps": 790,
+    "elapsed_seconds": 4891.242693761989,
+    "gpu_peak_allocated_gib": 6.083,
+    "gpu_peak_reserved_gib": 6.1426,
+    "gpu_free_after_gib": 0.6517,
+    "freeze_predictor_steps": 160,
+    "predictor_unfrozen_step": 161,
+    "active_trainable_start": 208654588,
+    "loss_nonfinite_micro_batches": 0
+  }
+}

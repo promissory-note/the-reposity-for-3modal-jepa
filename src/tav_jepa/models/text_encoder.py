@@ -82,7 +82,7 @@ class TextEncoder(nn.Module):
             d_model=int(model["d_model"]),
             num_layers=int(model["text_encoder_layers"]),
             num_heads=int(model["attention_heads"]),
-            dim_feedforward=int(model["dim_feedforward"]),
+            dim_feedforward=int(model.get("encoder_dim_feedforward", model["dim_feedforward"])),
             dropout=float(model["dropout"]),
             max_tokens=int(data["max_text_tokens"]),
             text_type_count=int(model["text_type_count"]),

@@ -149,6 +149,8 @@ class FutureReader(EventReader):
             self.latent_head = None
         else:
             self.latent_head = nn.Linear(self.hidden, self.d_model)
+            nn.init.zeros_(self.latent_head.weight)
+            nn.init.zeros_(self.latent_head.bias)
 
     def match(self, prediction, candidates):
         """Query rows by candidate columns. Use the fit partition means only."""

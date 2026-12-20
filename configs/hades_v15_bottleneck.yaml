@@ -1,0 +1,56 @@
+# HADES V15: ResNet-inspired residual + bottleneck reallocation of the V14 world.
+# More encoder capacity, narrower/fewer predictors, zero-init residual outputs,
+# selective predictor checkpointing and staged predictor unfreezing.
+project:
+  name: TAV-JEPA-C-HADES-V15
+  version: "0.15"
+
+model:
+  d_model: 1024
+  d_shared: 1024
+  d_private: 512
+  attention_heads: 16
+  # Fallback/default width; encoders, fusion and predictors use explicit widths below.
+  dim_feedforward: 1280
+  encoder_dim_feedforward: 4096
+  fusion_dim_feedforward: 2048
+  predictor_dim_feedforward: 1408
+  text_encoder_layers: 4
+  audio_encoder_layers: 4
+  video_encoder_layers: 4
+  fusion_layers: 3
+  fusion_queries: 12
+  predictor_layers: 6
+  time_encoding_bands: 512
+  # ResNet-style identity/residual prediction: zero-init output heads start at the
+  # context anchor and let encoders/readers learn residual corrections first.
+  residual_target: true
+  zero_init_predictor_output: true
+  # Target total (online + EMA): 653,839,932 = online 483,811,068 + EMA 170,028,864.
+  online_parameter_budget_m: 484
+
+training:
+  optimizer: AdamW8bit
+  batch_size: 1
+  # V14 OOM'd with effective batch 16; V15 uses a smaller/reallocated online world
+  # plus predictor checkpointing and staged unfreezing. CLI can override this.
+  gradient_accumulation_steps: 16
+  # First N optimizer steps freeze shared/private predictors (encoders/fusion/heads
+  # train first), then predictors are unfrozen. CLI can override.
+  freeze_predictor_steps: 160
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  ema_decay: 0.996
+  epochs: 30
+  max_steps: 7500
+
+runtime:
+  gradient_checkpointing: true
+  checkpoint_predictors: true
+  mixed_precision: true
+  prefer_bf16: true
+  num_workers: 0
+  pin_memory: false
+
+hades:
+  teacher_dim: 192

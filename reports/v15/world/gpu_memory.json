@@ -1,0 +1,18 @@
+{
+  "world": {
+    "steps": 790,
+    "micro_batches": 12640,
+    "elapsed_seconds": 4891.242693761989,
+    "online_parameters": 483811068,
+    "target_parameters": 170028864,
+    "gpu_peak_allocated_gib": 6.083,
+    "gpu_peak_reserved_gib": 6.1426,
+    "gpu_free_after_gib": 0.6517,
+    "gradient_accumulation_steps": 16,
+    "freeze_predictor_steps": 160,
+    "predictor_unfrozen_step": 161,
+    "active_trainable_start": 208654588,
+    "loss_nonfinite_micro_batches": 0
+  },
+  "note": "V15 formal run with accum16 + checkpoint predictors + staged unfreeze; peak reserved 6.1426 GiB, free after 0.6517 GiB."
+}

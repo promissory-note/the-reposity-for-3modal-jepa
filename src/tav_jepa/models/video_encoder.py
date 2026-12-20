@@ -168,7 +168,7 @@ class VideoEncoder(nn.Module):
             d_model=int(model["d_model"]),
             num_layers=int(model["video_encoder_layers"]),
             num_heads=int(model["attention_heads"]),
-            dim_feedforward=int(model["dim_feedforward"]),
+            dim_feedforward=int(model.get("encoder_dim_feedforward", model["dim_feedforward"])),
             dropout=float(model["dropout"]),
             cnn_channels=model["video_cnn_channels"],
             position_encoding=str(

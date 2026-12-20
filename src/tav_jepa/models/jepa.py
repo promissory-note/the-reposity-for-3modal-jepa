@@ -146,16 +146,23 @@ class JepaCore(nn.Module):
                 {"text": 1.0, "audio": 1.0, "video": 1.0},
             ).items()
         }
+        self.predictor_dim_feedforward = int(
+            model.get("predictor_dim_feedforward", model["dim_feedforward"])
+        )
+        self.zero_init_predictor_output = bool(
+            model.get("zero_init_predictor_output", False)
+        )
         self.shared_predictor = SharedPredictor(
             d_model=self.d_model,
             num_layers=int(model["predictor_layers"]),
             num_heads=int(model["attention_heads"]),
-            dim_feedforward=int(model["dim_feedforward"]),
+            dim_feedforward=self.predictor_dim_feedforward,
             dropout=float(model["dropout"]),
             num_future_queries=self.num_future_queries,
             time_encoding_bands=int(model["time_encoding_bands"]),
             mode=str(model.get("shared_predictor_mode", "joint")),
             recurrent_loops=int(model.get("shared_predictor_loops", 1)),
+            zero_init_output=self.zero_init_predictor_output,
         )
         self.target_fusion_mode = str(model.get("target_fusion_mode", "fixed"))
         if self.target_fusion_mode not in {"fixed", "adaptive"}:
@@ -176,11 +183,12 @@ class JepaCore(nn.Module):
                     d_private=self.d_private,
                     num_layers=int(model["predictor_layers"]),
                     num_heads=int(model["attention_heads"]),
-                    dim_feedforward=int(model["dim_feedforward"]),
+                    dim_feedforward=self.predictor_dim_feedforward,
                     dropout=float(model["dropout"]),
                     num_future_queries=self.num_future_queries,
                     time_encoding_bands=int(model["time_encoding_bands"]),
                     modality_index=index,
+                    zero_init_output=self.zero_init_predictor_output,
                 )
                 for index, name in enumerate(MODALITY_ORDER)
             }
@@ -237,6 +245,9 @@ class JepaCore(nn.Module):
             raise ValueError("text_without_video must be a fraction")
         self.activation_checkpoint = config.get("runtime", {}).get(
             "gradient_checkpointing", False
+        )
+        self.predictor_checkpoint = bool(
+            config.get("runtime", {}).get("checkpoint_predictors", False)
         )
         if v3:
             if (
@@ -485,7 +496,9 @@ class JepaCore(nn.Module):
                     joint, seen = self._memory(reduced)
                     pairs = valid & seen.any(1, keepdim=True)
                     if pairs.any():
-                        alt = self.shared_predictor(joint, seen, self.future_positions)
+                        alt = self._predict_shared(
+                            joint, seen, self.future_positions
+                        )
                         if self.residual_target:
                             alt = alt + self._context_anchor(
                                 JepaContext(reduced, joint, seen)
@@ -501,7 +514,7 @@ class JepaCore(nn.Module):
             memory, active = self._memory(others)
             pairs = mask[name] & active.any(1, keepdim=True)
             if pairs.any():
-                z = self.shared_predictor(memory, active, self.future_positions)
+                z = self._predict_shared(memory, active, self.future_positions)
                 if self.residual_target:
                     z = z + self._context_anchor(JepaContext(others, memory, active))
                 z = self._read(z, others)
@@ -600,10 +613,57 @@ class JepaCore(nn.Module):
         anchor = (context.joint * mask_values).sum(dim=1, keepdim=True)
         return anchor / count.unsqueeze(-1).to(context.joint.dtype)
 
+    def _predict_shared(self, joint, mask, positions):
+        if (
+            self.predictor_checkpoint
+            and self.training
+            and torch.is_grad_enabled()
+        ):
+            from torch.utils.checkpoint import checkpoint
+
+            return checkpoint(
+                self.shared_predictor, joint, mask, positions, use_reentrant=False
+            )
+        return self.shared_predictor(joint, mask, positions)
+
+    def _predict_private(self, modality, joint, mask, latent, positions):
+        if (
+            self.predictor_checkpoint
+            and self.training
+            and torch.is_grad_enabled()
+        ):
+            from torch.utils.checkpoint import checkpoint
+
+            if latent is not None:
+                return checkpoint(
+                    self.private_predictors[modality].forward_parts,
+                    joint,
+                    mask,
+                    latent.private,
+                    latent.token_positions,
+                    latent.token_mask,
+                    True,
+                    positions,
+                    use_reentrant=False,
+                )
+            empty = joint.new_empty((0,))
+            return checkpoint(
+                self.private_predictors[modality].forward_parts,
+                joint,
+                mask,
+                empty,
+                empty,
+                empty,
+                False,
+                positions,
+                use_reentrant=False,
+            )
+        return self.private_predictors[modality](joint, mask, latent, positions)
+
     def predict(self, context: JepaContext) -> JepaPredictions:
         unified = None
         if self.shared_predictor.mode == "unified":
-            unified = self.shared_predictor(
+            unified = self._predict_shared(
                 context.joint,
                 context.joint_mask,
                 self.future_positions,
@@ -613,7 +673,7 @@ class JepaCore(nn.Module):
             unified = self._read(unified, context.latents)
             shared: dict[str, Tensor] = {}
         else:
-            shared = self.shared_predictor(
+            shared = self._predict_shared(
                 context.joint,
                 context.joint_mask,
                 self.future_positions,
@@ -623,11 +683,12 @@ class JepaCore(nn.Module):
         )
         private: dict[str, Tensor] = {}
         for modality in MODALITY_ORDER:
-            private[modality] = self.private_predictors[modality](
+            private[modality] = self._predict_private(
+                modality,
                 context.joint,
                 context.joint_mask,
                 context.latents.get(modality),
-                positions=shared_positions,
+                shared_positions,
             )
         mask = context.joint_mask.any(1, keepdim=True).expand(
             -1, self.num_future_queries
