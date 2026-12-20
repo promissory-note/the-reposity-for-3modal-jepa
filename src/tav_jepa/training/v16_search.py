@@ -2,7 +2,7 @@
 
 import torch
 from torch import nn
-from .v16_score import score
+from .v16_score import ability, gate
 
 DOMAINS = {
     "text": (0.7, 1.0, 1.5, 2.0),
@@ -56,7 +56,11 @@ def encode(rows):
 
 def propose(history, seed):
     """Cycle dimensions, retaining exploration. No guard scores enter this function."""
-    parent = max(history, key=lambda e: score(e["metrics"]))["recipe"]
+    base = history[0]["metrics"]
+    safe = [history[0]] + [
+        h for h in history[1:] if gate(h["metrics"], base)["accepted"]
+    ]
+    parent = max(safe, key=lambda e: ability(e["metrics"]))["recipe"]
     i = len(history) - 1
     keys = list(DOMAINS)
     keys = keys[i % len(keys) :] + keys[: i % len(keys)]
@@ -77,7 +81,7 @@ def propose(history, seed):
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed + i)
         x = encode([r["recipe"] for r in history])
-        y = torch.tensor([score(r["metrics"]) for r in history])
+        y = torch.tensor([ability(r["metrics"]) for r in history])
         y = (y - y.mean()) / y.std().clamp_min(1e-5)
         model = nn.Sequential(nn.Linear(len(DOMAINS), 12), nn.Tanh(), nn.Linear(12, 1))
         opt = torch.optim.AdamW(model.parameters(), lr=0.02)

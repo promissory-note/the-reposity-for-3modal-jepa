@@ -1,0 +1,176 @@
+{
+  "scores": {
+    "initial": 0.26661349539464163,
+    "anchor": 0.2702076296945262,
+    "rank": 0.2701879055506198
+  },
+  "blockers": [
+    "audio_regression",
+    "no_gain",
+    "synthetic",
+    "video_regression"
+  ],
+  "worth_replication": false,
+  "release": false,
+  "initial": {
+    "windows": 6,
+    "text_bins": 6,
+    "text_obs_mse": 1.497551719347636,
+    "audio_model": {
+      "mse": 0.8471173644065857,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "audio_copy": {
+      "mse": 0.006428694352507591,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_model": {
+      "mse": 1.1634644269943237,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_copy": {
+      "mse": 0.0728461816906929,
+      "sources": {
+        "s14": 0.8333333333333334,
+        "s15": 0.8333333333333334
+      },
+      "pair": 0.8333333333333334
+    },
+    "targets_sha": "0532cdbd6d99e2b68045381a5509c22298bb30bbfdaef30554f032b6c455bca4",
+    "shared_rank": {
+      "audio": {
+        "n": 6,
+        "rank": 1.0
+      },
+      "video": {
+        "n": 6,
+        "rank": 1.1391123915384398
+      },
+      "text": {
+        "n": 6,
+        "rank": 1.0
+      }
+    }
+  },
+  "anchor": {
+    "windows": 6,
+    "text_bins": 6,
+    "text_obs_mse": 1.1759513417879741,
+    "audio_model": {
+      "mse": 0.6332327723503113,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "audio_copy": {
+      "mse": 0.006428694352507591,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_model": {
+      "mse": 0.9563400745391846,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_copy": {
+      "mse": 0.0728461816906929,
+      "sources": {
+        "s14": 0.8333333333333334,
+        "s15": 0.8333333333333334
+      },
+      "pair": 0.8333333333333334
+    },
+    "targets_sha": "0532cdbd6d99e2b68045381a5509c22298bb30bbfdaef30554f032b6c455bca4",
+    "shared_rank": {
+      "audio": {
+        "n": 6,
+        "rank": 1.0
+      },
+      "video": {
+        "n": 6,
+        "rank": 1.1916558739221326
+      },
+      "text": {
+        "n": 6,
+        "rank": 1.0
+      }
+    }
+  },
+  "rank": {
+    "windows": 6,
+    "text_bins": 6,
+    "text_obs_mse": 1.1770109335581462,
+    "audio_model": {
+      "mse": 0.6333492398262024,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "audio_copy": {
+      "mse": 0.006428694352507591,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_model": {
+      "mse": 0.9574618935585022,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_copy": {
+      "mse": 0.0728461816906929,
+      "sources": {
+        "s14": 0.8333333333333334,
+        "s15": 0.8333333333333334
+      },
+      "pair": 0.8333333333333334
+    },
+    "targets_sha": "0532cdbd6d99e2b68045381a5509c22298bb30bbfdaef30554f032b6c455bca4",
+    "shared_rank": {
+      "audio": {
+        "n": 6,
+        "rank": 1.0
+      },
+      "video": {
+        "n": 6,
+        "rank": 1.1913119245275912
+      },
+      "text": {
+        "n": 6,
+        "rank": 1.0
+      }
+    }
+  },
+  "samples_sha": "f2abb113e531a38b59cdf04402b7d4f8f4cae88f650d8fc167baa0a3c8345987",
+  "seed": 42,
+  "steps": 12,
+  "parent": null,
+  "synthetic": true
+}

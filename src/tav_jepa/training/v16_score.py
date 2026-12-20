@@ -32,7 +32,6 @@ PROXY = dict(
     efficiency=0.04,
 )
 # Keep scoring and safety thresholds immutable during a race.
-CRITICAL = ("future", "audio", "video", "semantic", "worst", "balance", "rank")
 
 
 def score(metrics, weights=PROXY):
@@ -44,13 +43,27 @@ def score(metrics, weights=PROXY):
     return sum(weights[k] * v for k, v in metrics.items())
 
 
+def ability(metrics, weights=PROXY):
+    # Preserve original units and minimum improvement. Efficiency never buys ability.
+    score(metrics, weights)
+    return sum(weights[k] * metrics[k] for k in weights if k != "efficiency")
+
+
 def gate(candidate, parent, *, release=False):
     weights = RELEASE if release else PROXY
     delta = score(candidate, weights) - score(parent, weights)
-    keys = tuple(weights) if release else CRITICAL
-    regressions = [k for k in keys if candidate[k] < parent[k] - 0.01]
+    gain = ability(candidate, weights) - ability(parent, weights)
+    regressions = [
+        k
+        for k in weights
+        if (release or k != "efficiency") and candidate[k] < parent[k] - 0.01
+    ]
     return dict(
-        accepted=delta > 0.002 and not regressions, delta=delta, regressions=regressions
+        accepted=gain > 0.002 and (not release or delta > 0.002) and not regressions,
+        delta=delta,
+        ability_delta=gain,
+        efficiency_delta=delta - gain,
+        regressions=regressions,
     )
 
 

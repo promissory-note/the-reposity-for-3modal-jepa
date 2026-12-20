@@ -69,7 +69,25 @@ def main():
         action="store_true",
         help="synthetic CPU integration test only",
     )
+    p.add_argument(
+        "--v17",
+        choices=["anchor", "rank"],
+        help="paired V17 continuation with fixed targets",
+    )
     a = p.parse_args()
+    if a.v17:
+        from v17_world import configure, Device, Host, CONTROL, audit
+
+        if (
+            a.v14_control
+            or a.recipe
+            or a.fold
+            or a.val_every
+            or a.validation_max_batches
+        ):
+            p.error("V17 needs unmodified paired settings and full validation")
+        if not a.compact_demo and (not a.parent or file_sha256(a.parent) != CONTROL):
+            p.error("V17 requires the original V16 run's V14 control checkpoint")
     if a.grad_accum < 1 or (a.cpu_accum and a.grad_accum < 2):
         p.error("positive accumulation required, use at least 2 for host accumulation")
     if a.video_cache and not a.video_cache.is_file():
@@ -109,7 +127,9 @@ def main():
         cfg = config(not a.v14_control)
     cfg["project"]["seed"] = a.seed
     recipe = None
-    if a.v14_control:
+    if a.v17:
+        recipe = configure(cfg, a.v17)
+    elif a.v14_control:
         cfg["runtime"]["checkpoint_predictors"] = True
         cfg["training"]["learning_rate"] = 0.00008
     else:
@@ -169,6 +189,8 @@ def main():
     engine_type = HostEngine if a.cpu_accum else DeviceEngine
     if a.v14_control:
         engine_type = HostTrainer if a.cpu_accum else Trainer
+    if a.v17:
+        engine_type = Host if a.cpu_accum else Device
     engine = engine_type(
         net,
         None,
@@ -189,6 +211,11 @@ def main():
         raise ValueError("expected AdamW8bit optimizer")
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
+    if a.v17:
+        import hashlib
+
+        stream = hashlib.sha256()
+        before = audit(engine, val_loader) if a.validate else None
     started = time.perf_counter()
     rows = []
     last_logged = 0
@@ -233,7 +260,12 @@ def main():
                 raise FloatingPointError("nonfinite training loss")
             if engine.skipped_optimizer_steps:
                 raise FloatingPointError("skipped optimizer step")
-            replay.record(prepared["sample_id"][0], metrics["total"])
+            if a.v17:
+                stream.update((prepared["sample_id"][0] + "\n").encode())
+            replay.record(
+                prepared["sample_id"][0],
+                metrics["replay_priority"] if a.v17 else metrics["total"],
+            )
             if engine.global_step > last_logged:
                 step = engine.global_step
                 elapsed = time.perf_counter() - started
@@ -261,6 +293,8 @@ def main():
                     "semantic_future",
                     "onset",
                     "retrieval",
+                    "matched",
+                    "matched_pairs",
                     "geometry",
                     "grad_shared_text",
                     "grad_shared_audio",
@@ -299,6 +333,7 @@ def main():
     if engine._accumulated_micro_steps:
         engine._flush_accumulation()
     validation = engine._validate(epochs) if a.validate else None
+    fixed = audit(engine, val_loader) if a.v17 and a.validate else None
     if device.type == "cuda":
         allocated = int(torch.cuda.max_memory_allocated(device))
         reserved = int(torch.cuda.max_memory_reserved(device))
@@ -343,6 +378,10 @@ def main():
         "config": cfg,
         "checkpoint_policy": "weights-only final model.pt; optimizer states not written to disk",
     }
+    if a.v17:
+        stats.update(
+            v17=a.v17, fixed=fixed, before=before, samples_sha=stream.hexdigest()
+        )
     engine.logger.close()
     (a.out / "config.json").write_text(
         json.dumps(cfg, indent=2, allow_nan=False) + "\n"

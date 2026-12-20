@@ -6,7 +6,7 @@ import json
 import subprocess
 import argparse
 from tav_jepa.training.v16_search import propose, initial
-from tav_jepa.training.v16_score import gate, score, PROXY
+from tav_jepa.training.v16_score import gate, score, ability, PROXY
 from v16_check import config
 
 
@@ -22,10 +22,28 @@ def race(trial, root, rounds, seed):
         recipe, method = (original, "baseline") if not i else propose(history, seed)
         metrics = trial(f"search_{i:02}", recipe, "search", seed)
         history.append(
-            dict(recipe=recipe, metrics=metrics, method=method, score=score(metrics))
+            dict(
+                recipe=recipe,
+                metrics=metrics,
+                method=method,
+                score=score(metrics),
+                ability=ability(metrics),
+            )
         )
         dump(root / f"trial_{i:02}.json", history[-1])
-    best = max(history[1:], key=lambda r: r["score"])
+    eligible = [
+        r for r in history[1:] if gate(r["metrics"], history[0]["metrics"])["accepted"]
+    ]
+    if not eligible:
+        dump(
+            root / "selection.json",
+            dict(candidate=None, baseline=history[0], weights=PROXY),
+        )
+        check = dict(accepted=False, search_pass=False, reason="no_eligible_challenger")
+        dump(root / "guard.json", dict(evaluated=False, decision=check))
+        dump(root / "recipe.json", original)
+        return check
+    best = max(eligible, key=lambda r: (r["ability"], r["metrics"]["efficiency"]))
     locked = dict(candidate=best, baseline=history[0], weights=PROXY)
     dump(root / "selection.json", locked)
     # Refit both arms at the same new seed, on the same fit IDs.
@@ -34,7 +52,10 @@ def race(trial, root, rounds, seed):
     check = gate(ch, ref)
     check["search_pass"] = gate(best["metrics"], history[0]["metrics"])["accepted"]
     check["accepted"] = check["accepted"] and check["search_pass"]
-    dump(root / "guard.json", dict(parent=ref, challenger=ch, decision=check))
+    dump(
+        root / "guard.json",
+        dict(evaluated=True, parent=ref, challenger=ch, decision=check),
+    )
     dump(root / "recipe.json", best["recipe"] if check["accepted"] else original)
     return check
 

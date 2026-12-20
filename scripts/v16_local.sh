@@ -27,6 +27,10 @@ if min(x['free_at_step_mib'] for x in r['steps_log']) < 512:
     sys.exit("Less than 512 MiB free in the probe. Stop and inspect before the long run.")
 PY
 python scripts/v16_evolve.py "${args[@]}" --steps "${TRIAL_STEPS:-40}" --rounds "${ROUNDS:-7}" --out "$OUT/search"
+if ! python -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["decision"]["accepted"] is True else 1)' "$OUT/search/guard.json"; then
+    echo "No verified challenger. Stopping before long runs. Results in $OUT/search"
+    exit 2
+fi
 # No final validation while searching. The final two training runs use the same starting weights.
 pair=(--steps "${STEPS:-790}" --seed 42 --validate)
 if [[ -n "${PARENT:-}" ]]; then pair+=(--parent "$PARENT"); fi
