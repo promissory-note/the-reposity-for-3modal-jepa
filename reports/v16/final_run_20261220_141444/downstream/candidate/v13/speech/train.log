@@ -1,0 +1,15 @@
+simple 0.5614203845130072
+one_step 0.5666383192274306
+sum 0.5824670828713311
+r2 0.5835846710205078
+r8 0.5835736441612244
+no_rank 0.5702978690465291
+r2 45 {'latent': False, 'delta': {'audio': False, 'video': True}} 0.6708333333333334
+raw_jitter True 562382405 {'audio': 84, 'video': 44, 'time': 90, 'raw': 87, 'raw_jitter': 90, 'mel': 68, 'mel_jitter': 72, 'audio_mel': 72, 'audio_mel_jitter': 74, 'fusion': 68, 'fusion_jitter': 73, 'V12': 89}
+audio42 33
+fusion42 31
+audio45 32
+fusion45 36
+audio46 33
+fusion46 31
+audio45 True 562385515 {'audio42': 123, 'fusion42': 122, 'audio45': 122, 'fusion45': 117, 'audio46': 121, 'fusion46': 122, 'V12': 89}

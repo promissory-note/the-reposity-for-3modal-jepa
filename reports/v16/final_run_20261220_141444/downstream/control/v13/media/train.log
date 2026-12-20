@@ -1,0 +1,17 @@
+completed search 0.52161
+onsets search 0.52136
+slots search 0.52117
+loop search 0.52148
+r2 search 0.52283
+r8 search 0.52378
+single search 0.51797
+no_rank_loss search 0.52131
+no_dynamic search 0.52283
+r8 42 {'checks': {'enough_people': True, 'wins_majority': False, 'beats_chance': True, 'beats_completed': False, 'uses_history': True, 'both_sources': False}, 'wins': 1, 'semantic': False, 'delta': {'audio': False, 'video': False}} {'completed': 0.5162967791159948, 'onsets': 0.519603356719017, 'slots': 0.519102982348866, 'loop': 0.5156029214461645, 'r2': 0.5174797342883216, 'r8': 0.5175054884619184, 'single': 0.5144971013069153, 'no_rank_loss': 0.5175926635662714, 'no_dynamic': 0.5186215241750082}
+simple 0.5123666346960988
+one_step 0.49319537107847145
+sum 0.505181648094665
+r2 0.48129190616400996
+r8 0.492851865608536
+no_rank 0.42233914594350896
+simple 45 {'latent': False, 'delta': {'audio': False, 'video': False}} 0.5150184950784796

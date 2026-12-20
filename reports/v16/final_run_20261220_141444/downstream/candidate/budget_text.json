@@ -1,0 +1,294 @@
+{
+  "cache": "4e3bb399cb4a2d09897510ad6a9d9db894e0e62710481e67042ae4b2b2ce9dd9",
+  "world": "0e39b56691cf67c3513b4ba1f0b0fafa285f90af044b3910ae23b79ea72ca956",
+  "mode": "text",
+  "arch": {
+    "d_shared": 1024,
+    "d_private": 512,
+    "d_model": 1024,
+    "hidden": 64,
+    "teacher_dim": 192
+  },
+  "fit": {
+    "all_windows": 259,
+    "matched_windows": 0,
+    "text": {
+      "shared": {
+        "available": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 12.805540247617673,
+          "leading_fraction": 0.3970679412161873
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 18.97084031304031,
+          "leading_fraction": 0.27441535357571095
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    },
+    "audio": {
+      "shared": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    },
+    "video": {
+      "shared": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    }
+  },
+  "search": {
+    "all_windows": 44,
+    "matched_windows": 0,
+    "text": {
+      "shared": {
+        "available": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 10.12923917746911,
+          "leading_fraction": 0.3377132566544769
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 11.966270940913637,
+          "leading_fraction": 0.25741929327298946
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    },
+    "audio": {
+      "shared": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    },
+    "video": {
+      "shared": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    }
+  },
+  "guard": {
+    "all_windows": 50,
+    "matched_windows": 0,
+    "text": {
+      "shared": {
+        "available": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 9.877006443427701,
+          "leading_fraction": 0.430271248820349
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 14.007193291701217,
+          "leading_fraction": 0.2732605361481069
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    },
+    "audio": {
+      "shared": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    },
+    "video": {
+      "shared": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      },
+      "private": {
+        "available": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        },
+        "matched": {
+          "n": 0,
+          "ceiling": 0,
+          "rank": null,
+          "leading_fraction": null
+        }
+      }
+    }
+  }
+}

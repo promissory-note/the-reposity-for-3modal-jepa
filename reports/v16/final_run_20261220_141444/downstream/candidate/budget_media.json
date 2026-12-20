@@ -1,0 +1,294 @@
+{
+  "cache": "63b4e8867b35dee4960bae656a3431d1990d1ac1256c0545afb6c7d7acb79652",
+  "world": "0e39b56691cf67c3513b4ba1f0b0fafa285f90af044b3910ae23b79ea72ca956",
+  "mode": "media",
+  "arch": {
+    "d_shared": 1024,
+    "d_private": 512,
+    "d_model": 1024,
+    "hidden": 64,
+    "teacher_dim": 192
+  },
+  "fit": {
+    "all_windows": 309,
+    "matched_windows": 259,
+    "text": {
+      "shared": {
+        "available": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 12.805542651195408,
+          "leading_fraction": 0.3970678331533241
+        },
+        "matched": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 12.805542651195408,
+          "leading_fraction": 0.3970678331533241
+        }
+      },
+      "private": {
+        "available": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 18.970845477481916,
+          "leading_fraction": 0.2744153264505003
+        },
+        "matched": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 18.970845477481916,
+          "leading_fraction": 0.2744153264505003
+        }
+      }
+    },
+    "audio": {
+      "shared": {
+        "available": {
+          "n": 309,
+          "ceiling": 308,
+          "rank": 2.6761435659532844,
+          "leading_fraction": 0.748609764724676
+        },
+        "matched": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 2.7263752834323993,
+          "leading_fraction": 0.7455234023137025
+        }
+      },
+      "private": {
+        "available": {
+          "n": 309,
+          "ceiling": 308,
+          "rank": 2.1054009230732085,
+          "leading_fraction": 0.8573269016336191
+        },
+        "matched": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 2.105020042666678,
+          "leading_fraction": 0.8593363284117488
+        }
+      }
+    },
+    "video": {
+      "shared": {
+        "available": {
+          "n": 309,
+          "ceiling": 308,
+          "rank": 3.649578484872376,
+          "leading_fraction": 0.6474028188565394
+        },
+        "matched": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 3.9158509171777673,
+          "leading_fraction": 0.6144126386061837
+        }
+      },
+      "private": {
+        "available": {
+          "n": 309,
+          "ceiling": 308,
+          "rank": 3.477869991334954,
+          "leading_fraction": 0.6746791725639059
+        },
+        "matched": {
+          "n": 259,
+          "ceiling": 258,
+          "rank": 3.734047973375149,
+          "leading_fraction": 0.6462054171379191
+        }
+      }
+    }
+  },
+  "search": {
+    "all_windows": 53,
+    "matched_windows": 44,
+    "text": {
+      "shared": {
+        "available": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 10.129245439090719,
+          "leading_fraction": 0.33771313031688743
+        },
+        "matched": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 10.129245439090719,
+          "leading_fraction": 0.33771313031688743
+        }
+      },
+      "private": {
+        "available": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 11.966276943473815,
+          "leading_fraction": 0.2574192727119579
+        },
+        "matched": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 11.966276943473815,
+          "leading_fraction": 0.2574192727119579
+        }
+      }
+    },
+    "audio": {
+      "shared": {
+        "available": {
+          "n": 53,
+          "ceiling": 52,
+          "rank": 2.5070770342211612,
+          "leading_fraction": 0.6263372374836007
+        },
+        "matched": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 2.4800195787305728,
+          "leading_fraction": 0.6250769777815911
+        }
+      },
+      "private": {
+        "available": {
+          "n": 53,
+          "ceiling": 52,
+          "rank": 2.6322079219029746,
+          "leading_fraction": 0.634564471676039
+        },
+        "matched": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 2.579910980581724,
+          "leading_fraction": 0.6386254046604786
+        }
+      }
+    },
+    "video": {
+      "shared": {
+        "available": {
+          "n": 53,
+          "ceiling": 52,
+          "rank": 3.2413650414444244,
+          "leading_fraction": 0.684883742336426
+        },
+        "matched": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 3.5631198333906346,
+          "leading_fraction": 0.633432488047907
+        }
+      },
+      "private": {
+        "available": {
+          "n": 53,
+          "ceiling": 52,
+          "rank": 3.129941778190854,
+          "leading_fraction": 0.6923616020348544
+        },
+        "matched": {
+          "n": 44,
+          "ceiling": 43,
+          "rank": 3.3864991993393447,
+          "leading_fraction": 0.6441662654283682
+        }
+      }
+    }
+  },
+  "guard": {
+    "all_windows": 59,
+    "matched_windows": 50,
+    "text": {
+      "shared": {
+        "available": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 9.877005072231503,
+          "leading_fraction": 0.43027127487101785
+        },
+        "matched": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 9.877005072231503,
+          "leading_fraction": 0.43027127487101785
+        }
+      },
+      "private": {
+        "available": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 14.007199760660974,
+          "leading_fraction": 0.27326030416090064
+        },
+        "matched": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 14.007199760660974,
+          "leading_fraction": 0.27326030416090064
+        }
+      }
+    },
+    "audio": {
+      "shared": {
+        "available": {
+          "n": 59,
+          "ceiling": 58,
+          "rank": 1.4625929930013895,
+          "leading_fraction": 0.9284039651054982
+        },
+        "matched": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 1.4841171781794336,
+          "leading_fraction": 0.9240205129901425
+        }
+      },
+      "private": {
+        "available": {
+          "n": 59,
+          "ceiling": 58,
+          "rank": 1.1953188399404007,
+          "leading_fraction": 0.9746878124599969
+        },
+        "matched": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 1.2041096916818492,
+          "leading_fraction": 0.973186410838559
+        }
+      }
+    },
+    "video": {
+      "shared": {
+        "available": {
+          "n": 59,
+          "ceiling": 58,
+          "rank": 2.8561658480502397,
+          "leading_fraction": 0.746676130857042
+        },
+        "matched": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 2.7185675789779244,
+          "leading_fraction": 0.7592915998388338
+        }
+      },
+      "private": {
+        "available": {
+          "n": 59,
+          "ceiling": 58,
+          "rank": 3.0571036848250923,
+          "leading_fraction": 0.7106939382719492
+        },
+        "matched": {
+          "n": 50,
+          "ceiling": 49,
+          "rank": 2.937439176872514,
+          "leading_fraction": 0.7199449584287737
+        }
+      }
+    }
+  }
+}

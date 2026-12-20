@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/promissory/Documents/tav-hades-v16/scripts/v16_episode_check.py", line 106, in <module>
+    raise ValueError("expected the V16 world")
+ValueError: expected the V16 world

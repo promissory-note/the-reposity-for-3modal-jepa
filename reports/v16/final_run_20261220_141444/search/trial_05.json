@@ -1,0 +1,30 @@
+{
+  "recipe": {
+    "memory": 0.0,
+    "iterations": 2,
+    "active_rank": 8,
+    "skip": 1.0,
+    "mask": 0.6,
+    "geometry": 0.08,
+    "retrieval": 0.1,
+    "replay": 0.12,
+    "text": 1.0,
+    "audio": 1.0,
+    "video": 1.0,
+    "lr": 8e-05,
+    "cross": 0.0
+  },
+  "metrics": {
+    "audio": 0.9736385237775079,
+    "video": 0.9769115353559158,
+    "balance": 0.5001559746046406,
+    "memory": 0.5,
+    "semantic": 0.5305483130847707,
+    "future": 0.5,
+    "worst": 0.9729955895229689,
+    "rank": 0.045103360104443456,
+    "efficiency": 0.9090909090909091
+  },
+  "method": "surrogate",
+  "score": 0.637139746484323
+}

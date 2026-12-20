@@ -1,0 +1,15 @@
+{
+  "memory": 1.0,
+  "iterations": 2,
+  "active_rank": 8,
+  "skip": 1.0,
+  "mask": 0.6,
+  "geometry": 0.08,
+  "retrieval": 0.1,
+  "replay": 0.12,
+  "text": 0.7,
+  "audio": 1.0,
+  "video": 1.0,
+  "lr": 8e-05,
+  "cross": 0.0
+}

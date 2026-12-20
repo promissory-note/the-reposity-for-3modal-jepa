@@ -1,0 +1,6 @@
+online=560344252 target=70256928 grad_accum=1 host=False
+step 1/4 epoch 1 elapsed 1.0s peak_alloc 5704.0 MiB nonfinite 0
+step 2/4 epoch 1 elapsed 1.5s peak_alloc 5704.9 MiB nonfinite 0
+step 3/4 epoch 1 elapsed 1.8s peak_alloc 5704.9 MiB nonfinite 0
+step 4/4 epoch 1 elapsed 2.3s peak_alloc 5704.9 MiB nonfinite 0
+{"out": "/home/promissory/Documents/tav-hades-v16/runs/v16_20261220_141444/parent_probe", "no_save": true, "online": 560344252, "target": 70256928, "steps": 4, "elapsed_seconds": 2.32, "peak_reserved_gib": 5.7207, "free_after_gib": 1.1482}
