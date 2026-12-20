@@ -68,7 +68,7 @@
 - **跳过/未完成**：
   - QA/科学选择题（`v13_reason`）：旧 V10 `runs/v8` 语料与 CSQA 文件已被清理，且 V11 原生科学 patch/index 绑定 192 维 V9-A 世界，需重新拟合；本次未执行，无 V15 QA 结果；
   - 未跑 V12 stream/repeat/blackout（本次 V13 头所需 race/calibration/temporal 已完成）；
-  - V15 代码、模型和下游产物尚未提交/上传 GitHub；未删除任何本地训练成果。
+  - V15 代码、配置、测试、报告与指标已推送至 GitHub `research/hades-v15`；2.5GB 世界权重、原始媒体、Qwen、缓存及下游大产物（held/labels/new_clips）仅本地保留，未上传。
 - **复现方向**：V15 证明了 accumulator16+checkpointing 与事件头过门可行，但 653M 世界仍低秩、语音/未来头依赖的 JEPA 特征负迁移；下一步应优先降低模型宽度/改训练目标与正则（而非继续加参数）、在 V15/V14 之外加入小模型对照和多种子，并用独立集审计，避免验证集调参。
 
 ## 7. 保留产物
