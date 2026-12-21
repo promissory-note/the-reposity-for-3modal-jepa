@@ -1,0 +1,41 @@
+{
+  "synthetic": false,
+  "control": true,
+  "seed": 42,
+  "parameters": [
+    560344252,
+    70256928
+  ],
+  "encoder_scale": 1.0,
+  "parent": "ac3f4fa59bd7587d45e6239e2349147910dc11170b720c8ead52b59cd6ef3499",
+  "teacher": "44f691dbc762d1a55899bebf2997e91595af8687afde243e5096c6e872b911f7",
+  "manifest": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1",
+  "small": null,
+  "split": {
+    "search": [
+      "EPIC:P26",
+      "EPIC:P13",
+      "EPIC:P02"
+    ],
+    "guard": [
+      "EPIC:P10",
+      "EPIC:P15",
+      "EPIC:P01"
+    ],
+    "fit": [
+      "EPIC:P03",
+      "EPIC:P04",
+      "EPIC:P06",
+      "EPIC:P08",
+      "EPIC:P09",
+      "EPIC:P11",
+      "EPIC:P12",
+      "EPIC:P14",
+      "EPIC:P19",
+      "EPIC:P20",
+      "EPIC:P21",
+      "EPIC:P27",
+      "EPIC:P28"
+    ]
+  }
+}

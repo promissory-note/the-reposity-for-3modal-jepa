@@ -1,0 +1,14 @@
+{
+  "score": 0.508924772792331,
+  "step": 2400,
+  "recipe": {
+    "memory": 0.0,
+    "iterations": 0,
+    "active_rank": 4,
+    "skip": 1.0
+  },
+  "digest": "cc555748bb42a6d4be2fa2a787e9e2c63319c1052040072c8be2762cdbffc356",
+  "samples": "49cb3340fce54feb7588de4e8d42527312dda562607f8fa6d1b0161ad1f2207e",
+  "sha": "db8b4e6d4531add753754d6d0f11288f67e6420774c83a26649eefbe12e74125",
+  "release": false
+}
