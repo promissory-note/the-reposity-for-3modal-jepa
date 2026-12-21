@@ -1,0 +1,11 @@
+{
+  "step": 12,
+  "stream": "9ab0e2ec5b3fba60e8a8622cf63cca1578fa528f7014c0a324033099dd41d14c",
+  "eligible": false,
+  "name": "diagnostic.pt",
+  "blockers": [
+    "video_pair"
+  ],
+  "sha": "b26b3db86338ab74ea8f37b8583971ddc4dcee1a8fd46078e3a4ca407bbca931",
+  "release": false
+}

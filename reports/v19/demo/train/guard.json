@@ -1,0 +1,192 @@
+{
+  "parent": {
+    "digest": "4d904787cf4db1ef3f55f3a9ff61acb1eb267ead29f7c1e75fbbc98149c0372c",
+    "n": 9,
+    "triple": 9,
+    "event_n": 9,
+    "word_coverage": 1.0,
+    "event_ap": 0.4444444477558136,
+    "prior_ap": 0.4444444477558136,
+    "drops": {
+      "text": -0.02282642524850071,
+      "audio": 0.019737970050333224,
+      "video": 0.033940065563502195
+    },
+    "ranks": {
+      "text": 1.9752293542280137,
+      "audio": 1.9684190525815923,
+      "video": 2.0501703927828365
+    },
+    "audio": {
+      "mse": 0.8479658365249634,
+      "copy_mse": 0.004626794718205929,
+      "pair": 0.5,
+      "sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "change_pair": 0.5,
+      "change_sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "copy_pair": 0.5,
+      "no_pred_mse": 0.8479658365249634,
+      "dynamic_n": 6,
+      "dynamic_skill": 0.007533452473580837
+    },
+    "video": {
+      "mse": 1.1677305698394775,
+      "copy_mse": 0.08948419988155365,
+      "pair": 0.5,
+      "sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "change_pair": 0.6111111111111112,
+      "change_sources": {
+        "s3": 0.8333333333333334,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "copy_pair": 0.3888888888888889,
+      "no_pred_mse": 1.1677305698394775,
+      "dynamic_n": 6,
+      "dynamic_skill": 0.07484213262796402
+    },
+    "score": 0.3813778497597641
+  },
+  "control": {
+    "digest": "4d904787cf4db1ef3f55f3a9ff61acb1eb267ead29f7c1e75fbbc98149c0372c",
+    "n": 9,
+    "triple": 9,
+    "event_n": 9,
+    "word_coverage": 1.0,
+    "event_ap": 1.0,
+    "prior_ap": 0.4444444477558136,
+    "drops": {
+      "text": 0.41411111871283257,
+      "audio": 0.48579029734829837,
+      "video": 0.34668318681016286
+    },
+    "ranks": {
+      "text": 1.975199672847736,
+      "audio": 1.968628898076276,
+      "video": 2.0500208971527054
+    },
+    "audio": {
+      "mse": 0.001439788844436407,
+      "copy_mse": 0.004626794718205929,
+      "pair": 0.5,
+      "sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "change_pair": 0.5,
+      "change_sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "copy_pair": 0.5,
+      "no_pred_mse": 0.00446457089856267,
+      "dynamic_n": 6,
+      "dynamic_skill": 0.7878862619400024
+    },
+    "video": {
+      "mse": 0.03073887713253498,
+      "copy_mse": 0.08948419988155365,
+      "pair": 0.3888888888888889,
+      "sources": {
+        "s3": 0.16666666666666666,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "change_pair": 0.5,
+      "change_sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "copy_pair": 0.3888888888888889,
+      "no_pred_mse": 0.08709421008825302,
+      "dynamic_n": 6,
+      "dynamic_skill": 0.7280059456825256
+    },
+    "score": 0.6484873519599909
+  },
+  "candidate": {
+    "digest": "4d904787cf4db1ef3f55f3a9ff61acb1eb267ead29f7c1e75fbbc98149c0372c",
+    "n": 9,
+    "triple": 9,
+    "event_n": 9,
+    "word_coverage": 1.0,
+    "event_ap": 1.0,
+    "prior_ap": 0.4444444477558136,
+    "drops": {
+      "text": 0.3032839445604555,
+      "audio": 0.25010252639820196,
+      "video": 0.15878394552000138
+    },
+    "ranks": {
+      "text": 1.9751777772600876,
+      "audio": 1.9685699856877918,
+      "video": 2.0500544767331403
+    },
+    "audio": {
+      "mse": 0.0009640476200729609,
+      "copy_mse": 0.004626794718205929,
+      "pair": 0.5,
+      "sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "change_pair": 0.5,
+      "change_sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "copy_pair": 0.5,
+      "no_pred_mse": 0.0019200864480808377,
+      "dynamic_n": 6,
+      "dynamic_skill": 0.8397588133811951
+    },
+    "video": {
+      "mse": 0.034094590693712234,
+      "copy_mse": 0.08948419988155365,
+      "pair": 0.2777777777777778,
+      "sources": {
+        "s3": 0.16666666666666666,
+        "s7": 0.16666666666666666,
+        "s11": 0.5
+      },
+      "change_pair": 0.5,
+      "change_sources": {
+        "s3": 0.5,
+        "s7": 0.5,
+        "s11": 0.5
+      },
+      "copy_pair": 0.3888888888888889,
+      "no_pred_mse": 0.054347045719623566,
+      "dynamic_n": 6,
+      "dynamic_skill": 0.7142007350921631
+    },
+    "score": 0.6355174741685031
+  },
+  "blockers": [
+    "video_pair",
+    "score",
+    "audio_persistence",
+    "audio_change_test",
+    "video_control",
+    "video_persistence",
+    "video_change_test"
+  ],
+  "release": false
+}

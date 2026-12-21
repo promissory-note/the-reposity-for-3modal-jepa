@@ -1,0 +1,22 @@
+........................................................................ [ 57%]
+......................................................                   [100%]
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/test_v15.py::test_zero_init_and_checkpoint_predictor_gradient_equivalence
+  /dev/shm/v19run/tests/test_v15.py:169: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+    assert float(model.shared_predictor.output_head.weight.abs().max()) == 0.0
+
+tests/test_v19.py::test_roundtrip_prediction_and_no_future
+tests/test_v19.py::test_roundtrip_prediction_and_no_future
+  /dev/shm/v19run/src/tav_jepa/data/audio_processor.py:50: DeprecationWarning: AudioStream.rate is deprecated; use AudioStream.cctx.rate instead
+    rate = stream.rate
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+126 passed, 4 warnings in 18.42s
