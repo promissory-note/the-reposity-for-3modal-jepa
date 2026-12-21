@@ -13,6 +13,7 @@ class JepaContext:
     latents: dict[str, ProjectedLatents]
     joint: Tensor
     joint_mask: Tensor
+    observed_history: Tensor | None = None
 
 
 @dataclass

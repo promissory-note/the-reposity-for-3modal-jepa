@@ -42,9 +42,15 @@ def forecast(
     pred = result.predictions
     output = {"predictions": pred}
     if world.semantic is not None:
-        output["semantic"] = world.semantic(pred)
+        if hasattr(world, "v19"):
+            output["event_scores"] = world.v19.events(world.semantic, result.context, pred)[:, :len(world.config["v19"]["vocabulary"])]
+            output["event_vocabulary"] = world.config["v19"]["vocabulary"]
+        else:
+            output["semantic"] = world.semantic(pred)
     if world.observations is not None:
-        output["observations"] = world.observations(pred.unified)
+        if hasattr(world, "v19") and (text_video_weight != 1 or observation_prior is not None or tensor_heads is not None):
+            raise ValueError("legacy routing is incompatible with V19")
+        output["observations"] = world.observe(result.context, pred) if hasattr(world, "v19") else world.observations(pred.unified)
         raw = output["observations"]
         if not 0 <= text_video_weight <= 1:
             raise ValueError("invalid video weight")

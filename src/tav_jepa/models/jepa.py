@@ -291,6 +291,18 @@ class JepaCore(nn.Module):
             if self.window_weight:
                 self.window_queue = WindowQueue(self.d_model, v3.get("queue_size", 128))
 
+        if "v19" in config:
+            from .v19 import LatentBridge
+            self.v19 = LatentBridge(self.d_model, self.d_private)
+
+    def observe(self, context, predictions, mode=None):
+        """Share exactly the same readout in training, evaluation and live forecasts."""
+        if not hasattr(self, "v19"):
+            return self.observations(predictions.unified)
+        from .recovery import pooled
+        x, valid = pooled(context.latents)
+        return self.v19.decode(self.observations, x, valid, predictions.unified, context.observed_history, mode)
+
     def _read(self, pred, latents):
         if self.tensor_reader is not None:
             pred = self.tensor_reader(pred, latents, self.config.get("v16", {}).get("active_rank"))
@@ -491,7 +503,7 @@ class JepaCore(nn.Module):
     def _observable_loss(self, context, predictions, future):
         # Leave out an entire stream BEFORE any cross-modal fusion. Reuse only unimodal features.
         y, mask = descriptors(future)
-        outputs = self.observations(predictions.unified)
+        outputs = self.observe(context, predictions)
         errors = self.observations.errors(outputs, y, mask, context.joint_mask.any(1))
         zero = predictions.unified.sum() * 0.0
         full, cross = [], []
@@ -588,7 +600,12 @@ class JepaCore(nn.Module):
             if self.context_action_mode in {"token", "both"}:
                 joint = torch.cat((joint, action_vector.unsqueeze(1)), dim=1)
                 joint_mask = torch.cat((joint_mask, action_valid.unsqueeze(1)), dim=1)
+        observed_history = None
+        if hasattr(self, "v19"):
+            from .recovery import recent
+            observed_history, _ = recent({"text": text, "audio": audio, "video": video})
         return JepaContext(
+            observed_history=observed_history,
             latents=latents,
             joint=joint,
             joint_mask=joint_mask,
