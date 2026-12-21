@@ -1,0 +1,11 @@
+{"labels": 396, "qwen": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe", "manifest": "b02b4457febacc0b2409dec15ac1ea2530088c1945d964bc889c47ee94cf8cd1"}
+media {'visual': (None, 0.0), 'sound': (None, 0.0)} 0.5521983255942663
+text {'visual': (None, 0.0), 'sound': (None, 0.0)} 0.5451919684807459
+A {'sentence': (None, 0.0), 'audio': (None, 0.0), 'video': (None, 0.0)} 139
+media {'visual': (None, 0.0), 'sound': (None, 0.0)} 0.5521983255942663
+text {'visual': (None, 0.0), 'sound': (None, 0.0)} 0.5451919684807459
+B {'sentence': (7, 1.0), 'audio': (None, 0.0), 'video': (None, 0.0)} 137
+media {'visual': (None, 0.0), 'sound': (None, 0.0)} 0.5521983255942663
+text {'visual': (None, 0.0), 'sound': (None, 0.0)} 0.5451919684807459
+C {'sentence': (None, 0.0), 'audio': (None, 0.0), 'video': (None, 0.0)} 139
+/home/promissory/Documents/tav-hades-v17.1/runs/v17_1_cpu_20261221_125022/summary.json
