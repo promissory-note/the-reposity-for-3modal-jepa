@@ -1,0 +1,83 @@
+{
+  "groups": [
+    "confirm",
+    "legacy",
+    "extra"
+  ],
+  "picked": "interaction",
+  "reference": "prediction",
+  "n": 528,
+  "actors": 44,
+  "seed": 42,
+  "draws": 20000,
+  "release": false,
+  "sentence": {
+    "results": {
+      "prediction": {
+        "correct": 173,
+        "win": 0.3276515142484145
+      },
+      "interaction": {
+        "correct": 187,
+        "win": 0.35416666689244186
+      },
+      "both": {
+        "correct": 200,
+        "win": 0.378787878731435
+      }
+    },
+    "delta": 0.026515152644027363,
+    "better": 22,
+    "worse": 13,
+    "paired_actor_percentile_95": [
+      -0.024621209807016632,
+      0.07765151390975172
+    ]
+  },
+  "audio": {
+    "results": {
+      "prediction": {
+        "correct": 156,
+        "win": 0.6537878940051253
+      },
+      "interaction": {
+        "correct": 156,
+        "win": 0.6314394074407491
+      },
+      "both": {
+        "correct": 148,
+        "win": 0.6166666786779057
+      }
+    },
+    "delta": -0.022348486564376137,
+    "better": 13,
+    "worse": 27,
+    "paired_actor_percentile_95": [
+      -0.04659090394323522,
+      0.0026515153321352873
+    ]
+  },
+  "video": {
+    "results": {
+      "prediction": {
+        "correct": 90,
+        "win": 0.5132575983350928
+      },
+      "interaction": {
+        "correct": 99,
+        "win": 0.5136363838206638
+      },
+      "both": {
+        "correct": 101,
+        "win": 0.5196969854560766
+      }
+    },
+    "delta": 0.000378785485571081,
+    "better": 17,
+    "worse": 18,
+    "paired_actor_percentile_95": [
+      -0.012121218171986666,
+      0.01287879388440739
+    ]
+  }
+}

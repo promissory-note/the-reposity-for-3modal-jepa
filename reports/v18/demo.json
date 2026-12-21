@@ -1,0 +1,115 @@
+{
+  "parent": {
+    "digest": "1d0f9729131646aa90f90f826a52bf7ab88eaab46b4cb0874d7e0658ff539317",
+    "windows": 6,
+    "triple": 6,
+    "semantic_n": 6,
+    "ranks": {
+      "text": 1.0,
+      "audio": 1.0,
+      "video": 1.1391123915384398
+    },
+    "drops": {
+      "text": -0.023911277397426364,
+      "audio": 0.017950302354431635,
+      "video": 0.03468995670919353
+    },
+    "audio": {
+      "pair": 0.5,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "mse": 0.8471173644065857,
+      "copy_mse": 0.006428694352507591,
+      "copy_pair": 0.5,
+      "skill": 0.007531748622735435
+    },
+    "video": {
+      "pair": 0.5,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "mse": 1.1634644269943237,
+      "copy_mse": 0.0728461816906929,
+      "copy_pair": 0.8333333333333334,
+      "skill": 0.05892223295577455
+    },
+    "parts": {
+      "future": 0.5,
+      "cross": 0.5047881636110332,
+      "semantic": 0.49011553451418877,
+      "skill": 0.03322699078925499,
+      "worst": 0.5,
+      "rank": 0.209274159435896,
+      "memory": 0.5
+    },
+    "score": 0.41492271948951803
+  },
+  "candidate": {
+    "digest": "1d0f9729131646aa90f90f826a52bf7ab88eaab46b4cb0874d7e0658ff539317",
+    "windows": 6,
+    "triple": 6,
+    "semantic_n": 6,
+    "ranks": {
+      "text": 1.0,
+      "audio": 1.0,
+      "video": 1.1394580486829955
+    },
+    "drops": {
+      "text": -0.019929851875181193,
+      "audio": 0.037810521858590275,
+      "video": 0.05930229835307485
+    },
+    "audio": {
+      "pair": 0.5,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "mse": 0.7411254048347473,
+      "copy_mse": 0.006428694352507591,
+      "copy_pair": 0.5,
+      "skill": 0.008599637617515983
+    },
+    "video": {
+      "pair": 0.5,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "mse": 1.008457064628601,
+      "copy_mse": 0.0728461816906929,
+      "copy_pair": 0.8333333333333334,
+      "skill": 0.06736887356862244
+    },
+    "parts": {
+      "future": 0.5,
+      "cross": 0.5128638280560807,
+      "semantic": 0.4896790822191785,
+      "skill": 0.03798425559306921,
+      "worst": 0.5,
+      "rank": 0.20929720324553305,
+      "memory": 0.5000042249623137
+    },
+    "score": 0.4171873376934456
+  },
+  "worth_repeating": false,
+  "blockers": [
+    "score",
+    "future",
+    "audio",
+    "video",
+    "no_three_way_gain"
+  ],
+  "release": false,
+  "synthetic": true,
+  "guard_blockers": [
+    "score",
+    "future",
+    "audio",
+    "video",
+    "no_three_way_gain"
+  ]
+}
