@@ -1,0 +1,1 @@
+{"fixture": "synthetic", "online": 560344252, "ema": 70256928, "max_abs_change": {"predictions": 0.0, "targets": 0.0}, "control_response": 0.12373214960098267, "shape": [1, 4, 1024]}

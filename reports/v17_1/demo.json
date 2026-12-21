@@ -1,0 +1,180 @@
+{
+  "scores": {
+    "initial": 0.26661349539464163,
+    "reference": 0.2798423620162648,
+    "candidate": 0.27983999206659854
+  },
+  "blockers": [
+    "audio_regression",
+    "no_gain",
+    "synthetic",
+    "video_regression"
+  ],
+  "worth_replication": false,
+  "release": false,
+  "initial": {
+    "windows": 6,
+    "text_bins": 6,
+    "text_obs_mse": 1.497551719347636,
+    "audio_model": {
+      "mse": 0.8471173644065857,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "audio_copy": {
+      "mse": 0.006428694352507591,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_model": {
+      "mse": 1.1634644269943237,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_copy": {
+      "mse": 0.0728461816906929,
+      "sources": {
+        "s14": 0.8333333333333334,
+        "s15": 0.8333333333333334
+      },
+      "pair": 0.8333333333333334
+    },
+    "targets_sha": "29c24928f058a3ab95871266c7182296806dbf0499503fee8c413c09305f8824",
+    "shared_rank": {
+      "audio": {
+        "n": 6,
+        "rank": 1.0
+      },
+      "video": {
+        "n": 6,
+        "rank": 1.1391123915384398
+      },
+      "text": {
+        "n": 6,
+        "rank": 1.0
+      }
+    }
+  },
+  "arms": [
+    "fixed",
+    "adaptive"
+  ],
+  "reference": {
+    "windows": 6,
+    "text_bins": 6,
+    "text_obs_mse": 0.9561281204223633,
+    "audio_model": {
+      "mse": 0.4009923040866852,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "audio_copy": {
+      "mse": 0.006428694352507591,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_model": {
+      "mse": 0.6303671002388,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_copy": {
+      "mse": 0.0728461816906929,
+      "sources": {
+        "s14": 0.8333333333333334,
+        "s15": 0.8333333333333334
+      },
+      "pair": 0.8333333333333334
+    },
+    "targets_sha": "29c24928f058a3ab95871266c7182296806dbf0499503fee8c413c09305f8824",
+    "shared_rank": {
+      "audio": {
+        "n": 6,
+        "rank": 1.0
+      },
+      "video": {
+        "n": 6,
+        "rank": 1.1697180076204183
+      },
+      "text": {
+        "n": 6,
+        "rank": 1.0
+      }
+    }
+  },
+  "candidate": {
+    "windows": 6,
+    "text_bins": 6,
+    "text_obs_mse": 0.956057478984197,
+    "audio_model": {
+      "mse": 0.40099406242370605,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "audio_copy": {
+      "mse": 0.006428694352507591,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_model": {
+      "mse": 0.6304309964179993,
+      "sources": {
+        "s14": 0.5,
+        "s15": 0.5
+      },
+      "pair": 0.5
+    },
+    "video_copy": {
+      "mse": 0.0728461816906929,
+      "sources": {
+        "s14": 0.8333333333333334,
+        "s15": 0.8333333333333334
+      },
+      "pair": 0.8333333333333334
+    },
+    "targets_sha": "29c24928f058a3ab95871266c7182296806dbf0499503fee8c413c09305f8824",
+    "shared_rank": {
+      "audio": {
+        "n": 6,
+        "rank": 1.0
+      },
+      "video": {
+        "n": 6,
+        "rank": 1.1697366432983263
+      },
+      "text": {
+        "n": 6,
+        "rank": 1.0
+      }
+    }
+  },
+  "samples_sha": "953963722ff830530a0072932c6f3f0f130c24f5b994a2136ba54907c8eecef8",
+  "seed": 42,
+  "steps": 48,
+  "parent": null,
+  "synthetic": true
+}

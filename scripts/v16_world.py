@@ -71,12 +71,35 @@ def main():
     )
     p.add_argument(
         "--v17",
-        choices=["anchor", "rank"],
+        choices=[
+            "anchor",
+            "rank",
+            "fixed",
+            "adaptive",
+            "memory",
+            "correct",
+            "tensor",
+            "matched",
+        ],
         help="paired V17 continuation with fixed targets",
     )
     a = p.parse_args()
+    v171 = a.v17 and a.v17 not in ("anchor", "rank")
     if a.v17:
-        from v17_world import configure, Device, Host, CONTROL, audit
+        from v17_world import Host, audit
+
+        if v171:
+            from v171_control import (
+                configure,
+                Engine as Device,
+                RECOVERY as CONTROL,
+                initialize,
+            )
+
+            if a.grad_accum != 1 or a.cpu_accum:
+                p.error("V17.1 feedback uses one window per optimizer step")
+        else:
+            from v17_world import configure, Device, CONTROL
 
         if (
             a.v14_control
@@ -87,7 +110,9 @@ def main():
         ):
             p.error("V17 needs unmodified paired settings and full validation")
         if not a.compact_demo and (not a.parent or file_sha256(a.parent) != CONTROL):
-            p.error("V17 requires the original V16 run's V14 control checkpoint")
+            p.error(
+                "wrong or missing parent: V17 needs control, V17.1 needs V16.1 candidate"
+            )
     if a.grad_accum < 1 or (a.cpu_accum and a.grad_accum < 2):
         p.error("positive accumulation required, use at least 2 for host accumulation")
     if a.video_cache and not a.video_cache.is_file():
@@ -181,6 +206,8 @@ def main():
         else:
             inherit(net, checkpoint["model"])
         del checkpoint
+    if v171:
+        initialize(net)
     online = net.online_parameter_count()
     target = net.target_parameter_count()
     if not a.compact_demo and (online, target) != BUDGET:
@@ -332,6 +359,8 @@ def main():
     elapsed = time.perf_counter() - started
     if engine._accumulated_micro_steps:
         engine._flush_accumulation()
+    if v171:
+        net.unified_fusion_weights = cfg["model"]["unified_fusion_weights"].copy()
     validation = engine._validate(epochs) if a.validate else None
     fixed = audit(engine, val_loader) if a.v17 and a.validate else None
     if device.type == "cuda":
@@ -382,6 +411,8 @@ def main():
         stats.update(
             v17=a.v17, fixed=fixed, before=before, samples_sha=stream.hexdigest()
         )
+    if v171:
+        stats["controller_trace"] = engine.feedback.trace
     engine.logger.close()
     (a.out / "config.json").write_text(
         json.dumps(cfg, indent=2, allow_nan=False) + "\n"
