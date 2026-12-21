@@ -1,0 +1,114 @@
+{
+  "source": "f624f1868a88533808f3a125f77c254ecde13368d353f5e7c64d3ae25d541a89",
+  "vocab_size": 122,
+  "cache": "171be8836fa33d587273e290e6f75d4f5f4f904f7c7f39d8dc7b6cbf244292ae",
+  "release": false,
+  "gains": {
+    "predictor": 0.10341662913560867,
+    "bridge": 0.18167592585086823
+  },
+  "fit": {
+    "visible": 220,
+    "scored": 220,
+    "metrics": {
+      "frequency": {
+        "mean_ap": 0.3625618138265881,
+        "top1": 0.37272727272727274
+      },
+      "predictor": {
+        "mean_ap": 0.6478705514899709,
+        "top1": 0.5727272727272728
+      },
+      "calibrated_predictor": {
+        "mean_ap": 0.3965634905225174,
+        "top1": 0.37272727272727274
+      },
+      "bridge": {
+        "mean_ap": 0.7480186456306415,
+        "top1": 0.7181818181818181
+      },
+      "calibrated_bridge": {
+        "mean_ap": 0.4467748461460525,
+        "top1": 0.37272727272727274
+      }
+    }
+  },
+  "search": {
+    "visible": 74,
+    "scored": 74,
+    "metrics": {
+      "frequency": {
+        "mean_ap": 0.37219806297405345,
+        "top1": 0.32432432432432434
+      },
+      "predictor": {
+        "mean_ap": 0.2893760081103726,
+        "top1": 0.28378378378378377
+      },
+      "calibrated_predictor": {
+        "mean_ap": 0.37444306703636776,
+        "top1": 0.32432432432432434
+      },
+      "bridge": {
+        "mean_ap": 0.30142435874487905,
+        "top1": 0.25675675675675674
+      },
+      "calibrated_bridge": {
+        "mean_ap": 0.3733379686553333,
+        "top1": 0.32432432432432434
+      }
+    }
+  },
+  "guard": {
+    "visible": 59,
+    "scored": 59,
+    "metrics": {
+      "frequency": {
+        "mean_ap": 0.4096410134333675,
+        "top1": 0.3050847457627119
+      },
+      "predictor": {
+        "mean_ap": 0.3648294341134823,
+        "top1": 0.3050847457627119
+      },
+      "calibrated_predictor": {
+        "mean_ap": 0.41429680188075974,
+        "top1": 0.3050847457627119
+      },
+      "bridge": {
+        "mean_ap": 0.3256354534493412,
+        "top1": 0.3050847457627119
+      },
+      "calibrated_bridge": {
+        "mean_ap": 0.4116906147702771,
+        "top1": 0.3050847457627119
+      }
+    }
+  },
+  "validation": {
+    "visible": 68,
+    "scored": 67,
+    "metrics": {
+      "frequency": {
+        "mean_ap": 0.3144987827417121,
+        "top1": 0.29850746268656714
+      },
+      "predictor": {
+        "mean_ap": 0.26516482623210597,
+        "top1": 0.19402985074626866
+      },
+      "calibrated_predictor": {
+        "mean_ap": 0.3171506610268088,
+        "top1": 0.29850746268656714
+      },
+      "bridge": {
+        "mean_ap": 0.28090762839054884,
+        "top1": 0.2537313432835821
+      },
+      "calibrated_bridge": {
+        "mean_ap": 0.32105775566688227,
+        "top1": 0.29850746268656714
+      }
+    }
+  }
+}
