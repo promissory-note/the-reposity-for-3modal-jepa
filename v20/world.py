@@ -191,6 +191,14 @@ class World(nn.Module):
             base.append(recent(unit(x[m]), ok)[:, None])
         return streams, private, base, mask
 
+    def temporal_memory(self, history):
+        """Extension point for a causal, per-window memory. No state crosses participants."""
+        return history
+
+    def refine(self, previous, prediction, history):
+        """Extension point for an iterative correction from history only."""
+        return prediction
+
     def forward(self, x, drop=None, ablate=None):
         if ablate and (self.training or torch.is_grad_enabled()):
             raise ValueError("evaluation only")
@@ -216,12 +224,14 @@ class World(nn.Module):
             mix = mix + 0.35 * cross
         if ablate != "triple":
             mix = mix + 0.20 * weights[:, 6, None] * triple
-        h = unit(stack(self.fusion, mix))
+        h = self.temporal_memory(unit(stack(self.fusion, mix)))
         if self.profile != "demo" and h.size(1) != 16:
             raise ValueError("wrong history")
         q = self.query + h[:, -1:]
         for _ in range(self.plan.loops):
-            q = unit(stack(self.shared, torch.cat([h, q], 1))[:, -4:])
+            q = self.refine(
+                q, unit(stack(self.shared, torch.cat([h, q], 1))[:, -4:]), h
+            )
         pred = []
         local = []
         for i, layer in enumerate(self.private):

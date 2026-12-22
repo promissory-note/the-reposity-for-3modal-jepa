@@ -1,0 +1,8 @@
+numpy>=1.26,<2.3
+scipy>=1.13,<1.16
+av>=14,<19
+transformers==4.57.6
+huggingface-hub>=0.34,<1
+safetensors>=0.5
+bitsandbytes>=0.47,<0.50
+pytest>=8,<10

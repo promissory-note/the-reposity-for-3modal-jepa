@@ -13,11 +13,11 @@ from .common import DIMS, FOLDS, digest, load, read, sha
 
 
 class Data:
-    def __init__(self, root):
+    def __init__(self, root, *, allow_fixture=False):
         self.root = root
         index = read(root / "index.json")
         self.synthetic = index["synthetic"]
-        if index["version"] != VERSION or index["synthetic"]:
+        if index["version"] != VERSION or (index["synthetic"] and not allow_fixture):
             raise ValueError("wrong cache")
         self.dims = tuple(index["dims"])
         if self.dims != DIMS:
@@ -71,7 +71,7 @@ class Data:
             self.checked.add(name)
         return load(path).float()
 
-    def sample(self, i):
+    def sample(self, i, *, history_only=False):
         row = self.rows[i]
         k = row["video_id"]
         t = self.time(i)
@@ -97,7 +97,8 @@ class Data:
             mask[:, 2] = count > 0
             return (*av, z / count.clamp_min(1)[:, None], mask)
 
-        return side(t - 4, t, True), side(t, t + 1, False)
+        past = side(t - 4, t, True)
+        return past if history_only else (past, side(t, t + 1, False))
 
     def batch(self, ids, device):
         return tuple(

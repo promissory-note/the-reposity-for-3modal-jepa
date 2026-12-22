@@ -166,10 +166,12 @@ def shard(m, k, i):
 @torch.inference_mode()
 def build(audit, out, assets, device, batch=8, factory=encoder, lock=None):
     files, rows = checked(audit)
+    synthetic = factory is not encoder or lock is not None
     lock = verify(assets) if lock is None else lock
     identity = digest(
         [
             VERSION,
+            synthetic,
             lock,
             sha(audit / "windows.jsonl"),
             sha(audit / "V20_DATA_INVENTORY.json"),
@@ -232,7 +234,7 @@ def build(audit, out, assets, device, batch=8, factory=encoder, lock=None):
         dict(
             version=VERSION,
             identity=identity,
-            synthetic=False,
+            synthetic=synthetic,
             dims=DIMS,
             checks=checks,
             rows=rows,

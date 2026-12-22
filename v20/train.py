@@ -88,6 +88,14 @@ def fit(a, data, device, job, p, steps, retain, interrupt=None):
             elapsed = ck["elapsed"]
             peak = ck["peak"]
         del ck
+    # Discard only the uncommitted tail of our own log after an interrupted save.
+    trace = folder / "steps.jsonl"
+    if trace.exists():
+        with trace.open("rb+") as streamfile:
+            for pos in range(1, start + 1):
+                if json.loads(streamfile.readline())["step"] != pos:
+                    raise ValueError("bad training log")
+            streamfile.truncate()
     print(job, "step", start, "of", steps, "online", count(world), p, flush=True)
     stream = hashlib.sha256()
     now = time.monotonic()
@@ -133,7 +141,9 @@ def fit(a, data, device, job, p, steps, retain, interrupt=None):
         if i == 1 or i % 10 == 0 or i == steps:
             print(job, i, round(row["loss"], 5), round(peak, 3), "GiB", flush=True)
         del total, terms
-        if i % a.save_every == 0 or i == interrupt or i == steps:
+        if not getattr(a, "preflight", False) and (
+            i % a.save_every == 0 or i == interrupt or i == steps
+        ):
             save(
                 active,
                 dict(
@@ -175,7 +185,8 @@ def fit(a, data, device, job, p, steps, retain, interrupt=None):
             ),
         )
         result["sha"] = sha(folder / "model.pt")
-    result["metrics"] = assess(world, data, "search", a.cap, device)
+    if not getattr(a, "preflight", False):
+        result["metrics"] = assess(world, data, "search", a.cap, device)
     result["peak_gib"] = max(peak, safety(device))
     dump(final, result)
     return result
@@ -264,6 +275,21 @@ def run(a):
             and sum(bool(data.rows[i]["past_ids"]) for i in subset) < 2
         ):
             p_error("insufficient text history in " + k)
+        if not data.synthetic:
+            observed = [data.rows[i] for i in subset if data.rows[i]["onset_ids"]]
+            by = {}
+            for row in observed:
+                by.setdefault(row["video_id"], []).append(row["future"][0])
+            if not any(max(ts) - min(ts) >= 5 for ts in by.values()):
+                p_error(
+                    "insufficient separated text targets in "
+                    + k
+                    + "; increase --cap or check annotations"
+                )
+    if not data.synthetic and not any(
+        data.rows[i]["onset_ids"] for pair in data.pairs for i in pair
+    ):
+        p_error("no training events")
     a.out.mkdir(exist_ok=True, parents=True)
     if a.cache and a.out.resolve().is_relative_to(a.cache.resolve()):
         p_error("place run outside cache")
@@ -272,6 +298,7 @@ def run(a):
     )
     config = dict(
         source=source,
+        preflight=getattr(a, "preflight", False),
         cache=data.key,
         synthetic=data.synthetic,
         profile=a.profile,
@@ -296,6 +323,11 @@ def run(a):
         dump(meta, config)
     if (a.out / "summary.json").exists():
         report(a.out, read(a.out / "summary.json"), read(a.out / "reviews.json"))
+        return
+    if getattr(a, "preflight", False):
+        if a.trials:
+            p_error("preflight does not search")
+        print(fit(a, data, device, "preflight", Plan(), a.steps, False))
         return
     if a.profile == "full" and shutil.disk_usage(a.out).free < 14 * 2**30:
         raise OSError("need 14 GiB free for atomic saves")
@@ -368,6 +400,7 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--lr", type=float, default=6e-5)
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--preflight", action="store_true")
     a = p.parse_args()
     a.device = a.device or ("cpu" if a.profile == "demo" else "cuda")
     if (
