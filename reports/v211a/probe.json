@@ -1,0 +1,55 @@
+{
+  "vision": {
+    "profile": "A",
+    "backbone": "torchvision.convnext_tiny.IMAGENET1K_V1",
+    "url": "https://download.pytorch.org/models/convnext_tiny-983f1562.pth",
+    "sha256": "983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
+    "layout": "pool768+4x8x(48deep+24mid)-sign211-v1",
+    "stages": [
+      5,
+      7
+    ],
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "assets": "38731842b16d537c3deb49115fd634e6d0b2abb3c69d3ccbf2a4503894bf812e",
+  "device": "cpu",
+  "video": {
+    "shape": [
+      2,
+      3072
+    ],
+    "delta": 0.38425150513648987,
+    "reserved": 0,
+    "global_deep_local": [
+      0.5905309319496155,
+      0.45810046792030334,
+      0.030274072661995888
+    ]
+  },
+  "audio": {
+    "shape": [
+      2,
+      4,
+      800
+    ],
+    "delta": 0.11463065445423126,
+    "reserved": 0
+  },
+  "text": {
+    "shape": [
+      2,
+      1024
+    ],
+    "delta": 0.016809850931167603,
+    "reserved": 0
+  }
+}

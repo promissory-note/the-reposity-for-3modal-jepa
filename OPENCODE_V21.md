@@ -1,8 +1,6 @@
-# 给 OpenCode 的任务 · HADES V21.1
+# 给 OpenCode 的任务 · HADES V21.1-A
 
-在 Linux/WSL 的新工作树运行。保留 V21 原实验，禁止混用旧视频缓存、已有训练目录或权重。先读 [固定视觉前端说明](reports/V211_VISION.md)。原 [V21 设计](reports/HADES_V21.md) 中旧视觉模型和联调记录只适用于对照版本。
-
-先用自己的 Hugging Face 账号在 [Meta 模型页](https://huggingface.co/facebook/dinov3-convnext-tiny-pretrain-lvd1689m) 阅读许可并申请访问。获批后在本机执行 hf auth login，使用只读权限，勿将令牌写进仓库、对话或执行日志。已有获批快照可按说明设置 DINO_DIR，跳过登录。
+使用配置 A，冻结 torchvision ConvNeXt-Tiny ImageNet-1K V1，同时取中层和深层特征。无需申请 Meta 访问权限，不需要 Hugging Face Token。禁止自动切换骨干或让 HADES 搜索视觉配置。保留已有实验、模型和数据。先读 [配置 A 的设计与验证](reports/V211_VISION.md)。
 
 ## 视频下载期间
 
@@ -12,23 +10,25 @@
 set -euo pipefail
 cd "${OLD:-$HOME/Documents/tav-hades-v16}"
 git remote get-url origin
-git fetch origin research/hades-v21.1
-TREE="$(dirname "$PWD")/tav-v211-$(date +%Y%m%d_%H%M%S)"
+git fetch origin research/hades-v21.1-a
+TREE="$(dirname "$PWD")/tav-v211-a-$(date +%Y%m%d_%H%M%S)"
 GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach "$TREE" FETCH_HEAD
 cd "$TREE"
 git rev-parse HEAD
 nvidia-smi
 df -h "$HOME"
-export V21_HOME="$HOME/JEPA_Assets/V21.1"
+export V21_HOME="$HOME/JEPA_Assets/V21.1-A"
 export CACHE21="$V21_HOME/cache"
-unset RUN21
+unset RUN21 V21_READONLY_ASSETS
 bash scripts/v21_install.sh
-# 仅在尚未登录且没有本地获批快照时，由账户持有人在终端执行下一行
-# "$HOME/.venvs/tav-v21/bin/hf" auth login
+# 可选。仅在 V21.0 权重齐全且哈希匹配时取消下一行注释
+# export V21_READONLY_ASSETS="$HOME/JEPA_Assets/V21/assets"
 bash scripts/v21_local.sh assets
 ```
 
-assets 下载约 2 GB，逐个核对 [固定版本及哈希](v21/vision.py)，离线调用三个模型做前向检查，生成 assets/probe21.json。使用 [生成式 Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)、[Meta DINOv3 ConvNeXt-Tiny](https://huggingface.co/facebook/dinov3-convnext-tiny-pretrain-lvd1689m) 和 [微软 BEATs Iter3 预训练版](https://github.com/microsoft/unilm/tree/51efcc539594757abf9801102c834a63406b5084/beats)。微软 OneDrive 链接在云端返回 401，默认使用 [lpepino 镜像](https://huggingface.co/lpepino/beats_ckpts) 的固定版本。若已从官方取得同一份权重，可在 assets 前设 BEATS_PT 为其绝对路径。校验不同应暂停核对来源。禁用远程自定义代码，保留受限加载。不要混用 V20 的 Embedding 权重与缓存。
+assets 下载约 2 GB，逐个核对[权重清单](v21/assets.py)，离线调用三个模型做前向检查，生成 assets/probe21.json。视觉探测字段 global_deep_local 应为三个正数。使用 [生成式 Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)、[torchvision ConvNeXt-Tiny](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.convnext_tiny.html) 和 [微软 BEATs Iter3 预训练版](https://github.com/microsoft/unilm/tree/51efcc539594757abf9801102c834a63406b5084/beats)。微软 OneDrive 链接在云端返回 401，默认使用 [lpepino 镜像](https://huggingface.co/lpepino/beats_ckpts) 的固定版本。若已从官方取得同一份权重，可在 assets 前设 BEATS_PT 为其绝对路径。校验不同应暂停核对来源。禁用远程自定义代码，保留受限加载。不要混用 V20 的 Embedding 权重与缓存。
+
+设置 V21_READONLY_ASSETS 后，整个流程只读该目录，探测报告写在 $V21_HOME/probe21.json。后续命令保持同一环境变量。目录缺文件或版本不匹配时停止，取消该变量后可在新目录重新执行 assets。不能用配置 B 目录。两种方式都必须重建 A 的特征缓存，旧 V21.0 仅有 2×2 特征，输出维数相同也不兼容。
 
 ## 媒体下载完成后
 
@@ -68,7 +68,7 @@ race 做 200 步预热、60 步校准、8 个各 25 步的短训和两个各 800
 
 ## 独立推理
 
-从 cache/index.json 的 rows 中取一个真实窗口 id 赋给 WINDOW_ID。默认只输出隐状态，添加 `--assets "$V21_HOME/assets"` 后使用已完成的对应语言头生成英文短语。OUT 必须是新文件。
+从 cache/index.json 的 rows 中取一个真实窗口 id 赋给 WINDOW_ID。默认只输出隐状态，添加 `--assets "${V21_READONLY_ASSETS:-$V21_HOME/assets}"` 后使用已完成的对应语言头生成英文短语。OUT 必须是新文件。
 
 ```bash
 "$HOME/.venvs/tav-v21/bin/python" -m v21.predict \
