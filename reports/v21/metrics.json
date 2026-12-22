@@ -1,0 +1,549 @@
+{
+  "decision": {
+    "blockers": [
+      "search",
+      "guard/predictor_no_gain",
+      "guard/text",
+      "guard/need_more_people",
+      "guard/video_persistence",
+      "guard/audio_persistence",
+      "guard/score",
+      "validation/text",
+      "validation/need_more_people",
+      "validation/video_persistence",
+      "validation/audio_persistence",
+      "validation/score"
+    ],
+    "worth_repeating": false,
+    "release": false,
+    "keep": "anchor"
+  },
+  "lock": {
+    "models": {
+      "anchor": "6abdd4b3f66f39e0d3327a58ea3c2317cb07b1b9599f154fa90b8c34f7dbd7b8",
+      "candidate": "ba85ea6d63a0ea8ec03781797639dfcb6d2b86004b86fdc4de867594736d7b00"
+    },
+    "eligible": false,
+    "cache": "e6be78564fd3e459d2991fd7dceab33267bff73857e2783140699a0badae7e1e",
+    "run": "e4c7f4394dd947f40747fd70eaee89cb3fb45b6635d93f39deeb9a172ecbb1ef"
+  },
+  "arms": {
+    "anchor": {
+      "params": {
+        "input": 264960,
+        "world": 19328829,
+        "output": 328448,
+        "online": 19922237
+      },
+      "plan": {
+        "bond": 2,
+        "prediction_bond": 2,
+        "depth": 6,
+        "loops": 1,
+        "mask": 20,
+        "emphasis": 0
+      },
+      "seconds_per_step": 0.45267612000073615,
+      "peak_gib": 0.0,
+      "stream": "76e36ec8bddea86ef7e0e69936bc60cebf20e9e30d2db4075b56d34c0b669a04",
+      "profile": "pilot",
+      "language": {
+        "key": "6a663a892458ae59fdd736f09d03677694f09e29d8391d528f8831b0616b4153",
+        "model": "6abdd4b3f66f39e0d3327a58ea3c2317cb07b1b9599f154fa90b8c34f7dbd7b8",
+        "cache": "e6be78564fd3e459d2991fd7dceab33267bff73857e2783140699a0badae7e1e",
+        "counts": {
+          "fit": 4,
+          "guard": 2,
+          "validation": 2
+        },
+        "release": false,
+        "teacher": {
+          "steps": 3,
+          "ce": 9.565438747406006,
+          "loss": 9.62018092473348,
+          "sha": "22a885dc6cf2675c1134b723170a8b541065037e26e6f67dd1d1f4da94d3ee17"
+        },
+        "mixed": {
+          "steps": 2,
+          "ce": 7.959892511367798,
+          "loss": 8.005030155181885,
+          "sha": "dd7a804891d4f03edcd15af951c53f2d31678d0b87170d23dd044a1ff8143ece"
+        },
+        "reviews": {
+          "guard": {
+            "ce": 7.4239232540130615,
+            "teacher_ce": 7.199251651763916,
+            "wrong_ce": 7.502873659133911,
+            "blank_ce": 17.851404190063477,
+            "semantic": 0.6041826456785202,
+            "recall": 0.0,
+            "precision": 0.0,
+            "n": 2,
+            "gain": 0.07895040512084961,
+            "output_score": 0.31298303845791814,
+            "grounded": true,
+            "efficiency": 1.0,
+            "total": 0.5888952822579628
+          },
+          "validation": {
+            "ce": 7.371582746505737,
+            "teacher_ce": 7.3350231647491455,
+            "wrong_ce": 7.455707550048828,
+            "blank_ce": 17.851404190063477,
+            "semantic": 0.6041826456785202,
+            "recall": 0.0,
+            "precision": 0.0,
+            "n": 2,
+            "gain": 0.08412480354309082,
+            "output_score": 0.31376047289677234,
+            "grounded": true,
+            "efficiency": 1.0,
+            "total": 0.5886511070634567
+          }
+        },
+        "peak_gib": 0.0
+      },
+      "guard": {
+        "fold": "guard",
+        "windows": 5,
+        "sources": 1,
+        "target": "d2bb1b7e3212ce5ac322636947afcfd32e65d0153ea82bd9e5a36fa31739a94d",
+        "triple": 5,
+        "text_n": 4,
+        "text_videos": 1,
+        "text": 0.5,
+        "ranks": {
+          "video": 2.5374657774382654,
+          "audio": 3.706903040279203,
+          "text": 3.374012434579475
+        },
+        "drops": {
+          "video": -0.0006819943082518876,
+          "audio": 0.00849143322557211,
+          "text": 0.0012737454380840063
+        },
+        "effect": {
+          "pairs": 1.8533490219851956e-05,
+          "triple": 1.4013142390467692e-05,
+          "predictor": 9.652397238824051e-06
+        },
+        "gain": {
+          "pairs": -0.00040957293822430074,
+          "triple": -0.0001086981501430273,
+          "predictor": -0.00022834600531496108
+        },
+        "balance": 0.49965900284587406,
+        "pair": 0.7916666567325592,
+        "delta": 0.5,
+        "motion": 0.5171780288219452,
+        "worst": 0.7916666567325592,
+        "score": 0.5988274642311053,
+        "v20": 0.5909015030687442,
+        "input_score": 0.6847331649270441,
+        "input_rank": 3.5316703625223793,
+        "alignment_loss": 0.9859620332717896,
+        "relation_loss": 1.9701849669218064e-05,
+        "wrong_history_mse": null,
+        "matched_mse": 0.23607531189918518,
+        "no_text_mse": 0.23731966316699982,
+        "no_text_skill": 0.5190384387969971,
+        "refinement": 0.5,
+        "shared_mse": 0.7147198915481567,
+        "video": {
+          "mse": 0.4517592787742615,
+          "copy_mse": 0.49102139472961426,
+          "copy_pair": 0.8333333134651184,
+          "pair": 0.8333333134651184,
+          "delta": 0.5,
+          "motion": 0.5202286839485168,
+          "horizons": [
+            0.1733441948890686,
+            0.41156768798828125,
+            0.5787173509597778,
+            0.6434077620506287
+          ]
+        },
+        "audio": {
+          "mse": 0.020391330122947693,
+          "copy_mse": 0.02170378714799881,
+          "copy_pair": 0.75,
+          "pair": 0.75,
+          "delta": 0.5,
+          "motion": 0.5141273736953735,
+          "horizons": [
+            0.01682860031723976,
+            0.015075950883328915,
+            0.020051732659339905,
+            0.02960903011262417
+          ]
+        }
+      },
+      "validation": {
+        "fold": "validation",
+        "windows": 5,
+        "sources": 1,
+        "target": "78137c6ad07986db2879497c7b982b21e445e7c32b0d74cdd3f17e9fe793c83b",
+        "triple": 5,
+        "text_n": 4,
+        "text_videos": 1,
+        "text": 0.5,
+        "ranks": {
+          "video": 2.5374657774382654,
+          "audio": 2.5667429729652977,
+          "text": 3.374012434579475
+        },
+        "drops": {
+          "video": 0.0011848685098811984,
+          "audio": 0.008141056634485722,
+          "text": 0.0022527750115841627
+        },
+        "effect": {
+          "pairs": 2.0561998098855838e-05,
+          "triple": 1.3165478776500095e-05,
+          "predictor": 9.503079127171077e-06
+        },
+        "gain": {
+          "pairs": -0.00021798533271066844,
+          "triple": -0.00016563263488933444,
+          "predictor": -7.33148044673726e-05
+        },
+        "balance": 0.5005924342549406,
+        "pair": 0.7916666567325592,
+        "delta": 0.5,
+        "motion": 0.5182592868804932,
+        "worst": 0.7916666567325592,
+        "score": 0.5990135088685243,
+        "v20": 0.5912110978213605,
+        "input_score": 0.6815217024293329,
+        "input_rank": 3.5316703625223793,
+        "alignment_loss": 1.0083508491516113,
+        "relation_loss": 1.9701849669218064e-05,
+        "wrong_history_mse": null,
+        "matched_mse": 0.23470835387706757,
+        "no_text_mse": 0.2362174093723297,
+        "no_text_skill": 0.519088089466095,
+        "refinement": 0.5,
+        "shared_mse": 0.7578502893447876,
+        "video": {
+          "mse": 0.4520762860774994,
+          "copy_mse": 0.49102139472961426,
+          "copy_pair": 0.8333333134651184,
+          "pair": 0.8333333134651184,
+          "delta": 0.5,
+          "motion": 0.5200423002243042,
+          "horizons": [
+            0.173490971326828,
+            0.4118899405002594,
+            0.5790981650352478,
+            0.6438262462615967
+          ]
+        },
+        "audio": {
+          "mse": 0.017340438440442085,
+          "copy_mse": 0.018579326570034027,
+          "copy_pair": 0.75,
+          "pair": 0.75,
+          "delta": 0.5,
+          "motion": 0.5164762735366821,
+          "horizons": [
+            0.01379057951271534,
+            0.012243985198438168,
+            0.01512612123042345,
+            0.028201062232255936
+          ]
+        }
+      }
+    },
+    "candidate": {
+      "params": {
+        "input": 264960,
+        "world": 19328829,
+        "output": 328448,
+        "online": 19922237
+      },
+      "plan": {
+        "bond": 4,
+        "prediction_bond": 2,
+        "depth": 6,
+        "loops": 1,
+        "mask": 20,
+        "emphasis": 0
+      },
+      "seconds_per_step": 0.48280659966621897,
+      "peak_gib": 0.0,
+      "stream": "76e36ec8bddea86ef7e0e69936bc60cebf20e9e30d2db4075b56d34c0b669a04",
+      "profile": "pilot",
+      "guard": {
+        "fold": "guard",
+        "windows": 5,
+        "sources": 1,
+        "target": "d2bb1b7e3212ce5ac322636947afcfd32e65d0153ea82bd9e5a36fa31739a94d",
+        "triple": 5,
+        "text_n": 4,
+        "text_videos": 1,
+        "text": 0.5,
+        "ranks": {
+          "video": 2.5515093799951742,
+          "audio": 3.705108526731028,
+          "text": 3.3776173246115233
+        },
+        "drops": {
+          "video": 0.0008468947489745915,
+          "audio": 0.006587263196706772,
+          "text": 0.0019486021483317018
+        },
+        "effect": {
+          "pairs": 1.6846870494191535e-05,
+          "triple": 1.2955441889062058e-05,
+          "predictor": 9.44824205362238e-06
+        },
+        "gain": {
+          "pairs": 0.00017508116434328258,
+          "triple": 6.528782250825316e-05,
+          "predictor": -0.000153500703163445
+        },
+        "balance": 0.5004234473744873,
+        "pair": 0.7916666567325592,
+        "delta": 0.5,
+        "motion": 0.5169695317745209,
+        "worst": 0.7916666567325592,
+        "score": 0.5990649589973744,
+        "v20": 0.5909362481121206,
+        "input_score": 0.6848396128621483,
+        "input_rank": 3.5316703625223793,
+        "alignment_loss": 0.9859272241592407,
+        "relation_loss": 1.9701849669218064e-05,
+        "wrong_history_mse": null,
+        "matched_mse": 0.2363552302122116,
+        "no_text_mse": 0.2377009093761444,
+        "no_text_skill": 0.5191032886505127,
+        "refinement": 0.5,
+        "shared_mse": 0.7731071710586548,
+        "video": {
+          "mse": 0.4523434042930603,
+          "copy_mse": 0.49102139472961426,
+          "copy_pair": 0.8333333134651184,
+          "pair": 0.8333333134651184,
+          "delta": 0.5,
+          "motion": 0.5198716521263123,
+          "horizons": [
+            0.1735653430223465,
+            0.4121256172657013,
+            0.5794969201087952,
+            0.6441859006881714
+          ]
+        },
+        "audio": {
+          "mse": 0.020367048680782318,
+          "copy_mse": 0.02170378714799881,
+          "copy_pair": 0.75,
+          "pair": 0.75,
+          "delta": 0.5,
+          "motion": 0.5140674114227295,
+          "horizons": [
+            0.016747143119573593,
+            0.014990090392529964,
+            0.02000882290303707,
+            0.029722142964601517
+          ]
+        }
+      },
+      "validation": {
+        "fold": "validation",
+        "windows": 5,
+        "sources": 1,
+        "target": "78137c6ad07986db2879497c7b982b21e445e7c32b0d74cdd3f17e9fe793c83b",
+        "triple": 5,
+        "text_n": 4,
+        "text_videos": 1,
+        "text": 0.5,
+        "ranks": {
+          "video": 2.5515093799951742,
+          "audio": 2.5676378995469706,
+          "text": 3.3776173246115233
+        },
+        "drops": {
+          "video": 0.0007703191367909312,
+          "audio": 0.006120605859905481,
+          "text": 0.001724585541523993
+        },
+        "effect": {
+          "pairs": 1.7134449080913328e-05,
+          "triple": 1.505649106547935e-05,
+          "predictor": 9.353042514703702e-06
+        },
+        "gain": {
+          "pairs": 0.00020924110140185803,
+          "triple": -0.0008660761523060501,
+          "predictor": 3.6771361919818446e-05
+        },
+        "balance": 0.5003851595683955,
+        "pair": 0.7916666567325592,
+        "delta": 0.5,
+        "motion": 0.5178107023239136,
+        "worst": 0.7916666567325592,
+        "score": 0.5991566493199652,
+        "v20": 0.5911006534413901,
+        "input_score": 0.6814475125279809,
+        "input_rank": 3.5316703625223793,
+        "alignment_loss": 1.0083171129226685,
+        "relation_loss": 1.9701849669218064e-05,
+        "wrong_history_mse": null,
+        "matched_mse": 0.23506124317646027,
+        "no_text_mse": 0.23636102676391602,
+        "no_text_skill": 0.5194202661514282,
+        "refinement": 0.5,
+        "shared_mse": 0.8080297708511353,
+        "video": {
+          "mse": 0.4527619481086731,
+          "copy_mse": 0.49102139472961426,
+          "copy_pair": 0.8333333134651184,
+          "pair": 0.8333333134651184,
+          "delta": 0.5,
+          "motion": 0.5196345448493958,
+          "horizons": [
+            0.1737794280052185,
+            0.41254812479019165,
+            0.5799974799156189,
+            0.6447227001190186
+          ]
+        },
+        "audio": {
+          "mse": 0.017360549420118332,
+          "copy_mse": 0.018579326570034027,
+          "copy_pair": 0.75,
+          "pair": 0.75,
+          "delta": 0.5,
+          "motion": 0.5159868597984314,
+          "horizons": [
+            0.013752657920122147,
+            0.0122107844799757,
+            0.015132873319089413,
+            0.028345881029963493
+          ]
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "plan": {
+        "bond": 2,
+        "prediction_bond": 2,
+        "depth": 6,
+        "loops": 1,
+        "mask": 20,
+        "emphasis": 0
+      },
+      "peak": 0.0,
+      "search": 0.6031131991012929,
+      "proposal": {
+        "method": "fixed"
+      }
+    },
+    {
+      "plan": {
+        "bond": 4,
+        "prediction_bond": 2,
+        "depth": 6,
+        "loops": 1,
+        "mask": 20,
+        "emphasis": 0
+      },
+      "peak": 0.0,
+      "search": 0.615662462613593,
+      "proposal": {
+        "method": "fixed"
+      }
+    },
+    {
+      "plan": {
+        "bond": 2,
+        "prediction_bond": 4,
+        "depth": 6,
+        "loops": 1,
+        "mask": 20,
+        "emphasis": 0
+      },
+      "peak": 0.0,
+      "search": 0.6031560120870334,
+      "proposal": {
+        "method": "fixed"
+      }
+    },
+    {
+      "plan": {
+        "bond": 2,
+        "prediction_bond": 2,
+        "depth": 5,
+        "loops": 1,
+        "mask": 20,
+        "emphasis": 0
+      },
+      "peak": 0.0,
+      "search": 0.6156193645279243,
+      "proposal": {
+        "method": "fixed"
+      }
+    },
+    {
+      "plan": {
+        "bond": 2,
+        "prediction_bond": 2,
+        "depth": 6,
+        "loops": 1,
+        "mask": 40,
+        "emphasis": 0
+      },
+      "peak": 0.0,
+      "search": 0.60307037911701,
+      "proposal": {
+        "method": "fixed"
+      }
+    },
+    {
+      "plan": {
+        "bond": 2,
+        "prediction_bond": 2,
+        "depth": 6,
+        "loops": 1,
+        "mask": 20,
+        "emphasis": 3
+      },
+      "peak": 0.0,
+      "search": 0.603122076980575,
+      "proposal": {
+        "method": "fixed"
+      }
+    },
+    {
+      "plan": {
+        "bond": 4,
+        "prediction_bond": 2,
+        "depth": 4,
+        "loops": 2,
+        "mask": 10,
+        "emphasis": 0
+      },
+      "peak": 0.0,
+      "search": 0.6030088530945459,
+      "proposal": {
+        "method": "ensemble",
+        "mean": {
+          "pair": 0.8333327174186707,
+          "delta": 0.49999943375587463,
+          "text": 0.8632022142410278,
+          "motion": 0.5085457563400269,
+          "worst": 0.8333331942558289,
+          "balance": 0.5001473426818848,
+          "score": 0.6297202110290527,
+          "risk": 1.7253762507607462e-07,
+          "peak_gib": -4.959123316439218e-07,
+          "seconds_per_step": -0.2823135256767273
+        },
+        "score_std": 0.005490501411259174,
+        "utility": 0.6324654817581177
+      }
+    }
+  ]
+}
