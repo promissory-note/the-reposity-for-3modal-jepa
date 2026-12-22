@@ -1,0 +1,39 @@
+{
+  "source": "bd6db7db383a94a550e4f125bd562974440573bd2884bf4fde6b7437fa5a3f16",
+  "preflight": false,
+  "cache": "2ff01e849251e231050217925ecd5b7eef170ba5ab69e9c263a20931c1b96af8",
+  "synthetic": true,
+  "profile": "demo",
+  "seed": 42,
+  "steps": 16,
+  "probe_steps": 4,
+  "trials": 8,
+  "cap": 128,
+  "lr": 6e-05,
+  "device": "cpu",
+  "blockers": [
+    "search",
+    "synthetic",
+    "guard/audio_drop",
+    "guard/predictor_no_gain",
+    "guard/video_persistence",
+    "guard/audio_persistence",
+    "guard/score",
+    "validation/audio_drop",
+    "validation/predictor_no_gain",
+    "validation/video_persistence",
+    "validation/audio_persistence",
+    "validation/score"
+  ],
+  "worth_repeating": false,
+  "release": false,
+  "keep": "anchor",
+  "lock": {
+    "eligible": false,
+    "models": {
+      "anchor": "3619f2f1a2493235b5056a1b5b19f06a2b462517ee3670e6c7e3ccde6f12d80c",
+      "candidate": "d2cbb06f326b6ec16df008f0586ec8eb2b9d2f8166f91d0c911ecbc211d3ed52"
+    },
+    "stream": "cbc529e716308bafe992cffe1fee27cda4f88e695fefc88c738260c4f039263f"
+  }
+}
