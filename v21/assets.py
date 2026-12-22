@@ -8,8 +8,10 @@ from pathlib import Path
 import torch
 from torch.nn import functional as F
 
-from v20.assets import REV, SOURCES, VISION, encoder, fetch, frozen
+from v20.assets import REV, SOURCES, encoder, fetch, frozen
 from v20.common import atomic, digest, dump, load, sha
+
+from .vision import SPEC, ensure, vision
 
 QREV = "c1899de289a04d12100db370d81485cdf75e47ca"
 BREV = "5b53b0404df452a3a607d7e67687227730e5bad1"
@@ -26,10 +28,6 @@ QFILES = {
     "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
 }
 FILES = {
-    "vision.pt": (
-        VISION,
-        "983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
-    ),
     "audio.pt": (
         MIRROR,
         "8d1b234032a9ccff353612dc6c20982346dc2968b205b79d97303eb5e77bfb34",
@@ -43,10 +41,15 @@ FILES = {
     },
     **{"qwen/" + k: (QROOT + "/" + k, v) for k, v in QFILES.items()},
 }
-ASSET_KEY = digest(FILES)
+ASSET_KEY = digest([FILES, SPEC])
 
 
 def verify(root, download=False, beats=None):
+    if (root / "vision.pt").exists():
+        raise ValueError(
+            "V21.0 visual assets cannot be reused here. Use fresh V21.1 directory"
+        )
+    ensure(root, download)
     for key, (url, h) in FILES.items():
         path = root / key
         if path.exists():
@@ -65,7 +68,7 @@ def verify(root, download=False, beats=None):
         ck = load(root / "audio.pt")
         if ck["cfg"].get("finetuned_model") or not ck["model"]:
             raise ValueError("wrong BEATs")
-        dump(root / "manifest21.json", dict(key=ASSET_KEY, files=FILES))
+        dump(root / "manifest21.json", dict(key=ASSET_KEY, files=FILES, vision=SPEC))
     return ASSET_KEY
 
 
@@ -123,9 +126,9 @@ def frontend(name, root, device):
     if name == "text":
         tok, lm = qwen(root, device)
         return lambda lines: semantic(tok, lm, lines)
-    fn = encoder(name, root, device)
     if name == "video":
-        return fn
+        return vision(root, device)
+    fn = encoder(name, root, device)
 
     def audio(wave):
         a = fn(wave)
@@ -158,6 +161,15 @@ def probe(root, device):
             delta=float((y[0] - y[1]).abs().mean()),
             reserved=torch.cuda.max_memory_reserved() if device.type == "cuda" else 0,
         )
+        if k == "video":
+            grid = y[:, 768:].reshape(2, 32, 72)
+            deltas = [
+                float((v[0] - v[1]).abs().mean())
+                for v in (y[:, :768], grid[:, :, :48], grid[:, :, 48:])
+            ]
+            if min(deltas) <= 0:
+                raise ValueError("inactive vision branch")
+            report[k]["global_deep_local"] = deltas
         print(k, report[k], flush=True)
         del fn
         gc.collect()

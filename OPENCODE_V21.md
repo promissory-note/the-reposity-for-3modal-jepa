@@ -1,6 +1,8 @@
-# 给 OpenCode 的任务 · HADES V21
+# 给 OpenCode 的任务 · HADES V21.1
 
-在 Linux/WSL 原训练电脑上按顺序执行。V21 只新增文件，原 V20.5 保留为对照。不要删除旧模型、媒体、缓存或实验，不要提交任何权重、原始标注、生成文本或本机路径。先读 [设计与评分](reports/HADES_V21.md) 及 [云端联调](reports/V21_CHECKS.md)。
+在 Linux/WSL 的新工作树运行。保留 V21 原实验，禁止混用旧视频缓存、已有训练目录或权重。先读 [固定视觉前端说明](reports/V211_VISION.md)。原 [V21 设计](reports/HADES_V21.md) 中旧视觉模型和联调记录只适用于对照版本。
+
+先用自己的 Hugging Face 账号在 [Meta 模型页](https://huggingface.co/facebook/dinov3-convnext-tiny-pretrain-lvd1689m) 阅读许可并申请访问。获批后在本机执行 hf auth login，使用只读权限，勿将令牌写进仓库、对话或执行日志。已有获批快照可按说明设置 DINO_DIR，跳过登录。
 
 ## 视频下载期间
 
@@ -10,19 +12,23 @@
 set -euo pipefail
 cd "${OLD:-$HOME/Documents/tav-hades-v16}"
 git remote get-url origin
-git fetch origin research/hades-v21
-TREE="$(dirname "$PWD")/tav-v21-$(date +%Y%m%d_%H%M%S)"
+git fetch origin research/hades-v21.1
+TREE="$(dirname "$PWD")/tav-v211-$(date +%Y%m%d_%H%M%S)"
 GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach "$TREE" FETCH_HEAD
 cd "$TREE"
 git rev-parse HEAD
 nvidia-smi
 df -h "$HOME"
-export V21_HOME="${V21_HOME:-$HOME/JEPA_Assets/V21}"
+export V21_HOME="$HOME/JEPA_Assets/V21.1"
+export CACHE21="$V21_HOME/cache"
+unset RUN21
 bash scripts/v21_install.sh
+# 仅在尚未登录且没有本地获批快照时，由账户持有人在终端执行下一行
+# "$HOME/.venvs/tav-v21/bin/hf" auth login
 bash scripts/v21_local.sh assets
 ```
 
-assets 下载约 2 GB，逐个核对 [SHA-256 清单](reports/v21/assets.json)，离线调用三个模型做前向检查，生成 assets/probe21.json。使用 [生成式 Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)、[torchvision ConvNeXt-Tiny](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.convnext_tiny.html) 和 [微软 BEATs Iter3 预训练版](https://github.com/microsoft/unilm/tree/51efcc539594757abf9801102c834a63406b5084/beats)。微软 OneDrive 链接在云端返回 401，默认使用 [lpepino 镜像](https://huggingface.co/lpepino/beats_ckpts) 的固定版本。若已从官方取得同一份权重，可在 assets 前设 BEATS_PT 为其绝对路径。校验不同应暂停核对来源。禁用远程自定义代码，保留受限加载。不要混用 V20 的 Embedding 权重与缓存。
+assets 下载约 2 GB，逐个核对 [固定版本及哈希](v21/vision.py)，离线调用三个模型做前向检查，生成 assets/probe21.json。使用 [生成式 Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)、[Meta DINOv3 ConvNeXt-Tiny](https://huggingface.co/facebook/dinov3-convnext-tiny-pretrain-lvd1689m) 和 [微软 BEATs Iter3 预训练版](https://github.com/microsoft/unilm/tree/51efcc539594757abf9801102c834a63406b5084/beats)。微软 OneDrive 链接在云端返回 401，默认使用 [lpepino 镜像](https://huggingface.co/lpepino/beats_ckpts) 的固定版本。若已从官方取得同一份权重，可在 assets 前设 BEATS_PT 为其绝对路径。校验不同应暂停核对来源。禁用远程自定义代码，保留受限加载。不要混用 V20 的 Embedding 权重与缓存。
 
 ## 媒体下载完成后
 

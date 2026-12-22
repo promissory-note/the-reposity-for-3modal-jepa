@@ -22,4 +22,4 @@ if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
     raise SystemExit("Need CUDA with BF16. Check NVIDIA driver.")
 print(torch.cuda.get_device_name())
 PY
-"$py" -m pytest -q tests/test_v205.py tests/test_v21.py
+"$py" -m pytest -q tests/test_v205.py tests/test_v21.py tests/test_v211.py

@@ -13,7 +13,7 @@ from v20.data import Data as Base
 
 from .assets import ASSET_KEY, DIMS, frontend, verify
 
-VERSION = "v21-raw-stft32-qwen3-event-1"
+VERSION = "v211-dinov3-dual-stft32-qwen3-event-1"
 
 
 @torch.no_grad()
