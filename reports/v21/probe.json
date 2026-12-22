@@ -1,0 +1,29 @@
+{
+  "assets": "1f553728212ddc1cb8742d59cb348e12b6a78288e8ebed1f50137df75fae35fc",
+  "device": "cpu",
+  "video": {
+    "shape": [
+      2,
+      3072
+    ],
+    "delta": 0.08100873976945877,
+    "reserved": 0
+  },
+  "audio": {
+    "shape": [
+      2,
+      4,
+      800
+    ],
+    "delta": 0.11463065445423126,
+    "reserved": 0
+  },
+  "text": {
+    "shape": [
+      2,
+      1024
+    ],
+    "delta": 0.016809850931167603,
+    "reserved": 0
+  }
+}
