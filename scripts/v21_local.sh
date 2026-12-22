@@ -4,8 +4,8 @@ cd "$(dirname "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 py="${V21_PYTHON:-${V21_ENV:-$HOME/.venvs/tav-v21}/bin/python}"
-home="${V21_HOME:-$HOME/JEPA_Assets/V21.1}"
-assets="$home/assets"
+home="${V21_HOME:-$HOME/JEPA_Assets/V21.1-A}"
+assets="${V21_READONLY_ASSETS:-$home/assets}"
 cache="${CACHE21:-$home/cache}"
 root="${RUN21:-$home/runs/s${SEED:-42}}"
 task="${1:-assets}"
@@ -15,7 +15,10 @@ exec > >(tee -a "$root/$task.log") 2>&1
 if [[ "$task" == assets || "$task" == all ]];then
     opts=()
     if [[ -n "${BEATS_PT:-}" ]];then opts+=(--beats "$BEATS_PT"); fi
-    HF_HUB_OFFLINE=0 "$py" -m v21.assets --root "$assets" "${opts[@]}"
+    if [[ -n "${V21_READONLY_ASSETS:-}" ]];then
+        opts+=(--offline --report-dir "$home")
+    fi
+    "$py" -m v21.assets --root "$assets" "${opts[@]}"
     if [[ "$task" == assets ]];then exit; fi
 fi
 if [[ "$task" == cache || "$task" == all ]];then

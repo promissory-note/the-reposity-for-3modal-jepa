@@ -22,6 +22,7 @@ from v20.world import Plan, domain
 from .cache import Data
 from .model import Core, objective, size
 from .scoring import measure
+from .vision import SPEC
 
 
 def source():
@@ -288,6 +289,7 @@ def run(a):
             rows["candidate"]["metrics"], rows["anchor"]["metrics"], strict=False
         )
     lock = dict(
+        vision=SPEC,
         models={k: v["sha"] for k, v in rows.items()},
         eligible=eligible,
         cache=data.key,

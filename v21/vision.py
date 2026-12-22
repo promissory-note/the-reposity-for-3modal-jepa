@@ -1,66 +1,23 @@
-"""Frozen, non-searchable DINOv3 front end. All outputs are offline features."""
-
-import hashlib
-import json
-import os
-import shutil
-from pathlib import Path
+"""Configuration A: one frozen torchvision pass. HADES only receives cached vectors."""
 
 import torch
 import torch.nn.functional as F
 from torch import nn
 
-from v20.common import atomic, sha
+from v20.assets import VISION
+from v20.common import load, sha
 
-REPO = "facebook/dinov3-convnext-tiny-pretrain-lvd1689m"
-REVISION = "10d30274b4d445111e2d5bf75ac93bbd94db274b"
-WEIGHTS = "bd30a9459d6149564ef53af6e8a1999980953b009b94cde836ac1bac4d339cb2"
-BLOBS = {
-    "config.json": "6df7775a6880d92b633e602767d35cab7d20205b",
-    "preprocessor_config.json": "0126173c1ab7b75bbd9102e37de8a56ffe0a012b",
-    "LICENSE.md": "f531b1e6b5ab2318957bbf8ad1bda9f800a23e17",
-}
+WEIGHTS = "983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d"
 SPEC = dict(
-    repo=REPO,
-    revision=REVISION,
+    profile="A",
+    backbone="torchvision.convnext_tiny.IMAGENET1K_V1",
+    url=VISION,
     sha256=WEIGHTS,
-    git_blobs=BLOBS,
     layout="pool768+4x8x(48deep+24mid)-sign211-v1",
+    stages=[5, 7],
+    mean=[0.485, 0.456, 0.406],
+    std=[0.229, 0.224, 0.225],
 )
-
-
-def check(path, name):
-    if name == "model.safetensors":
-        if sha(path) != WEIGHTS:
-            raise ValueError("Unexpected DINOv3 weights")
-    else:
-        raw = path.read_bytes()
-        if hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() != BLOBS[name]:
-            raise ValueError("Unexpected DINOv3 file " + name)
-
-
-def ensure(root, download):
-    for name in ("model.safetensors", *BLOBS):
-        dest = root / "dinov3" / name
-        if dest.exists():
-            check(dest, name)
-            continue
-        if not download:
-            raise FileNotFoundError(dest)
-        if os.environ.get("DINO_DIR"):
-            src = Path(os.environ["DINO_DIR"]) / name
-        else:
-            from huggingface_hub import hf_hub_download
-
-            try:
-                src = Path(hf_hub_download(REPO, name, revision=REVISION))
-            except OSError as e:
-                raise RuntimeError(
-                    f"Get approved at https://huggingface.co/{REPO}, log in with hf auth login "
-                    "or set DINO_DIR to the authorized snapshot. No fallback."
-                ) from e
-        check(src, name)
-        atomic(dest, lambda tmp: shutil.copyfile(src, tmp))
 
 
 def projection(n, k):
@@ -70,20 +27,26 @@ def projection(n, k):
 
 
 class DualVisual(nn.Module):
-    def __init__(self, model, mean, std, scale):
+    def __init__(self, model):
         super().__init__()
-        self.model = model
-        self.register_buffer("mean", torch.tensor(mean).view(1, 3, 1, 1))
-        self.register_buffer("std", torch.tensor(std).view(1, 3, 1, 1))
-        self.scale = scale
+        # Stage 3 before the last downsampling, then stage 4. No classification logits.
+        self.to_mid = model.features[:6]
+        self.to_deep = model.features[6:]
+        self.pool = nn.Sequential(model.avgpool, model.classifier[0], nn.Flatten(1))
+        self.register_buffer("mean", torch.tensor(SPEC["mean"]).view(1, 3, 1, 1))
+        self.register_buffer("std", torch.tensor(SPEC["std"]).view(1, 3, 1, 1))
         self.register_buffer("deep", projection(768, 48))
         self.register_buffer("mid", projection(384, 24))
         self.requires_grad_(False).eval()
 
+    def train(self, mode=True):
+        # Disable stochastic depth even if a caller toggles the parent into train mode.
+        return super().train(False)
+
     def pack(self, pooled, last, mid):
         if last.shape[1:] != (768, 4, 8) or mid.shape[1:] != (384, 9, 16):
             raise ValueError(
-                f"unexpected DINOv3 spatial shapes {last.shape} {mid.shape}"
+                f"unexpected ConvNeXt spatial shapes {last.shape} {mid.shape}"
             )
 
         # Each block has unit RMS. Row-major cell indices retain absolute location.
@@ -106,24 +69,18 @@ class DualVisual(nn.Module):
     def forward(self, x):
         if x.dtype != torch.uint8 or x.shape[1:] != (3, 144, 256):
             raise ValueError("Expected 256x144 RGB uint8 frames")
-        x = (x.to(self.mean.device).float() * self.scale - self.mean) / self.std
-        r = self.model(pixel_values=x, output_hidden_states=True, return_dict=True)
-        return self.pack(r.pooler_output, r.hidden_states[-1], r.hidden_states[-2])
+        x = (x.to(self.mean.device).float().div(255) - self.mean) / self.std
+        mid = self.to_mid(x)
+        last = self.to_deep(mid)
+        return self.pack(self.pool(last), last, mid)
 
 
 def vision(root, device):
-    from transformers import DINOv3ConvNextModel
+    from torchvision.models import convnext_tiny
 
-    folder = root / "dinov3"
-    cfg = json.loads((folder / "preprocessor_config.json").read_text())
-    model, info = DINOv3ConvNextModel.from_pretrained(
-        folder, local_files_only=True, use_safetensors=True, output_loading_info=True
-    )
-    if any(
-        info.get(k)
-        for k in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")
-    ):
-        raise ValueError("DINOv3 checkpoint mismatch")
-    return DualVisual(
-        model, cfg["image_mean"], cfg["image_std"], cfg.get("rescale_factor", 1 / 255)
-    ).to(device)
+    path = root / "vision.pt"
+    if sha(path) != WEIGHTS:
+        raise ValueError("Expected torchvision ConvNeXt-Tiny ImageNet-1K V1")
+    model = convnext_tiny(weights=None)
+    model.load_state_dict(load(path), strict=True)
+    return DualVisual(model).to(device)

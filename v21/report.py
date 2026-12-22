@@ -12,9 +12,17 @@ def bundle(run):
     summary = read(run / "world.json")
     if read(run / "lock.json") != summary["lock"]:
         raise ValueError("world changed")
+    from .vision import SPEC
+
+    if summary["lock"].get("vision") != SPEC:
+        raise ValueError("configuration A run required")
     public = dict(decision=summary["decision"], lock=summary["lock"], arms={})
     lines = [
-        "# HADES V21",
+        "# HADES V21.1",
+        "视觉前端 "
+        + summary["lock"]["vision"]["profile"]
+        + " · "
+        + summary["lock"]["vision"]["backbone"],
         "",
         "仅作对照，不自动部署。",
         "主体拒绝项 " + str(summary["decision"]["blockers"]),

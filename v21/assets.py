@@ -11,7 +11,7 @@ from torch.nn import functional as F
 from v20.assets import REV, SOURCES, encoder, fetch, frozen
 from v20.common import atomic, digest, dump, load, sha
 
-from .vision import SPEC, ensure, vision
+from .vision import SPEC, vision
 
 QREV = "c1899de289a04d12100db370d81485cdf75e47ca"
 BREV = "5b53b0404df452a3a607d7e67687227730e5bad1"
@@ -28,6 +28,7 @@ QFILES = {
     "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
 }
 FILES = {
+    "vision.pt": (SPEC["url"], SPEC["sha256"]),
     "audio.pt": (
         MIRROR,
         "8d1b234032a9ccff353612dc6c20982346dc2968b205b79d97303eb5e77bfb34",
@@ -45,11 +46,10 @@ ASSET_KEY = digest([FILES, SPEC])
 
 
 def verify(root, download=False, beats=None):
-    if (root / "vision.pt").exists():
+    if (root / "dinov3").exists():
         raise ValueError(
-            "V21.0 visual assets cannot be reused here. Use fresh V21.1 directory"
+            "Configuration B assets detected. Use a dedicated A directory."
         )
-    ensure(root, download)
     for key, (url, h) in FILES.items():
         path = root / key
         if path.exists():
@@ -140,10 +140,10 @@ def frontend(name, root, device):
 DIMS = (3072, 800, 1024)
 
 
-def probe(root, device):
+def probe(root, device, report_dir=None):
     from scripts.v205_check_encoders import examples
 
-    report = {"assets": ASSET_KEY, "device": str(device)}
+    report = {"vision": SPEC, "assets": ASSET_KEY, "device": str(device)}
     for k, w, x in zip(("video", "audio", "text"), DIMS, examples(), strict=True):
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats()
@@ -175,7 +175,7 @@ def probe(root, device):
         gc.collect()
         if device.type == "cuda":
             torch.cuda.empty_cache()
-    dump(root / "probe21.json", report)
+    dump((report_dir or root) / "probe21.json", report)
 
 
 if __name__ == "__main__":
@@ -183,7 +183,8 @@ if __name__ == "__main__":
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
     p.add_argument("--beats", type=Path)
+    p.add_argument("--report-dir", type=Path)
     p.add_argument("--offline", action="store_true")
     a = p.parse_args()
     verify(a.root, not a.offline, a.beats)
-    probe(a.root, torch.device(a.device))
+    probe(a.root, torch.device(a.device), a.report_dir)
