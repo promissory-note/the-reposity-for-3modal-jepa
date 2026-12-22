@@ -22,7 +22,7 @@ bash scripts/v205_local.sh demo
 bash scripts/v205_local.sh assets
 ```
 
-已安装并测试过相符环境的机器可设 V20_PYTHON 为该解释器的绝对路径，跳过安装脚本。demo 用 CPU 和合成特征检查出错回退，不下载任何数据。assets 获取 torchvision ConvNeXt-Tiny、微软 BEATs Iter3 **预训练版** 及 Qwen3-Embedding-0.6B。模型各自的使用条款以发布页为准。若 OneDrive 直链失效，使用 [微软官方表格](https://github.com/microsoft/unilm/tree/51efcc539594757abf9801102c834a63406b5084/beats) 的 Iter3 行 Pre-Trained Model 列，设置 BEATS_PT 指向下载的 .pt，再执行 assets。请勿使用 Tokenizer 或分类微调文件，不关闭安全加载。不要自行切换模型。
+已安装并测试过相符环境的机器可设 V20_PYTHON 为该解释器的绝对路径，跳过安装脚本。demo 用 CPU 和合成特征检查出错回退，不下载任何数据。assets 获取 torchvision ConvNeXt-Tiny、微软 BEATs Iter3 **预训练版** 及 Qwen3-Embedding-0.6B。下载后会依次离线加载三个真实权重，用两帧合成图像、两段正弦波和两条示例文本做前向检查，检查输出维数、转成 FP16 后的有限性和输入改变后输出是否改变。通过后将探测值与分配器峰值写入运行根目录的 encoders.json。探测值不能作为精度指标。失败时先查看 assets.log，保留现场，修复后重新跑 assets，不能用旧的 encoders.json 判定本次成功。模型各自的使用条款以发布页为准。若 OneDrive 直链失效，使用 [微软官方表格](https://github.com/microsoft/unilm/tree/51efcc539594757abf9801102c834a63406b5084/beats) 的 Iter3 行 Pre-Trained Model 列，设置 BEATS_PT 指向下载的 .pt，再执行 assets。请勿使用 Tokenizer 或分类微调文件，不关闭安全加载。不要自行切换模型。
 
 ## 新媒体下载完成后
 

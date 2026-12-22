@@ -352,3 +352,33 @@ def test_probe_never_evaluates(tmp_path, monkeypatch):
     train.run(args)
     assert not list(tmp_path.rglob("*.pt"))
     assert "metrics" not in read(tmp_path / "preflight/result.json")
+
+
+
+def test_encoder_preflight(tmp_path, monkeypatch):
+    from scripts import v205_check_encoders as probe
+
+    monkeypatch.setattr(probe, "verify", lambda root: {"locked": True})
+    seen = []
+
+    def factory(mode, root, device):
+        def call(x):
+            assert not torch.is_grad_enabled()
+            assert len(x) == 2
+            seen.append(mode)
+            n = DIMS[MODES.index(mode)]
+            z = torch.ones((2, 4, n) if mode == "audio" else (2, n))
+            z[1] *= 2
+            return z
+
+        return call
+
+    report = probe.check(tmp_path, torch.device("cpu"), factory)
+    assert seen == list(MODES)
+    assert report["encoders"]["audio"]["shape"] == [2, 4, 768]
+    for val in (float("nan"), 1.0, 1e6):
+        with pytest.raises(ValueError, match="video"):
+            probe.check(
+                tmp_path, torch.device("cpu"),
+                lambda *args: lambda x: torch.full((2, 3072), val),
+            )

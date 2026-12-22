@@ -21,6 +21,8 @@ if [[ "$task" == assets || "$task" == all ]]; then
     opts=()
     if [[ -n "${BEATS_PT:-}" ]]; then opts+=(--beats "$BEATS_PT"); fi
     "$py" -m v20.assets --root "$assets" "${opts[@]}"
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$py" -m scripts.v205_check_encoders \
+        --assets "$assets" --out "$root/encoders.json"
     if [[ "$task" == assets ]]; then exit; fi
 fi
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
