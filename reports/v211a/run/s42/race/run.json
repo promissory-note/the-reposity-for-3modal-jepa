@@ -1,0 +1,18 @@
+{
+  "cache": "$V21_HOME/cache",
+  "out": "$V21_HOME/runs/s42/race",
+  "profile": "full",
+  "device": "cuda",
+  "preflight": "False",
+  "warm": "200",
+  "calibrate": "60",
+  "steps": "800",
+  "probe": "25",
+  "trials": "8",
+  "cap": "512",
+  "seed": "42",
+  "save_every": "100",
+  "lr": "6e-05",
+  "source": "f64e55db498608b79135ffeef67fab6853a998ac3d9af669999a41421eab428f",
+  "data": "c0288b24c3e780a327e8cc1a9259354f7c10ba089a00fd998421adf20c897647"
+}

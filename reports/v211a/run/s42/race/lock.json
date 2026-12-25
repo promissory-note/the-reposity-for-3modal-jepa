@@ -1,0 +1,30 @@
+{
+  "vision": {
+    "profile": "A",
+    "backbone": "torchvision.convnext_tiny.IMAGENET1K_V1",
+    "url": "https://download.pytorch.org/models/convnext_tiny-983f1562.pth",
+    "sha256": "983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
+    "layout": "pool768+4x8x(48deep+24mid)-sign211-v1",
+    "stages": [
+      5,
+      7
+    ],
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "models": {
+    "anchor": "f2b93bbbef6c60b9ebbdd5293ad423ce8a52f733c624bd2e8ec6453441514541",
+    "candidate": "8d50dd3f21177b8386b0ae2796394a9630b642cc6be349f6fbf5da340ae20fe1"
+  },
+  "eligible": false,
+  "cache": "c0288b24c3e780a327e8cc1a9259354f7c10ba089a00fd998421adf20c897647",
+  "run": "15580f774cf0e9a84cd6280ab8c5a68ccf5c6671c32519b34a1c30740e9448b5"
+}
