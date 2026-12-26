@@ -1,0 +1,72 @@
+{
+  "v22.1": {
+    "total": 561867456,
+    "trainable": 330557218,
+    "predictor": 325538818
+  },
+  "v22.2": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.2-liquid": {
+    "total": 559905537,
+    "trainable": 328595299,
+    "predictor": 323576899
+  },
+  "v22.2-parallel": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.2-refine": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.3": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.3-audio": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.3-rank": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.3-text": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.4": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.4-half": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.4-text": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.5": {
+    "total": 559903488,
+    "trainable": 391355767,
+    "predictor": 323574850
+  },
+  "v22.6": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  }
+}
