@@ -41,7 +41,11 @@ def schedule(data, stage, steps, number):
     if stage != "input":
         yield from data.schedule(number, steps)
         return
-    pool = [pair for pair in data.pairs if all(data.rows[i]["past_ids"] for i in pair)]
+    pool = [
+        pair
+        for pair in data.pairs
+        if all(data.rows[i]["past_ids"] or data.rows[i].get("carry_id") is not None for i in pair)
+    ]
     if not pool:
         raise ValueError(
             "input calibration needs fit pairs with two annotated histories"

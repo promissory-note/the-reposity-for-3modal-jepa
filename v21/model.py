@@ -27,7 +27,7 @@ class DualNorm(nn.Module):
 
 def bridge(profile):
     w = PROFILES[profile][0]
-    hidden = 1007 if profile == "full" else w
+    hidden = 1000 if profile == "full" else w
     return nn.Sequential(
         nn.LayerNorm(w),
         nn.Linear(w, hidden),

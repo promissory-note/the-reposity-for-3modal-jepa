@@ -44,7 +44,7 @@ fi
 if [[ "$task" != speak ]];then
     "$py" -m v21.train "${common[@]}" --out "$root/check" --profile full --preflight
     if [[ "$task" == check ]];then exit; fi
-    "$py" -m v21.train "${common[@]}" --out "$root/race" --profile full --warm "${WARM:-200}" --calibrate "${CALIBRATE:-60}" --steps "${STEPS:-800}" --probe "${PROBE:-25}" --trials "${TRIALS:-8}"
+    "$py" -m v21.train "${common[@]}" --out "$root/race" --profile full --warm "${WARM:-200}" --calibrate "${CALIBRATE:-60}" --steps "${STEPS:-800}" --probe "${PROBE:-25}" --trials "${TRIALS:-8}" --save_every "${SAVE_EVERY:-100}"
     report race
     if [[ "$task" == race ]];then exit; fi
 fi

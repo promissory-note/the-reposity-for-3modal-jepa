@@ -11,7 +11,7 @@ import torch.nn.functional as F
 from torch import nn
 from torch.utils.checkpoint import checkpoint
 
-from .common import BUDGET, DIMS, MODES
+from .common import BUDGET, DIMS, FUTURE_BINS, MODES
 
 
 # Fixed search and safety policy. No switch for turning off a required component.
@@ -148,10 +148,10 @@ class World(nn.Module):
         self.fusion = build_stack(w, merge, ff + (8 if profile == "full" else 0))
         # One bounded weight per nonempty modality subset and historical second.
         self.subsets = nn.Parameter(torch.zeros(4, 7))
-        self.horizon = nn.Parameter(torch.zeros(4, 64))
+        self.horizon = nn.Parameter(torch.zeros(FUTURE_BINS, 64))
         self.edge = nn.ModuleList(nn.Linear(w, w, bias=False) for _ in MODES)
         self.position = nn.Parameter(torch.randn(1, 16, w) * 0.02)
-        self.query = nn.Parameter(torch.randn(1, 4, w) * 0.02)
+        self.query = nn.Parameter(torch.randn(1, FUTURE_BINS, w) * 0.02)
         self.shared = build_stack(w, p.depth, ff)
         self.private = nn.ModuleList(build_stack(w, p.depth, ff) for _ in MODES)
         self.out = nn.ModuleList(nn.Linear(w, d) for d in dims)
@@ -230,7 +230,7 @@ class World(nn.Module):
         q = self.query + h[:, -1:]
         for _ in range(self.plan.loops):
             q = self.refine(
-                q, unit(stack(self.shared, torch.cat([h, q], 1))[:, -4:]), h
+                q, unit(stack(self.shared, torch.cat([h, q], 1))[:, -FUTURE_BINS:]), h
             )
         pred = []
         local = []
@@ -242,7 +242,7 @@ class World(nn.Module):
                     1 + 0.25 * self.horizon.tanh().repeat(1, q.size(-1) // 64)
                 ) * unit(pair(q, u, self.plan.prediction_bond))
             for _ in range(self.plan.loops):
-                v = unit(stack(layer, torch.cat([z[i] + h, v], 1))[:, -4:])
+                v = unit(stack(layer, torch.cat([z[i] + h, v], 1))[:, -FUTURE_BINS:])
             local.append(v)
             delta = self.out[i](v + 0.5 * q).float()
             pred.append(delta + base[i] if i != 2 else delta)

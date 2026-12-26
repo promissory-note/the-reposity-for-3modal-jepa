@@ -228,17 +228,27 @@ def inspect(p, age, deep):
 
 def windows(vid, d, events, stride):
     starts = [x[0] for x in events]
-    for t in range(4, math.floor(d["usable"]), stride):
-        i, j, k = [bisect.bisect_left(starts, x) for x in (t - 4, t, t + 1)]
+    future_seconds = 4
+    carry_seconds = 60
+    for t in range(4, math.floor(d["usable"] - future_seconds) + 1, stride):
+        i, j, k = [bisect.bisect_left(starts, x) for x in (t - 4, t, t + future_seconds)]
         past = [idx for idx in range(i, j) if events[idx][1] <= t]
+        carry = None
+        if not past and events:
+            lo = bisect.bisect_left(starts, t - carry_seconds)
+            for idx in range(j - 1, lo - 1, -1):
+                if events[idx][1] <= t:
+                    carry = idx
+                    break
         yield dict(
             id=f"{vid}_{t}",
             video_id=vid,
             fold=d["fold"],
             context=[t - 4, t],
-            future=[t, t + 1],
+            future=[t, t + future_seconds],
             past_ids=past,
             onset_ids=list(range(j, k)),
+            carry_id=carry,
         )
 
 

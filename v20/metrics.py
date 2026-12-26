@@ -6,7 +6,7 @@ from statistics import mean
 
 import torch
 
-from .common import MODES, digest
+from .common import FUTURE_BINS, MODES, digest
 from .world import average, unit
 
 
@@ -155,7 +155,7 @@ def assess(model, data, fold, cap, device):
             delta=mean(delta.values()),
             motion=skill,
             by_video=by,
-            horizons=[float((p[:, j] - y[:, j]).square().mean()) for j in range(4)],
+            horizons=[float((p[:, j] - y[:, j]).square().mean()) for j in range(FUTURE_BINS)],
         )
     for k in ("pair", "delta", "motion"):
         r[k] = mean(r[m][k] for m in MODES[:2])

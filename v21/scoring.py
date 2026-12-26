@@ -36,7 +36,11 @@ def measure(net, data, fold, cap, device):
             net.residuals(out, y)["shared"].square().mean((1, 2)).cpu()
         )
     e = {k: torch.cat(v) for k, v in errs.items()}
-    valid = [i for i in ids if data.rows[i]["past_ids"]]
+    valid = [
+        i
+        for i in ids
+        if data.rows[i]["past_ids"] or data.rows[i].get("carry_id") is not None
+    ]
     vectors = []
     teacher = []
     align = []

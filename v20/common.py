@@ -7,6 +7,11 @@ from pathlib import Path
 import torch
 
 MODES = ("video", "audio", "text")
+HISTORY_SECONDS = 4
+FUTURE_SECONDS = 4
+TEXT_CARRY_SECONDS = 60
+HISTORY_BINS = 16
+FUTURE_BINS = 16
 DIMS = (3072, 768, 1024)
 FOLDS = ("fit", "search", "guard", "validation")
 BUDGET = 560344252

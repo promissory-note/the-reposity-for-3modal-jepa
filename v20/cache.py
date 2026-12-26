@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 
 from .assets import encoder, verify
-from .common import DIMS, FOLDS, MODES, digest, dump, read, save, sha
+from .common import DIMS, FOLDS, FUTURE_SECONDS, MODES, TEXT_CARRY_SECONDS, digest, dump, read, save, sha
 
 VERSION = "v20-30fps-4bins-2x2-beats16k-qwen-event-v1"
 BLOCK = 16
@@ -50,19 +50,29 @@ def checked(audit):
         if (
             type(t) != int
             or t < 4
-            or t + 1 > d["usable"]
+            or t + FUTURE_SECONDS > d["usable"]
             or r["id"] != f"{k}_{t}"
             or r["id"] in seen
             or r["context"] != [t - 4, t]
-            or r["future"] != [t, t + 1]
+            or r["future"] != [t, t + FUTURE_SECONDS]
             or r["fold"] != d["fold"]
         ):
             raise ValueError("bad interval")
-        i, j, h = [bisect.bisect_left(starts[k], x) for x in (t - 4, t, t + 1)]
+        i, j, h = [bisect.bisect_left(starts[k], x) for x in (t - 4, t, t + FUTURE_SECONDS)]
         if r["past_ids"] != [n for n in range(i, j) if d["events"][n][1] <= t] or r[
             "onset_ids"
         ] != list(range(j, h)):
             raise ValueError("causal label mismatch")
+        carry = r.get("carry_id")
+        if carry is not None:
+            if (
+                type(carry) != int
+                or not 0 <= carry < len(d["events"])
+                or r["past_ids"]
+                or d["events"][carry][1] > t
+                or d["events"][carry][0] < t - TEXT_CARRY_SECONDS
+            ):
+                raise ValueError("bad carried caption")
         seen.add(r["id"])
         rows.append(r)
     if not rows:

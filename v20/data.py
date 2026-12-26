@@ -9,7 +9,7 @@ from functools import lru_cache
 import torch
 
 from .cache import BLOCK, VERSION, shard
-from .common import DIMS, FOLDS, digest, load, read, sha
+from .common import DIMS, FOLDS, FUTURE_SECONDS, digest, load, read, sha
 
 
 class Data:
@@ -93,12 +93,18 @@ class Data:
                 j = math.ceil((b - start) * 4) - 1 if history else int((a - start) * 4)
                 z[j] += get("text", idx)
                 count[j] += 1
+            if history and not row["past_ids"] and row.get("carry_id") is not None:
+                # Carry the latest completed caption into the last history bin so
+                # windows without a new event still receive causal text context.
+                j = len(z) - 1
+                z[j] += get("text", row["carry_id"])
+                count[j] += 1
             mask = torch.ones(len(z), 3, dtype=torch.bool)
             mask[:, 2] = count > 0
             return (*av, z / count.clamp_min(1)[:, None], mask)
 
         past = side(t - 4, t, True)
-        return past if history_only else (past, side(t, t + 1, False))
+        return past if history_only else (past, side(t, t + FUTURE_SECONDS, False))
 
     def batch(self, ids, device):
         return tuple(
@@ -144,7 +150,7 @@ class Demo(Data):
                     id=f"{f}_{g}_{i}",
                     fold=f,
                     video_id=f"{f}{g}_0",
-                    future=[5 * i + 4, 5 * i + 5],
+                    future=[5 * i + 4, 5 * i + 4 + FUTURE_SECONDS],
                 )
                 for f, g, i in itertools.product(FOLDS, range(3), range(8))
             ]
