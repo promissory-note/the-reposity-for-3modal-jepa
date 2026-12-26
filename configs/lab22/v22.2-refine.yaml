@@ -1,0 +1,14 @@
+{
+  "structured": true,
+  "causal": true,
+  "slots": 8,
+  "refine": true,
+  "liquid": false,
+  "white": null,
+  "alpha": 0,
+  "unlock": "none",
+  "var": 0,
+  "cov": 0,
+  "audio": 0,
+  "text": 0
+}

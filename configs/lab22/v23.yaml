@@ -1,0 +1,9 @@
+{
+  "tokens": 16,
+  "hidden": 1024,
+  "heads": 16,
+  "mlp": 3072,
+  "lora": 8,
+  "layers": 4,
+  "lr": 0.0001
+}
