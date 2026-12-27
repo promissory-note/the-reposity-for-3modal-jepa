@@ -20,6 +20,7 @@ ALL_MODES = MODES + DYNAMIC + ("g0",)
 SUITES = {
     "memory": MODES,
     "attention": DYNAMIC,
+    "g0early": ("g0",),
     "geometry": ("d4", "g0"),
     "combined": MODES + DYNAMIC[1:] + ("g0",),  # D0 and M5 are identical.
 }

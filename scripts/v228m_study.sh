@@ -17,9 +17,10 @@ export SUITE="${SUITE:-combined}"
 case "$SUITE" in
     memory) keep=(m0 m3 m5); streams=(m5) ;;
     attention) keep=(d0 d4); streams=(d0 d4) ;;
+    g0early) keep=(g0); streams=(g0); export V228_STEPS=8000 ;;
     geometry) keep=(d4 g0); streams=(d4 g0) ;;
     combined) keep=(m0 m3 m5 d4 g0); streams=(m5 d4 g0) ;;
-    *) echo 'SUITE must be memory, attention, geometry or combined' >&2; exit 2 ;;
+    *) echo 'SUITE must be g0early, memory, attention, geometry or combined' >&2; exit 2 ;;
 esac
 export HORIZON="${HORIZON:-64}" V228_STEPS="${V228_STEPS:-2000}" V228_FIT="${V228_FIT:-1024}"
 test -r "${CACHE21:-$OLD/cache}/index.json"
@@ -34,7 +35,7 @@ out = Path(sys.argv[1]).resolve()
 if not out.parent.is_dir() or any(out.is_relative_to(Path(p).resolve()) for p in sys.argv[2:]):
     raise SystemExit("Use an existing parent outside the worktree and assets")
 import os
-required = {"memory":11, "attention":8, "geometry":8, "combined":17}[os.environ["SUITE"]]
+required = {"g0early":9, "memory":11, "attention":8, "geometry":8, "combined":17}[os.environ["SUITE"]]
 if shutil.disk_usage(out.parent).free < required * 2**30:
     raise SystemExit(f"Need {required} GiB for reports, temporary files and checkpoints")
 if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():

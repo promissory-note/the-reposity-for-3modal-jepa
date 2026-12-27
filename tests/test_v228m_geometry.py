@@ -198,3 +198,69 @@ def test_geometry_workflow(tmp_path, monkeypatch):
         a.checkpoint = tmp_path / "study" / mode
         run.run(a)
         assert read(a.out / "stream.json")["windows"] == 8
+
+
+def test_g0_threshold():
+    assert run.decision(None, 0.5) == (None, False)
+    assert run.decision(0.501, 0.502) == (0.001, False)
+    assert run.decision(0.51, 0.5109)[1]
+    assert run.decision(0.51, 0.51)[1]
+    assert run.decision(0.51, 0.50)[1]
+    with pytest.raises(ValueError):
+        run.decision(0.5, float("nan"))
+
+
+def test_g0_stop(tmp_path, monkeypatch):
+    raw = Timeline(tmp_path / "cache")
+    side = tmp_path / "side"
+    build_fake(raw, side, cache.plan(raw, range(16)), monkeypatch)
+    anchor = tmp_path / "anchor/model.pt"
+    save(anchor, Core("demo", Plan()).state_dict())
+    monkeypatch.setattr(run, "inputs", lambda a: raw)
+    monkeypatch.setattr(run, "device", lambda: torch.device("cpu"))
+    monkeypatch.setattr(run, "World", lambda *args: World(*args, small=True))
+    monkeypatch.setattr(
+        run,
+        "shutil",
+        SimpleNamespace(disk_usage=lambda p: SimpleNamespace(free=20 * 2**30)),
+    )
+    a = SimpleNamespace(
+        task="study",
+        suite="g0early",
+        cache=raw.root,
+        front="all",
+        horizon=64,
+        steps=24,
+        fit=16,
+        batch=8,
+        anchor=anchor,
+        modes=list(SUITES["g0early"]),
+        keep=["g0"],
+        out=tmp_path / "study",
+        side=side,
+        assets=None,
+        audit=None,
+        checkpoint=None,
+        labels=None,
+        events=[],
+    )
+    from v228m import train
+
+    assert train.EARLY_CHECKS == {800, 2000, 4000}
+    monkeypatch.setattr(train, "EARLY_CHECKS", {16, 20})
+    original = run.score
+    scores = iter([0.55, 0.54, 0.55])
+
+    def scripted(*args):
+        return dict(original(*args), score=next(scores))
+
+    monkeypatch.setattr(run, "score", scripted)
+    run.run(a)
+    info = read(a.out / "summary.json")
+    (row,) = info["rows"]
+    assert row["steps"] == 20 and row["samples"] == 40
+    assert row["best_step"] == 16 and row["search"]["score"] == 0.55
+    assert [x["step"] for x in row["curve"]] == [16, 20]
+    assert row["stop_reason"] == "gain_below_0.001"
+    assert "geometry" not in info
+    run.restore(a.out / "g0", torch.device("cpu"), row["contract"])

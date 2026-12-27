@@ -116,6 +116,18 @@ def describe(net, m, step):
     }
 
 
+def decision(previous, current):
+    from decimal import Decimal
+
+    value = Decimal(str(current))
+    if not value.is_finite():
+        raise ValueError("non-finite search score")
+    if previous is None:
+        return None, False
+    gain = value - Decimal(str(previous))
+    return float(gain), gain < Decimal("0.001")
+
+
 def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
     cleanup()
     seed(SEED)
@@ -127,15 +139,30 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
     path.mkdir()
     curve = []
 
+    early = getattr(a, "suite", None) == "g0early"
+    best = last = None
+
     def observe(model, step):
+        nonlocal best, last
         m = score(model, data, dev, CAP)
         curve.append(describe(model, m, step))
+        last = m
+        if early:
+            gain, stop = decision(
+                curve[-2]["score"] if len(curve) > 1 else None, m["score"]
+            )
+            curve[-1].update(gain=gain, below_threshold=stop)
+            if best is None or m["score"] > best["score"]:
+                save(path / "model.pt", model.state_dict())
+                best = curve[-1]
         print(mode, curve[-1], flush=True)
         dump(path / "curve.json", curve)
-        return m
+        return early and stop
 
     smoke = a.task == "smoke"
-    stats = fit(model, data, dev, path, pairs, SEED, None if smoke else observe)
+    stats = fit(
+        model, data, dev, path, pairs, SEED, None if smoke else observe, early=early
+    )
     row = {
         "mode": mode,
         "counts": model.counts(),
@@ -144,13 +171,28 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
         "history_gates": model.gates(),
         "contract": contract,
         "curve": curve,
-        "samples": 2 * len(pairs),
+        "samples": 2 * stats["steps"],
         **stats,
     }
     if not smoke:
         cleanup()
         model.eval()
-        row["search"] = observe(model, len(pairs))
+        if not curve or curve[-1]["step"] != stats["steps"]:
+            observe(model, stats["steps"])
+        row["search"] = last
+        if early:
+            row.update(
+                best_step=best["step"],
+                best_score=best["score"],
+                stop_reason="cap"
+                if stats["steps"] == len(pairs)
+                else "gain_below_0.001",
+            )
+            if best != curve[-1]:
+                model.load_state_dict(load(path / "model.pt"))
+                row["search"] = score(model, data, dev, CAP)
+                row["history_gates"] = model.gates()
+            row["sha"] = sha(path / "model.pt")
         if model.reader_mode in DYNAMIC or (
             mode == "m5" and any(m in DYNAMIC for m in a.modes)
         ):
@@ -159,7 +201,7 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
         if mode != "m0":
             row["memory"] = memory_test(model, data, dev, CAP)
         row["probes"] = probes.probe(model, data, groups, dev, labels)
-        if mode in a.keep:
+        if mode in a.keep and not early:
             save(path / "model.pt", model.state_dict())
             row["sha"] = sha(path / "model.pt")
         row["peak_gib"] = max(row["peak_gib"], safety(dev))
@@ -167,7 +209,16 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
     return row
 
 
-def validate(rows):
+def validate(rows, solo=False):
+    if solo:
+        (row,) = rows
+        if (
+            row["mode"] != "g0"
+            or row["explicit_interactions"]
+            or row["reader_mode"] != "d4"
+        ):
+            raise ValueError("expected G0 alone")
+        return
     base = rows[0]
     if base["mode"] not in ("m0", "d0", "d4"):
         raise ValueError("start with m0, d0 or d4")
@@ -275,8 +326,9 @@ def compare_geometry(rows):
 
 def report(out, info):
     rows = info["rows"]
-    validate(rows)
-    if info["task"] == "study" and "g0" in info["modes"]:
+    solo = info.get("suite") == "g0early"
+    validate(rows, solo)
+    if not solo and info["task"] == "study" and "g0" in info["modes"]:
         info["geometry"] = compare_geometry(rows)
     dump(out / "summary.json", info)
     origin = rows[0]["mode"]
@@ -291,12 +343,28 @@ def report(out, info):
     for r in rows:
         line = f"| {r['mode']} | {r['counts']['trainable']} | {r['steps']} | {r['peak_gib']:.2f} |"
         if r["curve"]:
-            c = r["curve"][-1]
+            c = (
+                next(x for x in r["curve"] if x["step"] == r["best_step"])
+                if solo
+                else r["curve"][-1]
+            )
             gap = c["score"] - rows[0]["search"]["score"]
             line += f" {c['score']:.6f} | {gap:+.6f} | {c['video_gain']:+.6f} | {c['audio_gain']:+.6f} | {c['future_rank']:.2f} |"
         else:
             line += " — | — | — | — | — |"
         lines.append(line)
+
+    if solo and rows[0]["curve"]:
+        r = rows[0]
+        lines += [
+            "",
+            f"最佳权重与诊断对应第 {r['best_step']} 步。停止原因 {r['stop_reason']}。",
+            "",
+            "| 步数 | search | 较前次增量 |",
+            "|---|---|---|",
+        ]
+        for x in r["curve"]:
+            lines.append(f"| {x['step']} | {x['score']:.9f} | {x['gain']} |")
 
     def cell(r):
         return f"{r['av']['macro']:+.6g} ({r['n']})" if r["n"] else "—"
@@ -573,7 +641,7 @@ def run(a):
         rows.append(
             trial(a, mode, front, archive, dev, pairs, groups, labels, contract)
         )
-        validate(rows)
+        validate(rows, info["suite"] == "g0early")
         if a.task == "study":
             row = rows[-1]
             row["strict_diagnostic"] = veto(row["search"], strict=True)
@@ -582,7 +650,7 @@ def run(a):
                 if len(rows) > 1
                 else []
             )
-            if mode == "g0" and rows[0]["mode"] != "d4":
+            if info["suite"] != "g0early" and mode == "g0" and rows[0]["mode"] != "d4":
                 control = next(r for r in rows if r["mode"] == "d4")
                 row["vs_d4"] = veto(row["search"], control["search"], strict=False)
             if mode in DYNAMIC[1:] and a.modes[0] != "d4":
@@ -643,7 +711,11 @@ def cli():
         p.error("combined suite requires m5 before dynamic arms")
     if a.suite == "geometry" and tuple(a.modes) != SUITES["geometry"]:
         p.error("geometry requires both d4 and g0")
-    if "g0" in a.modes and "d4" not in a.modes[: a.modes.index("g0")]:
+    if a.suite == "g0early":
+        a.steps = 8000
+        if a.task == "study":
+            a.keep = ["g0"]
+    elif "g0" in a.modes and "d4" not in a.modes[: a.modes.index("g0")]:
         p.error("run d4 before g0")
     if a.keep and (a.task != "study" or not set(a.keep) <= set(a.modes)):
         p.error("keep must refer to a study arm")

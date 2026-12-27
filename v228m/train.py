@@ -195,7 +195,10 @@ def optimizer(net, dev):
     return torch.optim.AdamW(params, lr=6e-5, weight_decay=0.02, foreach=False)
 
 
-def fit(net, data, dev, folder, pairs, seed, observe):
+EARLY_CHECKS = {800, 2000, 4000}
+
+
+def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):
     net.train()
     net.ema.eval()
     opt = optimizer(net, dev)
@@ -291,7 +294,11 @@ def fit(net, data, dev, folder, pairs, seed, observe):
                 print(
                     net.mode, step, round(row["loss"], 5), row["peak_gib"], flush=True
                 )
-            if observe and step in {800, 4000} and step < steps:
+            if (
+                observe
+                and step in (EARLY_CHECKS if early else {800, 4000})
+                and step < steps
+            ):
                 opt.zero_grad(set_to_none=True)
                 with (
                     torch.random.fork_rng(
@@ -299,7 +306,10 @@ def fit(net, data, dev, folder, pairs, seed, observe):
                     ),
                     torch.no_grad(),
                 ):
-                    observe(net.eval(), step)
+                    stop = observe(net.eval(), step)
+                if early and stop:
+                    steps = step
+                    break
                 net.train()
                 net.ema.eval()
     if net.dynamic:
