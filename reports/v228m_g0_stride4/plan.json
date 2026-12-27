@@ -1,0 +1,27 @@
+{
+  "remote": {
+    "fit": {
+      "n": 80134,
+      "full": 72239,
+      "empty": 302,
+      "mean_seconds": 56.97077395362767,
+      "max_seconds": 60
+    },
+    "search": {
+      "n": 458,
+      "full": 235,
+      "empty": 115,
+      "mean_seconds": 37.275109170305676,
+      "max_seconds": 60
+    }
+  },
+  "side_gib": 0.0,
+  "steps_per_arm": 40067,
+  "params": {
+    "g0": {
+      "total": 562427384,
+      "trainable": 557377527,
+      "predictor": 326098762
+    }
+  }
+}

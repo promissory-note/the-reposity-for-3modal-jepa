@@ -1,0 +1,77 @@
+diff --git a/scripts/v228m_study.sh b/scripts/v228m_study.sh
+index aa9f428..856233e 100755
+--- a/scripts/v228m_study.sh
++++ b/scripts/v228m_study.sh
+@@ -17,7 +17,7 @@ export SUITE="${SUITE:-combined}"
+ case "$SUITE" in
+     memory) keep=(m0 m3 m5); streams=(m5) ;;
+     attention) keep=(d0 d4); streams=(d0 d4) ;;
+-    g0early) keep=(g0); streams=(g0); export V228_STEPS=8000 ;;
++    g0early) keep=(g0); streams=(g0); export V228_STEPS="${V228_STEPS:-8000}" ;;
+     geometry) keep=(d4 g0); streams=(d4 g0) ;;
+     combined) keep=(m0 m3 m5 d4 g0); streams=(m5 d4 g0) ;;
+     *) echo 'SUITE must be g0early, memory, attention, geometry or combined' >&2; exit 2 ;;
+diff --git a/tests/test_v228m_geometry.py b/tests/test_v228m_geometry.py
+index 52e8d4a..827120e 100644
+--- a/tests/test_v228m_geometry.py
++++ b/tests/test_v228m_geometry.py
+@@ -246,7 +246,7 @@ def test_g0_stop(tmp_path, monkeypatch):
+     )
+     from v228m import train
+ 
+-    assert train.EARLY_CHECKS == {800, 2000, 4000}
++    assert train.EARLY_CHECKS == {800, 2000, 4000, 8000}
+     monkeypatch.setattr(train, "EARLY_CHECKS", {16, 20})
+     original = run.score
+     scores = iter([0.55, 0.54, 0.55])
+diff --git a/v228m/run.py b/v228m/run.py
+index a48c9c0..dc6681c 100644
+--- a/v228m/run.py
++++ b/v228m/run.py
+@@ -1,7 +1,9 @@
+ """Manual experiment matrix. No candidate ranking or automated promotion."""
+ 
+ import argparse
++import copy
+ import json
++import os
+ import shutil
+ import time
+ import zipfile
+@@ -68,6 +70,15 @@ def inputs(a):
+         or meta["plan"] != asdict(Plan())
+     ):
+         raise ValueError("H4 anchor mismatch")
++    stride = int(os.environ.get("V228_WINDOW_STRIDE", "1"))
++    if stride > 1:
++        rows = [r for r in raw.rows if r["future"][0] % stride == 0]
++        subset = copy.copy(raw)
++        subset.rows = rows
++        subset.partition(rows)
++        raw = subset
++        if stride == 4 and len(raw.pairs) != 40067:
++            raise ValueError(f"unexpected stride4 pair count {len(raw.pairs)}")
+     return raw
+ 
+ 
+@@ -712,7 +723,6 @@ def cli():
+     if a.suite == "geometry" and tuple(a.modes) != SUITES["geometry"]:
+         p.error("geometry requires both d4 and g0")
+     if a.suite == "g0early":
+-        a.steps = 8000
+         if a.task == "study":
+             a.keep = ["g0"]
+     elif "g0" in a.modes and "d4" not in a.modes[: a.modes.index("g0")]:
+diff --git a/v228m/train.py b/v228m/train.py
+index 092bd94..5eace8c 100644
+--- a/v228m/train.py
++++ b/v228m/train.py
+@@ -195,7 +195,7 @@ def optimizer(net, dev):
+     return torch.optim.AdamW(params, lr=6e-5, weight_decay=0.02, foreach=False)
+ 
+ 
+-EARLY_CHECKS = {800, 2000, 4000}
++EARLY_CHECKS = {800, 2000, 4000, 8000}
+ 
+ 
+ def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):

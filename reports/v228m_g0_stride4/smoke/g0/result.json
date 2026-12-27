@@ -1,0 +1,62 @@
+{
+  "mode": "g0",
+  "counts": {
+    "total": 562427384,
+    "trainable": 557377527,
+    "predictor": 326098762
+  },
+  "reader_mode": "d4",
+  "explicit_interactions": false,
+  "history_gates": {
+    "skip": [
+      0.0985046848654747,
+      0.09857048839330673,
+      0.09896160662174225
+    ]
+  },
+  "contract": {
+    "cache": "d77011c3b6f9821a05d23546ca699feb6cfe0875ff2cb1c79da2db0d68eef4f4",
+    "anchor": "a03abfc2f7d98cf4e7f8d66a0e701dcd1097ded0ecb60b73b1502bf186bcc1b1",
+    "side": null,
+    "source": "f807e8dca620bbcaa854b828de8ec813b9c235d7dc3d40177d902894a5d9b3a0",
+    "front": "skip",
+    "seed": 43,
+    "pairs": "8a3e8935abe955a9c9c4d47d9c9fd07929b5401015b170517e8f6b3b724afcbf",
+    "steps": 40067,
+    "horizon": 64,
+    "probe_ids": "8ad16734f628fdec66491b9ccf96b860af6dfd912e8350a34dcf6382230638a8",
+    "search_ids": "89cc643269d235b0766a62760344845714b0da6f8972705b4d5c0e58bccc157a"
+  },
+  "curve": [],
+  "samples": 48,
+  "steps": 24,
+  "stream": "b1562f382d358f1bae20eeb437ee2e9cf119e2af3d8308bceb089fb60b8fe0c8",
+  "clipped": 24,
+  "grad_p95": 3.043855667114258,
+  "active": [
+    "attend",
+    "forecast",
+    "gate",
+    "gru",
+    "project",
+    "query",
+    "reduce",
+    "signal",
+    "write"
+  ],
+  "active_front": [
+    "skip"
+  ],
+  "active_reader": [
+    "context",
+    "focus",
+    "input",
+    "project",
+    "proposal",
+    "rate",
+    "recall"
+  ],
+  "contribution_probes": 2,
+  "seconds": 9.80415655500019,
+  "peak_gib": 5.41015625
+}
