@@ -1,0 +1,241 @@
+"""One paired optimizer update per step; no search, selection or deployment."""
+
+import gc
+import hashlib
+import json
+import math
+import time
+
+import torch
+from torch.nn import functional as F
+
+from lab22.diagnostics import gradients
+from v22.objective import grouped_loss
+from v227.objectives import Queue
+
+
+def dynamics(pred, target, mask):
+    """Differences on the shared trajectory at 250 ms and 1 s, never across mask changes."""
+    values = []
+    for lag in (1, 4):
+        # All intermediate time slots must have the same available modalities.
+        same = (mask[:, 1:] == mask[:, :-1]).all(-1).unfold(1, lag, 1).all(-1)
+        delta = target.detach()[:, lag:] - target.detach()[:, :-lag]
+        change = pred[:, lag:].float() - pred[:, :-lag].float()
+        live = same & mask[:, lag:].any(-1)
+        moving = live & (delta.square().mean(-1) > 0.02)
+        mse = (change - delta).square().mean(-1)
+        direction = 1 - F.cosine_similarity(change, delta, dim=-1, eps=1e-4)
+        values.append(
+            torch.stack(
+                [
+                    (mse * live).sum() / live.sum().clamp_min(1),
+                    (direction * moving).sum() / moving.sum().clamp_min(1),
+                ]
+            )
+        )
+    return torch.stack(values).mean(0).unbind()
+
+
+class Capture:
+    """Expose the actual grouped-loss forward; never rerun stochastic history masks."""
+
+    def __init__(self, model):
+        self.model = model
+        self.ema = model.ema
+        self.plan = model.plan
+
+    def __call__(self, x, drop):
+        self.out = self.model(x, drop)
+        return self.out
+
+
+def objective(net, x, y, step, queue):
+    capture = Capture(net)
+    with torch.autocast(x[0].device.type, dtype=torch.bfloat16, enabled=x[0].is_cuda):
+        loss, terms = grouped_loss(capture, x, y, step)
+    out = capture.out
+    memory = out["memory"]
+    if net.level:
+        terms["gate"] = memory["gate"].mean()
+        terms["write"] = memory["write"]
+        terms["context_seconds"] = memory["length"].float().mean()
+    if net.level >= 4:
+        terms["history_error"] = memory["error_loss"]
+        loss = loss + 0.05 * terms["history_error"]
+    if net.level >= 5:
+        d, cos = dynamics(out["latent"], net.observed(y, True), y[3])
+        terms.update(velocity=d, direction=cos)
+        loss = loss + 0.05 * d + 0.025 * cos
+    if net.level >= 6:
+        terms["qq"] = queue.qq(out["latent"], step)
+        loss = loss + 0.025 * terms["qq"]
+    return loss, terms
+
+
+def cleanup():
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+def safety(dev):
+    if dev.type == "cpu":
+        return 0.0
+    if torch.cuda.mem_get_info(dev)[0] < 512 * 2**20:
+        raise MemoryError("free VRAM below 512 MiB")
+    return torch.cuda.max_memory_reserved(dev) / 2**30
+
+
+def device():
+    if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
+        raise RuntimeError("CUDA with BF16 required")
+    d = torch.device("cuda:0")
+    torch.cuda.set_per_process_memory_fraction(
+        min(0.98, 7.2 * 2**30 / torch.cuda.get_device_properties(d).total_memory), d
+    )
+    safety(d)
+    return d
+
+
+def optimizer(net, dev):
+    # Match V22.8 control order and relative rates, including the new predictor branch.
+    groups = {}
+    for key, p in net.named_parameters():
+        if not p.requires_grad:
+            continue
+        top = key.split(".")[0]
+        label = (
+            "forecast"
+            if top in ("predictor", "out")
+            else top
+            if top in ("adapters", "streams")
+            else "fusion"
+        )
+        groups.setdefault(label, []).append(p)
+    params = [
+        {"params": v, "ratio": 1.0 if k == "forecast" else 0.1}
+        for k, v in groups.items()
+    ]
+    if dev.type == "cuda":
+        from bitsandbytes.optim import AdamW8bit
+
+        return AdamW8bit(params, lr=6e-5, weight_decay=0.02)
+    return torch.optim.AdamW(params, lr=6e-5, weight_decay=0.02, foreach=False)
+
+
+def fit(net, data, dev, folder, pairs, seed, observe):
+    net.train()
+    net.ema.eval()
+    opt = optimizer(net, dev)
+    params = [p for g in opt.param_groups for p in g["params"]]
+    queue = Queue(128, seed)
+    steps = len(pairs)
+    stream = hashlib.sha256()
+    clips = 0
+    active = set()
+    front = set()
+    branches = (
+        "reduce",
+        "gru",
+        "write",
+        "attend",
+        "forecast",
+        "signal",
+        "gate",
+        "project",
+        "query",
+    )
+    start = time.monotonic()
+    with (folder / "steps.jsonl").open("x", encoding="utf8") as log:
+        for step, ids in enumerate(pairs, 1):
+            stream.update(str([ids]).encode())
+            for g in opt.param_groups:
+                g["lr"] = (
+                    6e-5
+                    * min(1.0, step / max(1.0, 0.05 * steps))
+                    * (0.55 + 0.45 * math.cos(math.pi * (step - 1) / steps))
+                    * g["ratio"]
+                )
+            opt.zero_grad(set_to_none=True)
+            x, y = data.batch(ids, dev)
+            loss, terms = objective(net, x, y, step, queue)
+            if not torch.isfinite(loss):
+                raise FloatingPointError("nonfinite loss")
+            loss.backward()
+            row = {
+                "step": step,
+                "loss": float(loss.detach()),
+                **{k: float(t.detach()) for k, t in terms.items()},
+            }
+            if step == 1 or step % 500 == 0 or step == steps:
+                norms = gradients(net)
+                if not all(
+                    norms.get(k, 0) > 0
+                    for k in ("predictor", "out", "adapters", "streams", "fusion")
+                ):
+                    raise RuntimeError("missing gradient")
+                row["norms"] = norms
+            for name, branch in net.predictor.history.items():
+                if (
+                    name not in front
+                    and branch.gate.grad is not None
+                    and branch.gate.grad.norm().item() > 0
+                ):
+                    front.add(name)
+            if net.level:
+                mem = net.predictor.long_term
+                for name in branches:
+                    if not hasattr(mem, name) or name in active:
+                        continue
+                    if any(
+                        p.grad is not None and p.grad.norm().item() > 0
+                        for p in getattr(mem, name).parameters()
+                    ):
+                        active.add(name)
+            row["grad"] = float(
+                torch.nn.utils.clip_grad_norm_(
+                    params, 1.0, foreach=False, error_if_nonfinite=True
+                )
+            )
+            clips += int(row["grad"] > 1)
+            opt.step()
+            net.update()
+            row["peak_gib"] = safety(dev)
+            print(json.dumps(row, allow_nan=False), file=log, flush=True)
+            del x, y, loss, terms
+            if step == 1 or step % 250 == 0 or step == steps:
+                print(
+                    net.mode, step, round(row["loss"], 5), row["peak_gib"], flush=True
+                )
+            if observe and step in {800, 4000} and step < steps:
+                opt.zero_grad(set_to_none=True)
+                with (
+                    torch.random.fork_rng(
+                        devices=[dev.index or 0] if dev.type == "cuda" else []
+                    ),
+                    torch.no_grad(),
+                ):
+                    observe(net.eval(), step)
+                net.train()
+                net.ema.eval()
+    if front != set(net.predictor.history):
+        raise RuntimeError(
+            "no gradient in history branch: " + str(set(net.predictor.history) - front)
+        )
+    if net.level:
+        absent = {m for m in branches if hasattr(mem, m)} - active
+        if absent:
+            raise RuntimeError(
+                f"no learning signal in {absent}, inspect available history"
+            )
+    opt.zero_grad(set_to_none=True)
+    return {
+        "steps": steps,
+        "stream": stream.hexdigest(),
+        "clipped": clips,
+        "active": sorted(active),
+        "active_front": sorted(front),
+        "seconds": time.monotonic() - start,
+        "peak_gib": safety(dev),
+    }
