@@ -17,9 +17,11 @@ from v21.cache import Data
 from v21.model import av_error
 from v228 import cache, probes
 
+from .attention import DYNAMIC
+from .attention_eval import attention_table, measure_attention
 from .evaluate import memory_test, score, summarize, text_test
 from .history import Archive, Windows
-from .model import MODES, Stream, World
+from .model import MODES, SUITES, Stream, World
 from .train import cleanup, device, fit, safety
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,9 +49,9 @@ def source():
     return digest({str(p.relative_to(ROOT)): sha(p) for p in sorted(files)})
 
 
-def counts(front):
+def counts(front, modes=MODES):
     with torch.device("meta"):
-        return {m: World(m, front).counts() for m in MODES}
+        return {m: World(m, front).counts() for m in modes}
 
 
 def inputs(a):
@@ -146,6 +148,8 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
         cleanup()
         model.eval()
         row["search"] = observe(model, len(pairs))
+        if mode in DYNAMIC or (mode == "m5" and any(m in DYNAMIC for m in a.modes)):
+            row["attention"] = measure_attention(model, data, dev, CAP)
         row["text_swap"] = text_test(model, data, dev, CAP)
         if mode != "m0":
             row["memory"] = memory_test(model, data, dev, CAP)
@@ -160,8 +164,8 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
 
 def validate(rows):
     base = rows[0]
-    if base["mode"] != "m0":
-        raise ValueError("start with m0")
+    if base["mode"] not in ("m0", "d0"):
+        raise ValueError("start with m0 or d0")
     for row in rows:
         if any(row[key] != base[key] for key in ("steps", "stream", "contract")):
             raise ValueError("unmatched budgets")
@@ -181,12 +185,13 @@ def report(out, info):
     rows = info["rows"]
     validate(rows)
     dump(out / "summary.json", info)
+    origin = rows[0]["mode"]
     lines = [
         "# V22.8-M · " + info["task"],
         "",
         "固定组别，未自动筛选或部署。单种子 search 不代表泛化结论。",
         "",
-        "| 组 | 可训练参数 | 步数 | 峰值 GiB | 分数 | 相对 M0 | 视频−复制 | 音频−复制 | 未来秩 |",
+        f"| 组 | 可训练参数 | 步数 | 峰值 GiB | 分数 | 相对 {origin.upper()} | 视频−复制 | 音频−复制 | 未来秩 |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in rows:
@@ -209,7 +214,7 @@ def report(out, info):
             "",
             "前三项为沿用的跨模态去除指标。错配与清空列为参与者等权的视听 MSE 差值，正值表示原输入有帮助。音频误差增益为复制 MSE 减预测 MSE。",
             "",
-            "| 组 | 去视觉 | 去音频 | 去文字 | 近期文字错配 | 全部文字清空 | 音频误差增益 | 梯度裁剪率 | 相对 M0 未通过项 |",
+            f"| 组 | 去视觉 | 去音频 | 去文字 | 近期文字错配 | 全部文字清空 | 音频误差增益 | 梯度裁剪率 | 相对 {origin.upper()} 未通过项 |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---|",
         ]
         for r in rows:
@@ -222,7 +227,7 @@ def report(out, info):
                 [
                     f"{m['audio']['copy_mse'] - m['audio']['mse']:+.6g}",
                     f"{r['clipped'] / r['steps']:.1%}",
-                    ", ".join(r["vs_m0"]) or "—",
+                    ", ".join(r["vs_" + origin]) or "—",
                 ]
             )
             lines.append("| " + " | ".join([r["mode"], *fields]) + " |")
@@ -235,7 +240,9 @@ def report(out, info):
             "| 组 | 关闭 | 乱序 | 异视频 | 远期文字错配 | 仅去远期视觉 | 仅去远期音频 | 仅去远期文字 | 读门均值 | 槽间余弦 |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
         ]
-        for r in rows[1:]:
+        for r in rows:
+            if "memory" not in r:
+                continue
             m = r["memory"]
             cells = [
                 cell(m[k]) for k in ("off", "shuffle", "foreign", "remote_text_swap")
@@ -256,6 +263,7 @@ def report(out, info):
             "",
             "探针、时间跨度截断、三次文字错配、有效读槽数和覆盖详情见 summary.json。",
         ]
+        lines += attention_table(rows)
     (out / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf8")
     with zipfile.ZipFile(
         out.parent / (out.name + "-metrics.zip"), "x", zipfile.ZIP_DEFLATED
@@ -328,7 +336,7 @@ def replay(model, data, ids, dev):
 
 def run(a):
     if a.task == "count":
-        print(json.dumps(counts(a.front), indent=2))
+        print(json.dumps(counts(a.front, a.modes), indent=2))
         return
     raw = inputs(a)
     pairs, groups, blocks = study_data(raw, a)
@@ -347,7 +355,7 @@ def run(a):
                     "remote": stats,
                     "side_gib": cache.estimate(blocks) / 2**30,
                     "steps_per_arm": a.steps,
-                    "params": counts(a.front),
+                    "params": counts(a.front, a.modes),
                 },
                 indent=2,
             )
@@ -434,6 +442,7 @@ def run(a):
         "contract": contract,
         "coverage": stats,
         "modes": a.modes,
+        "suite": getattr(a, "suite", "memory"),
         "kept": a.keep,
         "annotations": [sha(p) for p in [a.labels, *a.events] if p],
         "torch": str(torch.__version__),
@@ -450,11 +459,17 @@ def run(a):
         if a.task == "study":
             row = rows[-1]
             row["strict_diagnostic"] = veto(row["search"], strict=True)
-            row["vs_m0"] = (
+            row["vs_" + rows[0]["mode"]] = (
                 veto(row["search"], rows[0]["search"], strict=False)
                 if len(rows) > 1
                 else []
             )
+            if mode in DYNAMIC[1:]:
+                control = next(r for r in rows if r["mode"] in ("m5", "d0"))
+                row["attention_reference"] = control["mode"]
+                row["vs_attention_reference"] = veto(
+                    row["search"], control["search"], strict=False
+                )
             dump(a.out / mode / "result.json", row)
     report(a.out, dict(info, rows=rows, seconds=time.monotonic() - start))
 
@@ -481,15 +496,30 @@ def cli():
     p.add_argument("--steps", type=int, default=2000)
     p.add_argument("--fit", type=int, default=1024)
     p.add_argument("--batch", type=int, default=8)
-    p.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
-    p.add_argument("--keep", nargs="+", choices=MODES, default=[])
+    p.add_argument("--suite", choices=tuple(SUITES), default="memory")
+    p.add_argument("--modes", nargs="+", choices=MODES + DYNAMIC)
+    p.add_argument("--keep", nargs="+", choices=MODES + DYNAMIC, default=[])
     a = p.parse_args()
+    a.modes = a.modes or list(SUITES[a.suite])
     if a.task != "count" and not (a.cache and a.anchor):
         p.error("need H4 cache and anchor")
     if not (24 <= a.steps <= 80279 and 16 <= a.fit <= 2048 and 1 <= a.batch <= 32):
         p.error("budget out of bounds")
-    if a.modes[0] != "m0" or len(set(a.modes)) != len(a.modes):
-        p.error("start with m0, no repeats")
+    if (
+        a.modes[0] != SUITES[a.suite][0]
+        or len(set(a.modes)) != len(a.modes)
+        or not set(a.modes) <= set(SUITES[a.suite])
+    ):
+        p.error("use selected suite, start with its control and do not repeat arms")
+    if (
+        a.suite == "combined"
+        and any(m in DYNAMIC for m in a.modes)
+        and (
+            "m5" not in a.modes
+            or any(m in DYNAMIC for m in a.modes[: a.modes.index("m5")])
+        )
+    ):
+        p.error("combined suite requires m5 before dynamic arms")
     if a.keep and (a.task != "study" or not set(a.keep) <= set(a.modes)):
         p.error("keep must refer to a study arm")
     run(a)

@@ -10,9 +10,17 @@ from v20.common import BUDGET
 from v20.world import unit
 from v228.model import HistoryNet
 
+from .attention import DYNAMIC, POLICIES, Reader, encode_recent, sparse_read
 from .history import Past, batch_past
 
 MODES = ("m0", "m1", "m2", "m3", "m4", "m5", "m6")
+
+
+SUITES = {
+    "memory": MODES,
+    "attention": DYNAMIC,
+    "combined": MODES + DYNAMIC[1:],  # D0 and M5 are identical.
+}
 
 
 class State(NamedTuple):
@@ -106,18 +114,31 @@ class SharedMemory(nn.Module):
         ).clamp_min(1)
         return State(hidden, slots, count), prediction_loss, rate
 
-    def read(self, current, state):
+    def read(self, current, state, route=None):
         q = self.query(current[:, -1:])
         if self.level >= 3:
             values = unit(state.slots)
-            retrieved, weights = self.attend(
-                q, values + self.identity, values, need_weights=True
-            )
+            if (
+                route is not None
+                and route["recall"] is not None
+                and not route["full_slots"]
+            ):
+                retrieved, weights, n, width = sparse_read(
+                    self, q, values, route["recall"]
+                )
+                route.update(slot_count=n, padded_slots=width)
+            else:
+                retrieved, weights = self.attend(
+                    q, values + self.identity, values, need_weights=True
+                )
         else:
             retrieved = state.hidden[:, None]
             weights = q.new_ones((len(q), 1, 1))
         active = (state.count > 0)[:, None, None]
-        gate = 0.5 * self.gate(torch.cat([q, retrieved], -1)).sigmoid() * active
+        gate_logit = self.gate(torch.cat([q, retrieved], -1))
+        if route is not None and route["recall"] is not None:
+            gate_logit = gate_logit + (route["recall"][:, None, None] - 0.5)
+        gate = 0.5 * gate_logit.sigmoid() * active
         delta = unit(self.project(retrieved)) * gate
         result = torch.cat([current[:, :-1], current[:, -1:] + delta], 1)
         return result, {
@@ -130,11 +151,14 @@ class SharedMemory(nn.Module):
 
 class World(HistoryNet):
     def __init__(self, mode, front="all", anchor=None, *, small=False):
-        if mode not in MODES:
+        if mode not in MODES + DYNAMIC:
             raise ValueError("unknown memory experiment")
         super().__init__(front, anchor, small=small)
         self.mode = mode
-        self.level = MODES.index(mode)
+        self.level = MODES.index(mode) if mode in MODES else 5
+        self.dynamic = mode in DYNAMIC[1:]
+        self._decision = None
+        self._policy = "auto"
         self._pending = None
         if self.level:
             # Keep the old random stream (including dropout) identical across arms.
@@ -142,6 +166,12 @@ class World(HistoryNet):
                 torch.random.default_generator.manual_seed(22809)
                 self.predictor.long_term = SharedMemory(
                     self.level, self.position.size(-1), 32 if small else 256
+                )
+        if self.dynamic:
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(22810)
+                self.predictor.reader = Reader(
+                    mode, self.position.size(-1), self.predictor.long_term.d
                 )
         if self.counts()["trainable"] > BUDGET:
             raise ValueError("trainable budget exceeded")
@@ -161,15 +191,45 @@ class World(HistoryNet):
             )
             return self.predictor.long_term.advance(joint.float(), mask, state)
 
+    def encode(self, x, drop=None):
+        if not self.dynamic or self._policy == "identity":
+            return super().encode(x, drop)
+        state = (
+            self._pending[0]
+            if self._pending is not None
+            else self.predictor.long_term.empty(x[0])
+        )
+        result, self._decision = encode_recent(self, x, drop, state, self._policy)
+        return result
+
     def temporal_memory(self, h):
         if self._pending is not None:
             state, stats = self._pending
             with torch.autocast(h.device.type, enabled=False):
-                h, details = self.predictor.long_term.read(h.float(), state)
+                h, details = self.predictor.long_term.read(
+                    h.float(), state, self._decision
+                )
             stats.update(details)
         return super().temporal_memory(h)
 
-    def forward(self, x, drop=None, ablate=None, one_pass=False, *, state=None):
+    def forward(
+        self, x, drop=None, ablate=None, one_pass=False, *, state=None, policy="auto"
+    ):
+        if policy != "auto":
+            if not self.dynamic or self.training or torch.is_grad_enabled():
+                raise ValueError("attention interventions require dynamic evaluation")
+            if isinstance(policy, tuple):
+                if (
+                    len(policy) != 3
+                    or policy[0] not in range(3)
+                    or type(policy[1]) is not bool
+                    or not torch.is_tensor(policy[2])
+                    or policy[2].shape != (len(x[0]),)
+                    or policy[2].device != x[0].device
+                ):
+                    raise ValueError("invalid modality intervention")
+            elif policy not in POLICIES:
+                raise ValueError("invalid routing policy")
         if ablate == "memory" and (self.training or torch.is_grad_enabled()):
             raise ValueError("evaluation only")
         past = None
@@ -192,14 +252,18 @@ class World(HistoryNet):
                 state, loss, rate = self.advance(past, drop=drop)
                 stats.update(error_loss=loss, write=rate.detach())
             self._pending = (state, stats)
+        self._policy = policy
         try:
             out = super().forward(
                 x, drop, None if ablate == "memory" else ablate, one_pass
             )
             out["memory"] = stats
+            if self._decision is not None:
+                out["attention"] = self._decision
             return out
         finally:
-            self._pending = None
+            self._pending = self._decision = None
+            self._policy = "auto"
 
 
 class Stream:

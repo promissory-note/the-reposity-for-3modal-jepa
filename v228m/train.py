@@ -10,6 +10,7 @@ import torch
 from torch.nn import functional as F
 
 from lab22.diagnostics import gradients
+from v21.model import av_error
 from v22.objective import grouped_loss
 from v227.objectives import Queue
 
@@ -50,7 +51,73 @@ class Capture:
         return self.out
 
 
+def probe_second(mask, modality, turn):
+    # Rotate over available seconds without looking at targets, skipping
+    # windows with no eligible observation in the loss below.
+    count = mask[:, :, modality].reshape(len(mask), 4, 4).sum(-1)
+    eligible = count > (0 if modality == 2 else 1)
+    rank = (turn + torch.arange(len(mask), device=mask.device)) % eligible.sum(
+        1
+    ).clamp_min(1)
+    return ((eligible.long().cumsum(1) > rank[:, None]) & eligible).long().argmax(1)
+
+
+@torch.no_grad()
+def contribution(net, x, y, modality, second):
+    """A detached fit-only label. Both decisions are made before reading y."""
+    was_training = net.training
+    net.eval()
+    try:
+        coarse = net(x, policy=(modality, False, second))
+        fine = net(x, policy=(modality, True, second))
+        targets = [j for j in (0, 1) if j != modality]
+        a = av_error(coarse, y)[:, targets].mean(1)
+        b = av_error(fine, y)[:, targets].mean(1)
+        return (a - b) / (a + b).clamp_min(1e-6)
+    finally:
+        net.train(was_training)
+        net.ema.eval()
+
+
+def control_loss(decision, terms, probe):
+    prob = decision["probability"]
+    eligible = decision["eligible"]
+    total = eligible.sum().clamp_min(1)
+    terms["fine_fraction"] = (decision["fine"] & eligible).sum() / total
+    terms["stream_tokens"] = decision["tokens"].sum(1).float().mean()
+    terms["padded_tokens"] = prob.new_tensor(float(sum(decision["padded_tokens"])))
+    terms["tau_seconds"] = decision["tau"].mean()
+    if "slot_count" in decision:
+        terms["read_slots"] = decision["slot_count"].float().mean()
+        terms["observed_surprise"] = decision["error"].sum() / decision[
+            "ready"
+        ].sum().clamp_min(1)
+    # A soft cost on mean propensity; hard selection is deliberately not
+    # treated as differentiable. The gain and read gate carry task gradients.
+    terms["budget"] = ((prob * eligible).sum() / total - 0.5).square() * eligible.any()
+    loss = 0.01 * terms["budget"]
+    if probe is not None:
+        m, second, utility = probe
+        row = torch.arange(len(prob), device=prob.device)
+        valid = eligible[row, second, m]
+        estimate = prob[row, second, m]
+        target = 0.5 + 0.5 * torch.tanh(utility / 0.001)
+        terms["probed_modality"] = prob.new_tensor(float(m))
+        terms["probe_n"] = valid.sum()
+        terms["fine_utility"] = (utility * valid).sum() / valid.sum().clamp_min(1)
+        terms["contribution"] = (
+            (estimate - target).square() * valid
+        ).sum() / valid.sum().clamp_min(1)
+        loss = loss + 0.05 * terms["contribution"]
+    return loss
+
+
 def objective(net, x, y, step, queue):
+    probe = None
+    if net.mode in ("d3", "d4") and net.training and step % 16 == 1:
+        m = (step // 16) % 3
+        second = probe_second(x[3], m, step // 48)
+        probe = m, second, contribution(net, x, y, m, second)
     capture = Capture(net)
     with torch.autocast(x[0].device.type, dtype=torch.bfloat16, enabled=x[0].is_cuda):
         loss, terms = grouped_loss(capture, x, y, step)
@@ -67,6 +134,10 @@ def objective(net, x, y, step, queue):
         d, cos = dynamics(out["latent"], net.observed(y, True), y[3])
         terms.update(velocity=d, direction=cos)
         loss = loss + 0.05 * d + 0.025 * cos
+    if net.dynamic:
+        extra = control_loss(out["attention"], terms, probe)
+        if net.predictor.reader.sparse:
+            loss = loss + extra
     if net.level >= 6:
         terms["qq"] = queue.qq(out["latent"], step)
         loss = loss + 0.025 * terms["qq"]
@@ -134,6 +205,8 @@ def fit(net, data, dev, folder, pairs, seed, observe):
     stream = hashlib.sha256()
     clips = 0
     active = set()
+    learned = set()
+    probes = 0
     front = set()
     branches = (
         "reduce",
@@ -193,6 +266,14 @@ def fit(net, data, dev, folder, pairs, seed, observe):
                         for p in getattr(mem, name).parameters()
                     ):
                         active.add(name)
+            if net.dynamic:
+                probes += int("contribution" in terms)
+                for label, branch in net.predictor.reader.named_children():
+                    if label not in learned and any(
+                        p.grad is not None and p.grad.norm().item() > 0
+                        for p in branch.parameters()
+                    ):
+                        learned.add(label)
             row["grad"] = float(
                 torch.nn.utils.clip_grad_norm_(
                     params, 1.0, foreach=False, error_if_nonfinite=True
@@ -219,6 +300,10 @@ def fit(net, data, dev, folder, pairs, seed, observe):
                     observe(net.eval(), step)
                 net.train()
                 net.ema.eval()
+    if net.dynamic:
+        missing = set(dict(net.predictor.reader.named_children())) - learned
+        if missing:
+            raise RuntimeError(f"missing attention gradient: {missing}")
     if front != set(net.predictor.history):
         raise RuntimeError(
             "no gradient in history branch: " + str(set(net.predictor.history) - front)
@@ -236,6 +321,8 @@ def fit(net, data, dev, folder, pairs, seed, observe):
         "clipped": clips,
         "active": sorted(active),
         "active_front": sorted(front),
+        "active_reader": sorted(learned),
+        "contribution_probes": probes,
         "seconds": time.monotonic() - start,
         "peak_gib": safety(dev),
     }

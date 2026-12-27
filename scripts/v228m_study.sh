@@ -13,6 +13,13 @@ esac
 export V21_PYTHON="${V21_PYTHON:-${V21_ENV:-$HOME/.venvs/tav-v21}/bin/python}"
 export OLD="${OLD:-$HOME/JEPA_Assets/V21.2-H4}"
 export PYTHONDONTWRITEBYTECODE=1
+export SUITE="${SUITE:-combined}"
+case "$SUITE" in
+    memory) keep=(m0 m3 m5); streams=(m5) ;;
+    attention) keep=(d0 d4); streams=(d0 d4) ;;
+    combined) keep=(m0 m3 m5 d4); streams=(m5 d4) ;;
+    *) echo 'SUITE must be memory, attention or combined' >&2; exit 2 ;;
+esac
 export HORIZON="${HORIZON:-64}" V228_STEPS="${V228_STEPS:-2000}" V228_FIT="${V228_FIT:-1024}"
 test -r "${CACHE21:-$OLD/cache}/index.json"
 test -r "${ANCHOR:-$OLD/runs/s42/race/anchor/model.pt}"
@@ -25,8 +32,10 @@ import torch, bitsandbytes
 out = Path(sys.argv[1]).resolve()
 if not out.parent.is_dir() or any(out.is_relative_to(Path(p).resolve()) for p in sys.argv[2:]):
     raise SystemExit("Use an existing parent outside the worktree and assets")
-if shutil.disk_usage(out.parent).free < 11 * 2**30:
-    raise SystemExit("Need 11 GiB for reports, temporary files and checkpoints")
+import os
+required = {"memory":11, "attention":8, "combined":14}[os.environ["SUITE"]]
+if shutil.disk_usage(out.parent).free < required * 2**30:
+    raise SystemExit(f"Need {required} GiB for reports, temporary files and checkpoints")
 if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
     raise SystemExit("CUDA with BF16 required")
 print(torch.__version__, bitsandbytes.__version__, torch.cuda.get_device_name(0))
@@ -42,13 +51,16 @@ phase=plan
 bash "$s" plan | tee "$ROOT/plan.json"
 for phase in smoke study; do
     args=()
-    if [[ "$phase" == study ]]; then args+=(--keep m0 m3 m5); fi
+    if [[ "$phase" == study ]]; then args+=(--keep "${keep[@]}"); fi
     OUT="$ROOT/$phase" bash "$s" "$phase" "${args[@]}" 2>&1 | tee "$ROOT/$phase.log"
     test -s "$ROOT/$phase/REPORT.md"
     test -s "$ROOT/$phase/summary.json"
     test -s "$ROOT/$phase-metrics.zip"
 done
-phase=stream
-OUT="$ROOT/stream" CHECKPOINT="$ROOT/study/m5" bash "$s" stream 2>&1 | tee "$ROOT/stream.log"
-test -s "$ROOT/stream/stream.json"
+for checkpoint in "${streams[@]}"; do
+    phase=stream
+    if [[ "$checkpoint" == d4 ]]; then phase=stream-d4; fi
+    OUT="$ROOT/$phase" CHECKPOINT="$ROOT/study/$checkpoint" bash "$s" stream 2>&1 | tee "$ROOT/$phase.log"
+    test -s "$ROOT/$phase/stream.json"
+done
 printf 'Completed %s in %s. No automatic selection or deployment.\n' "$1" "$ROOT"
