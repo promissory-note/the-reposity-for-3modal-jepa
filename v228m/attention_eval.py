@@ -22,9 +22,9 @@ def measure_attention(net, data, dev, cap):
     net.eval()
     ids = data.evaluation("search", cap)
     tests = [] if not net.dynamic else ["identity"]
-    if net.mode in ("d3", "d4"):
+    if net.reader_mode in ("d3", "d4"):
         tests.extend(["matched", "coarse", "full"])
-    if net.mode == "d4":
+    if net.reader_mode == "d4":
         tests.extend(["no_error", "full_slots"])
     rows = {key: ([], []) for key in tests}
     elapsed = {key: 0.0 for key in ["auto", *tests]}
@@ -100,7 +100,7 @@ def measure_attention(net, data, dev, cap):
         "range": [min(widths), max(widths)],
         "logical_slots": slots / n,
         "padded_slots": physical / n,
-        "tau_seconds": tau / n if net.mode in ("d2", "d3", "d4") else None,
+        "tau_seconds": tau / n if net.reader_mode in ("d2", "d3", "d4") else None,
         "observed_error": observed_error / observed_count if observed_count else None,
         "modality": {
             name: {
@@ -127,7 +127,7 @@ def attention_table(rows):
         "",
         "## 动态注意力与共享记忆",
         "",
-        f"同预算参照为 {reference['mode'].upper()}（M5 与 D0 等价）。Token 只计三路输入 Transformer，满读 48。填充后宽度计入批内补齐。耗时含控制器和模型前向，不含缓存读盘。",
+        f"同预算参照为 {reference['mode'].upper()}。Token 只计三路输入 Transformer，满读 48。填充后宽度计入批内补齐。耗时含控制器和模型前向，不含缓存读盘。",
         "",
         "| 组 | 相对参照分差 | Token | 填充后 | 视觉 / 音频 / 文字精读次数与机会数 | 读取槽 | 毫秒/窗 | 同量换位 | 全精读 | 全读槽 | 去误差 |",
         "|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|",

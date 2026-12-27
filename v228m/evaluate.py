@@ -69,7 +69,16 @@ class Evaluation:
 
 def score(net, data, dev, cap):
     view = Evaluation(net, data)
-    return diagnose(view.wrapped(), view, "search", cap, dev)
+    result = diagnose(view.wrapped(), view, "search", cap, dev)
+    if net.mode == "g0":
+        # The historical veto checks every *present* path for bypass. Removed
+        # paths must be exact no-ops and are not scored as failed components.
+        result["not_applicable"] = ["pairs", "triple"]
+        for name in result["not_applicable"]:
+            for metric in ("effect", "gain"):
+                if result[metric].pop(name) != 0:
+                    raise RuntimeError(f"G0 still responds to {name} ablation")
+    return result
 
 
 @torch.no_grad()

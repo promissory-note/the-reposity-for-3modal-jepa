@@ -15,13 +15,14 @@ from v20.metrics import veto
 from v20.world import Plan
 from v21.cache import Data
 from v21.model import av_error
+from v227.diagnostics import summary_by_source
 from v228 import cache, probes
 
 from .attention import DYNAMIC
 from .attention_eval import attention_table, measure_attention
 from .evaluate import memory_test, score, summarize, text_test
 from .history import Archive, Windows
-from .model import MODES, SUITES, Stream, World
+from .model import ALL_MODES, MODES, SUITES, Stream, World
 from .train import cleanup, device, fit, safety
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,6 +139,8 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
     row = {
         "mode": mode,
         "counts": model.counts(),
+        "reader_mode": model.reader_mode,
+        "explicit_interactions": model.predictor.explicit_interactions,
         "history_gates": model.gates(),
         "contract": contract,
         "curve": curve,
@@ -148,7 +151,9 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
         cleanup()
         model.eval()
         row["search"] = observe(model, len(pairs))
-        if mode in DYNAMIC or (mode == "m5" and any(m in DYNAMIC for m in a.modes)):
+        if model.reader_mode in DYNAMIC or (
+            mode == "m5" and any(m in DYNAMIC for m in a.modes)
+        ):
             row["attention"] = measure_attention(model, data, dev, CAP)
         row["text_swap"] = text_test(model, data, dev, CAP)
         if mode != "m0":
@@ -164,9 +169,25 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
 
 def validate(rows):
     base = rows[0]
-    if base["mode"] not in ("m0", "d0"):
-        raise ValueError("start with m0 or d0")
+    if base["mode"] not in ("m0", "d0", "d4"):
+        raise ValueError("start with m0, d0 or d4")
+    d4 = None
     for row in rows:
+        if row["mode"] == "d4":
+            d4 = row
+        if row["mode"] == "g0":
+            if (
+                d4 is None
+                or not d4["explicit_interactions"]
+                or row["explicit_interactions"]
+            ):
+                raise ValueError("G0 requires an intact D4 control first")
+            if (
+                row["reader_mode"] != "d4"
+                or d4["reader_mode"] != "d4"
+                or row["contribution_probes"] != d4["contribution_probes"]
+            ):
+                raise ValueError("unmatched attention settings")
         if any(row[key] != base[key] for key in ("steps", "stream", "contract")):
             raise ValueError("unmatched budgets")
         if "search" in base:
@@ -181,9 +202,82 @@ def validate(rows):
                 raise ValueError("unmatched probes")
 
 
+GEOMETRY_LABELS = {
+    "score": "综合分",
+    "delta": "变化配对分",
+    "text": "文字配对分",
+    "video_mse": "视频 MSE",
+    "audio_mse": "音频 MSE",
+    "video_gain": "视频配对相对复制",
+    "audio_gain": "音频配对相对复制",
+    "video_drop": "视觉贡献",
+    "audio_drop": "音频贡献",
+    "text_drop": "文字贡献",
+    "future_rank": "未来有效秩",
+    "grad_p95": "裁剪前梯度范数 P95",
+    "clip_rate": "梯度裁剪率",
+    "seconds": "训练秒数",
+    "peak_gib": "显存峰值 GiB",
+    "ms_per_window": "前向毫秒/窗",
+}
+
+
+def compare_geometry(rows):
+    pair = {r["mode"]: r for r in rows if r["mode"] in SUITES["geometry"]}
+    result = {}
+    for name in SUITES["geometry"]:
+        r = pair[name]
+        m = r["search"]
+        c = r["curve"][-1]
+        result[name] = {
+            **{
+                key: c[key]
+                for key in (
+                    "score",
+                    "delta",
+                    "text",
+                    "video_gain",
+                    "audio_gain",
+                    "future_rank",
+                )
+            },
+            **{key + "_drop": value for key, value in m["drops"].items()},
+            "video_mse": m["video"]["mse"],
+            "audio_mse": m["audio"]["mse"],
+            "grad_p95": r["grad_p95"],
+            "clip_rate": r["clipped"] / r["steps"],
+            "seconds": r["seconds"],
+            "peak_gib": r["peak_gib"],
+            "ms_per_window": r["attention"]["ms_per_window"]["auto"],
+        }
+    result["g0_minus_d4"] = {
+        k: result["g0"][k] - result["d4"][k] for k in GEOMETRY_LABELS
+    }
+    # A change concentrated in one participant may be invisible in the aggregate.
+    result["pair_difference_by_source"] = {}
+    for modality in ("video", "audio"):
+        d4 = pair["d4"]["search"][modality]["by_video"]
+        g0 = pair["g0"]["search"][modality]["by_video"]
+        if d4.keys() != g0.keys():
+            raise ValueError("unmatched videos")
+        result["pair_difference_by_source"][modality] = summary_by_source(
+            list(d4), [g0[k] - d4[k] for k in d4]
+        )
+    result["score_curve"] = []
+    for d, g in zip(pair["d4"]["curve"], pair["g0"]["curve"], strict=True):
+        if d["step"] != g["step"]:
+            raise ValueError("unmatched evaluation steps")
+        result["score_curve"].append(
+            {"step": d["step"], "g0_minus_d4": g["score"] - d["score"]}
+        )
+    return result
+
+
 def report(out, info):
     rows = info["rows"]
     validate(rows)
+    if info["task"] == "study" and "g0" in info["modes"]:
+        info["geometry"] = compare_geometry(rows)
     dump(out / "summary.json", info)
     origin = rows[0]["mode"]
     lines = [
@@ -263,6 +357,25 @@ def report(out, info):
             "",
             "探针、时间跨度截断、三次文字错配、有效读槽数和覆盖详情见 summary.json。",
         ]
+        if "geometry" in info:
+            comp = info["geometry"]
+            lines += [
+                "",
+                "## 显式张量交互消融",
+                "",
+                "差值为 G0 减 D4。MSE、裁剪率与耗时越低越好。两组从相同锚点独立训练，G0 从第一步就跳过显式二阶和三阶交互。",
+                "",
+                "| 指标 | D4 | G0 | 差值 |",
+                "|---|---:|---:|---:|",
+            ]
+            for key, label in GEOMETRY_LABELS.items():
+                lines.append(
+                    f"| {label} | {comp['d4'][key]:.6g} | {comp['g0'][key]:.6g} | {comp['g0_minus_d4'][key]:+.6g} |"
+                )
+            lines += [
+                "",
+                "G0 的 pairs 和 triple 路径已删除，对应旁路检查不适用。其余诊断与原评分保留。训练耗时含中途评估。分参与者配对分差与分数曲线见 summary.json 的 geometry 字段。",
+            ]
         lines += attention_table(rows)
     (out / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf8")
     with zipfile.ZipFile(
@@ -292,6 +405,11 @@ def restore(folder, dev, contract):
     if row["mode"] == "m0":
         raise ValueError("need a memory checkpoint")
     net = World(row["mode"], contract["front"])
+    if (
+        row["reader_mode"] != net.reader_mode
+        or row["explicit_interactions"] != net.predictor.explicit_interactions
+    ):
+        raise ValueError("checkpoint architecture mismatch")
     net.load_state_dict(load(folder / "model.pt"), strict=True)
     return net.to(dev).requires_grad_(False).eval()
 
@@ -464,7 +582,10 @@ def run(a):
                 if len(rows) > 1
                 else []
             )
-            if mode in DYNAMIC[1:]:
+            if mode == "g0" and rows[0]["mode"] != "d4":
+                control = next(r for r in rows if r["mode"] == "d4")
+                row["vs_d4"] = veto(row["search"], control["search"], strict=False)
+            if mode in DYNAMIC[1:] and a.modes[0] != "d4":
                 control = next(r for r in rows if r["mode"] in ("m5", "d0"))
                 row["attention_reference"] = control["mode"]
                 row["vs_attention_reference"] = veto(
@@ -497,8 +618,8 @@ def cli():
     p.add_argument("--fit", type=int, default=1024)
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--suite", choices=tuple(SUITES), default="memory")
-    p.add_argument("--modes", nargs="+", choices=MODES + DYNAMIC)
-    p.add_argument("--keep", nargs="+", choices=MODES + DYNAMIC, default=[])
+    p.add_argument("--modes", nargs="+", choices=ALL_MODES)
+    p.add_argument("--keep", nargs="+", choices=ALL_MODES, default=[])
     a = p.parse_args()
     a.modes = a.modes or list(SUITES[a.suite])
     if a.task != "count" and not (a.cache and a.anchor):
@@ -520,6 +641,10 @@ def cli():
         )
     ):
         p.error("combined suite requires m5 before dynamic arms")
+    if a.suite == "geometry" and tuple(a.modes) != SUITES["geometry"]:
+        p.error("geometry requires both d4 and g0")
+    if "g0" in a.modes and "d4" not in a.modes[: a.modes.index("g0")]:
+        p.error("run d4 before g0")
     if a.keep and (a.task != "study" or not set(a.keep) <= set(a.modes)):
         p.error("keep must refer to a study arm")
     run(a)

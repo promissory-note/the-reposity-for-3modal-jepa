@@ -16,10 +16,12 @@ from .history import Past, batch_past
 MODES = ("m0", "m1", "m2", "m3", "m4", "m5", "m6")
 
 
+ALL_MODES = MODES + DYNAMIC + ("g0",)
 SUITES = {
     "memory": MODES,
     "attention": DYNAMIC,
-    "combined": MODES + DYNAMIC[1:],  # D0 and M5 are identical.
+    "geometry": ("d4", "g0"),
+    "combined": MODES + DYNAMIC[1:] + ("g0",),  # D0 and M5 are identical.
 }
 
 
@@ -151,12 +153,18 @@ class SharedMemory(nn.Module):
 
 class World(HistoryNet):
     def __init__(self, mode, front="all", anchor=None, *, small=False):
-        if mode not in MODES + DYNAMIC:
+        if mode not in ALL_MODES:
             raise ValueError("unknown memory experiment")
         super().__init__(front, anchor, small=small)
         self.mode = mode
         self.level = MODES.index(mode) if mode in MODES else 5
-        self.dynamic = mode in DYNAMIC[1:]
+        # Load the same H4 anchor before pruning. Slicing consumes no randomness.
+        self.reader_mode = "d4" if mode == "g0" else mode
+        self.dynamic = self.reader_mode in DYNAMIC[1:]
+        if mode == "g0":
+            self.predictor.explicit_interactions = False
+            self.predictor.private_horizon = None
+            self.subsets = nn.Parameter(self.subsets[:, :3].detach().clone())
         self._decision = None
         self._policy = "auto"
         self._pending = None
@@ -171,7 +179,7 @@ class World(HistoryNet):
             with torch.random.fork_rng(devices=[]):
                 torch.random.default_generator.manual_seed(22810)
                 self.predictor.reader = Reader(
-                    mode, self.position.size(-1), self.predictor.long_term.d
+                    self.reader_mode, self.position.size(-1), self.predictor.long_term.d
                 )
         if self.counts()["trainable"] > BUDGET:
             raise ValueError("trainable budget exceeded")

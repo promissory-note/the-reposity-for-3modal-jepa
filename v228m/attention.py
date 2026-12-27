@@ -257,7 +257,7 @@ def encode_recent(net, x, drop, state, policy):
     device = mask.device.type
     with torch.autocast(device, enabled=False):
         preview_data = preview(
-            net, x, mask, state, net.mode == "d4" and policy != "no_error"
+            net, x, mask, state, net.reader_mode == "d4" and policy != "no_error"
         )
         decision = reader(*preview_data, state, policy)
     lengths = decision["tokens"].amax(0).tolist() if reader.sparse else [16] * 3

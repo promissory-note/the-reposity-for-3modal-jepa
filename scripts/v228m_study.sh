@@ -17,8 +17,9 @@ export SUITE="${SUITE:-combined}"
 case "$SUITE" in
     memory) keep=(m0 m3 m5); streams=(m5) ;;
     attention) keep=(d0 d4); streams=(d0 d4) ;;
-    combined) keep=(m0 m3 m5 d4); streams=(m5 d4) ;;
-    *) echo 'SUITE must be memory, attention or combined' >&2; exit 2 ;;
+    geometry) keep=(d4 g0); streams=(d4 g0) ;;
+    combined) keep=(m0 m3 m5 d4 g0); streams=(m5 d4 g0) ;;
+    *) echo 'SUITE must be memory, attention, geometry or combined' >&2; exit 2 ;;
 esac
 export HORIZON="${HORIZON:-64}" V228_STEPS="${V228_STEPS:-2000}" V228_FIT="${V228_FIT:-1024}"
 test -r "${CACHE21:-$OLD/cache}/index.json"
@@ -33,7 +34,7 @@ out = Path(sys.argv[1]).resolve()
 if not out.parent.is_dir() or any(out.is_relative_to(Path(p).resolve()) for p in sys.argv[2:]):
     raise SystemExit("Use an existing parent outside the worktree and assets")
 import os
-required = {"memory":11, "attention":8, "combined":14}[os.environ["SUITE"]]
+required = {"memory":11, "attention":8, "geometry":8, "combined":17}[os.environ["SUITE"]]
 if shutil.disk_usage(out.parent).free < required * 2**30:
     raise SystemExit(f"Need {required} GiB for reports, temporary files and checkpoints")
 if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
@@ -59,7 +60,7 @@ for phase in smoke study; do
 done
 for checkpoint in "${streams[@]}"; do
     phase=stream
-    if [[ "$checkpoint" == d4 ]]; then phase=stream-d4; fi
+    if [[ "$checkpoint" == d4 || "$checkpoint" == g0 ]]; then phase="stream-$checkpoint"; fi
     OUT="$ROOT/$phase" CHECKPOINT="$ROOT/study/$checkpoint" bash "$s" stream 2>&1 | tee "$ROOT/$phase.log"
     test -s "$ROOT/$phase/stream.json"
 done

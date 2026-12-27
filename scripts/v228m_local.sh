@@ -11,7 +11,7 @@ task="${1:-count}"
 if (($#)); then shift; fi
 front="${FRONT:-all}"
 case "$task" in
-  test) exec "$py" -m pytest -p no:cacheprovider -q tests/test_v22.py tests/test_lab22.py tests/test_v227.py tests/test_v228.py tests/test_v228m.py tests/test_v228m_attention.py "$@" ;;
+  test) exec "$py" -m pytest -p no:cacheprovider -q tests/test_v22.py tests/test_lab22.py tests/test_v227.py tests/test_v228.py tests/test_v228m.py tests/test_v228m_attention.py tests/test_v228m_geometry.py "$@" ;;
   count) exec "$py" -m v228m.run count --suite "${SUITE:-memory}" --front "$front" "$@" ;;
   plan|build|smoke|study|stream) ;;
   *) echo "expected test/count/plan/build/smoke/study/stream" >&2; exit 2 ;;

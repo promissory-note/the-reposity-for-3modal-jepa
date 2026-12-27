@@ -114,7 +114,7 @@ def control_loss(decision, terms, probe):
 
 def objective(net, x, y, step, queue):
     probe = None
-    if net.mode in ("d3", "d4") and net.training and step % 16 == 1:
+    if net.reader_mode in ("d3", "d4") and net.training and step % 16 == 1:
         m = (step // 16) % 3
         second = probe_second(x[3], m, step // 48)
         probe = m, second, contribution(net, x, y, m, second)
@@ -204,6 +204,7 @@ def fit(net, data, dev, folder, pairs, seed, observe):
     steps = len(pairs)
     stream = hashlib.sha256()
     clips = 0
+    grad_norms = []
     active = set()
     learned = set()
     probes = 0
@@ -279,6 +280,7 @@ def fit(net, data, dev, folder, pairs, seed, observe):
                     params, 1.0, foreach=False, error_if_nonfinite=True
                 )
             )
+            grad_norms.append(row["grad"])
             clips += int(row["grad"] > 1)
             opt.step()
             net.update()
@@ -319,6 +321,7 @@ def fit(net, data, dev, folder, pairs, seed, observe):
         "steps": steps,
         "stream": stream.hexdigest(),
         "clipped": clips,
+        "grad_p95": sorted(grad_norms)[math.ceil(0.95 * steps) - 1],
         "active": sorted(active),
         "active_front": sorted(front),
         "active_reader": sorted(learned),

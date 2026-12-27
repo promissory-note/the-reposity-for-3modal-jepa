@@ -25,6 +25,7 @@ class Structured(TransformerForecast):
     def __init__(self, w, kw, cfg):
         super().__init__(w=w, **kw)
         self.cfg = cfg
+        self.explicit_interactions = True
         del self.norm
         self.temporal = nn.ModuleList(
             [self.encoder, deepcopy(self.encoder), deepcopy(self.encoder)]
@@ -112,10 +113,14 @@ class Structured(TransformerForecast):
             )
 
         local = []
-        gain = 1 + 0.25 * self.private_horizon.tanh().repeat(1, w // 64)
+        if self.explicit_interactions:
+            gain = 1 + 0.25 * self.private_horizon.tanh().repeat(1, w // 64)
         for i, block in enumerate(self.private_decoders):
             u = unit(average(z[i], mask[:, :, i]))[:, None].expand_as(q)
-            v = unit(q + u + 0.35 * gain * unit(pair(q, u, 2)))
+            if self.explicit_interactions:
+                v = unit(q + u + 0.35 * gain * unit(pair(q, u, 2)))
+            else:
+                v = unit(q + u)
             pad = torch.cat([~mask[:, :, i], free], 1)
             d = decode(
                 block, v + self.private_emb[i], torch.cat([mem[i], fusion], 1), pad

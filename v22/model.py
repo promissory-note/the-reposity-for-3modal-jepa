@@ -63,23 +63,25 @@ class ForecastCore(Core):
             a, b, c = s
             r = self.plan.bond
             weights = (1 + 0.25 * self.subsets.tanh()).repeat_interleave(4, dim=0)
-            # Keep exact V20/V21 mixing formula for a controlled predictor comparison.
-            cross = (
-                sum(
-                    weights[:, j + 3, None] * unit(pair(u, v, r))
-                    for j, (u, v) in enumerate(((a, b), (b, c), (c, a)))
+            # Keep the original graph order (including gradient accumulation) for D4.
+            explicit = getattr(self.predictor, "explicit_interactions", True)
+            if explicit:
+                cross = (
+                    sum(
+                        weights[:, j + 3, None] * unit(pair(u, v, r))
+                        for j, (u, v) in enumerate(((a, b), (b, c), (c, a)))
+                    )
+                    / 3
                 )
-                / 3
-            )
-            triple = unit(tri(a, b, c, r)).repeat_interleave(r * r, dim=-1)
+                triple = unit(tri(a, b, c, r)).repeat_interleave(r * r, dim=-1)
             mix = (
                 sum(x * weights[:, j, None] for j, x in enumerate(s)) / 3
                 + self.status(mask.float())
                 + self.position
             )
-            if ablate != "pairs":
+            if explicit and ablate != "pairs":
                 mix = mix + 0.35 * cross
-            if ablate != "triple":
+            if explicit and ablate != "triple":
                 mix = mix + 0.20 * weights[:, 6, None] * triple
             h = self.temporal_memory(unit(stack(self.fusion, mix)))
         if self.profile != "demo" and h.size(1) != 16:
