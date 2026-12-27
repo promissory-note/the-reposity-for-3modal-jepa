@@ -1,0 +1,67 @@
+{
+  "v22.1/control": {
+    "total": 561867456,
+    "trainable": 330557218,
+    "predictor": 325538818
+  },
+  "v22.2/control": {
+    "total": 559903488,
+    "trainable": 328593250,
+    "predictor": 323574850
+  },
+  "v22.6/control": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  },
+  "v22.6/direction": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  },
+  "v22.6/nce": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  },
+  "v22.6/cross": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  },
+  "v22.6/qq": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  },
+  "v22.6/opt": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  },
+  "v22.6/curriculum": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  },
+  "v22.6/paths": {
+    "total": 560304964,
+    "trainable": 555255107,
+    "predictor": 323574850
+  },
+  "v22.6/swiglu": {
+    "total": 559515488,
+    "trainable": 554465631,
+    "predictor": 323186850
+  },
+  "v22.6/clip": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  },
+  "v22.6/fixed-ema": {
+    "total": 559903488,
+    "trainable": 554853631,
+    "predictor": 323574850
+  }
+}
