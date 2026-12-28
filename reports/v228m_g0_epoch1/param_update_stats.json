@@ -1,0 +1,208 @@
+{
+  "best": {
+    "common_tensors": 243,
+    "total_sd_tensors": 711,
+    "groups": {
+      "horizon": {
+        "l2_delta": 0.0,
+        "l2_anchor": 1.081332,
+        "relative": 0.0,
+        "params": 1024
+      },
+      "position": {
+        "l2_delta": 0.102217,
+        "l2_anchor": 3.396231,
+        "relative": 0.030097,
+        "params": 16384
+      },
+      "query": {
+        "l2_delta": 0.0,
+        "l2_anchor": 8.311966,
+        "relative": 0.0,
+        "params": 16384
+      },
+      "adapters": {
+        "l2_delta": 1.405755,
+        "l2_anchor": 93.627136,
+        "relative": 0.015014,
+        "params": 5032449
+      },
+      "ema": {
+        "l2_delta": 1.41279,
+        "l2_anchor": 93.628826,
+        "relative": 0.015089,
+        "params": 5032449
+      },
+      "streams": {
+        "l2_delta": 10.347266,
+        "l2_anchor": 268.301563,
+        "relative": 0.038566,
+        "params": 163497864
+      },
+      "fusion": {
+        "l2_delta": 9.055352,
+        "l2_anchor": 155.245802,
+        "relative": 0.058329,
+        "params": 54564856
+      },
+      "edge": {
+        "l2_delta": 1.242571,
+        "l2_anchor": 34.362048,
+        "relative": 0.036161,
+        "params": 3145728
+      },
+      "out": {
+        "l2_delta": 3.585775,
+        "l2_anchor": 7.506234,
+        "relative": 0.477706,
+        "params": 5018400
+      },
+      "status": {
+        "l2_delta": 0.0824,
+        "l2_anchor": 17.156889,
+        "relative": 0.004803,
+        "params": 3072
+      }
+    }
+  },
+  "final": {
+    "common_tensors": 243,
+    "total_sd_tensors": 711,
+    "groups": {
+      "horizon": {
+        "l2_delta": 0.0,
+        "l2_anchor": 1.081332,
+        "relative": 0.0,
+        "params": 1024
+      },
+      "position": {
+        "l2_delta": 0.102714,
+        "l2_anchor": 3.396231,
+        "relative": 0.030244,
+        "params": 16384
+      },
+      "query": {
+        "l2_delta": 0.0,
+        "l2_anchor": 8.311966,
+        "relative": 0.0,
+        "params": 16384
+      },
+      "adapters": {
+        "l2_delta": 1.413246,
+        "l2_anchor": 93.627136,
+        "relative": 0.015094,
+        "params": 5032449
+      },
+      "ema": {
+        "l2_delta": 1.420723,
+        "l2_anchor": 93.628826,
+        "relative": 0.015174,
+        "params": 5032449
+      },
+      "streams": {
+        "l2_delta": 10.40424,
+        "l2_anchor": 268.301563,
+        "relative": 0.038778,
+        "params": 163497864
+      },
+      "fusion": {
+        "l2_delta": 9.120647,
+        "l2_anchor": 155.245802,
+        "relative": 0.05875,
+        "params": 54564856
+      },
+      "edge": {
+        "l2_delta": 1.249065,
+        "l2_anchor": 34.362048,
+        "relative": 0.03635,
+        "params": 3145728
+      },
+      "out": {
+        "l2_delta": 3.62772,
+        "l2_anchor": 7.506234,
+        "relative": 0.483294,
+        "params": 5018400
+      },
+      "status": {
+        "l2_delta": 0.082717,
+        "l2_anchor": 17.156889,
+        "relative": 0.004821,
+        "params": 3072
+      }
+    }
+  },
+  "best_to_final": {
+    "subsets": {
+      "l2_best_final": 0.000186,
+      "l2_best": 0.479145,
+      "relative": 0.000389,
+      "params": 12
+    },
+    "horizon": {
+      "l2_best_final": 0.0,
+      "l2_best": 1.081332,
+      "relative": 0.0,
+      "params": 1024
+    },
+    "position": {
+      "l2_best_final": 0.005305,
+      "l2_best": 3.385172,
+      "relative": 0.001567,
+      "params": 16384
+    },
+    "query": {
+      "l2_best_final": 0.0,
+      "l2_best": 8.311966,
+      "relative": 0.0,
+      "params": 16384
+    },
+    "adapters": {
+      "l2_best_final": 0.073886,
+      "l2_best": 93.40494,
+      "relative": 0.000791,
+      "params": 5032449
+    },
+    "ema": {
+      "l2_best_final": 0.071489,
+      "l2_best": 93.404922,
+      "relative": 0.000765,
+      "params": 5032449
+    },
+    "streams": {
+      "l2_best_final": 0.431966,
+      "l2_best": 267.762756,
+      "relative": 0.001613,
+      "params": 163497864
+    },
+    "fusion": {
+      "l2_best_final": 0.253714,
+      "l2_best": 155.095577,
+      "relative": 0.001636,
+      "params": 54564856
+    },
+    "edge": {
+      "l2_best_final": 0.052754,
+      "l2_best": 34.294586,
+      "relative": 0.001538,
+      "params": 3145728
+    },
+    "out": {
+      "l2_best_final": 0.445444,
+      "l2_best": 8.582369,
+      "relative": 0.051902,
+      "params": 5018400
+    },
+    "status": {
+      "l2_best_final": 0.001618,
+      "l2_best": 17.087662,
+      "relative": 9.5e-05,
+      "params": 3072
+    },
+    "predictor": {
+      "l2_best_final": 5.840374,
+      "l2_best": 460.701292,
+      "relative": 0.012677,
+      "params": 326098762
+    }
+  }
+}

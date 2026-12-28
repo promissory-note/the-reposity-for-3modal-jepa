@@ -11,6 +11,7 @@ from torch.nn import functional as F
 
 from lab22.diagnostics import gradients
 from v21.model import av_error
+from v20.common import save
 from v22.objective import grouped_loss
 from v227.objectives import Queue
 
@@ -198,7 +199,7 @@ def optimizer(net, dev):
 EARLY_CHECKS = {800, 2000, 4000}
 
 
-def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):
+def fit(net, data, dev, folder, pairs, seed, observe, *, early=False, evaluations=None, checkpoint_every=None):
     net.train()
     net.ema.eval()
     opt = optimizer(net, dev)
@@ -227,13 +228,13 @@ def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):
     with (folder / "steps.jsonl").open("x", encoding="utf8") as log:
         for step, ids in enumerate(pairs, 1):
             stream.update(str([ids]).encode())
+            lr_base = (
+                6e-5
+                * min(1.0, step / max(1.0, 0.05 * steps))
+                * (0.55 + 0.45 * math.cos(math.pi * (step - 1) / steps))
+            )
             for g in opt.param_groups:
-                g["lr"] = (
-                    6e-5
-                    * min(1.0, step / max(1.0, 0.05 * steps))
-                    * (0.55 + 0.45 * math.cos(math.pi * (step - 1) / steps))
-                    * g["ratio"]
-                )
+                g["lr"] = lr_base * g["ratio"]
             opt.zero_grad(set_to_none=True)
             x, y = data.batch(ids, dev)
             loss, terms = objective(net, x, y, step, queue)
@@ -283,10 +284,25 @@ def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):
                     params, 1.0, foreach=False, error_if_nonfinite=True
                 )
             )
+            row["lr"] = lr_base
             grad_norms.append(row["grad"])
             clips += int(row["grad"] > 1)
             opt.step()
             net.update()
+            if checkpoint_every and step % checkpoint_every == 0:
+                save(
+                    folder / "recover.pt",
+                    dict(
+                        step=step,
+                        state=net.state_dict(),
+                        opt=opt.state_dict(),
+                        elapsed=time.monotonic() - start,
+                        peak=safety(dev),
+                        rng=torch.get_rng_state(),
+                        gpu=torch.cuda.get_rng_state() if dev.type == "cuda" else None,
+                        stream=stream.hexdigest(),
+                    ),
+                )
             row["peak_gib"] = safety(dev)
             print(json.dumps(row, allow_nan=False), file=log, flush=True)
             del x, y, loss, terms
@@ -294,11 +310,8 @@ def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):
                 print(
                     net.mode, step, round(row["loss"], 5), row["peak_gib"], flush=True
                 )
-            if (
-                observe
-                and step in (EARLY_CHECKS if early else {800, 4000})
-                and step < steps
-            ):
+            checks = evaluations if evaluations is not None else (EARLY_CHECKS if early else {800, 4000})
+            if observe and step in checks and step < steps:
                 opt.zero_grad(set_to_none=True)
                 with (
                     torch.random.fork_rng(

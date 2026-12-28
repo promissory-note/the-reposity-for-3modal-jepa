@@ -17,7 +17,7 @@ export SUITE="${SUITE:-combined}"
 case "$SUITE" in
     memory) keep=(m0 m3 m5); streams=(m5) ;;
     attention) keep=(d0 d4); streams=(d0 d4) ;;
-    g0early) keep=(g0); streams=(g0); export V228_STEPS=8000 ;;
+    g0early) keep=(g0); streams=(g0); export V228_STEPS="${V228_STEPS:-8000}" ;;
     geometry) keep=(d4 g0); streams=(d4 g0) ;;
     combined) keep=(m0 m3 m5 d4 g0); streams=(m5 d4 g0) ;;
     *) echo 'SUITE must be g0early, memory, attention, geometry or combined' >&2; exit 2 ;;
@@ -48,7 +48,7 @@ git rev-parse HEAD > "$ROOT/revision.txt"
 s=scripts/v228m_local.sh
 phase=test
 trap 'echo "Stopped in $phase. Keep $ROOT for diagnosis." >&2' ERR
-bash "$s" test 2>&1 | tee "$ROOT/test.log"
+env -u V228_FULL_EPOCH -u V228_WINDOW_STRIDE -u V228_STEPS bash "$s" test 2>&1 | tee "$ROOT/test.log"
 phase=plan
 bash "$s" plan | tee "$ROOT/plan.json"
 for phase in smoke study; do

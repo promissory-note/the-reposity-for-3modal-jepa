@@ -1,7 +1,9 @@
 """Manual experiment matrix. No candidate ranking or automated promotion."""
 
 import argparse
+import copy
 import json
+import os
 import shutil
 import time
 import zipfile
@@ -30,6 +32,31 @@ ANCHOR = "a03abfc2f7d98cf4e7f8d66a0e701dcd1097ded0ecb60b73b1502bf186bcc1b1"
 CACHE = "d77011c3b6f9821a05d23546ca699feb6cfe0875ff2cb1c79da2db0d68eef4f4"
 CAP = 512
 SEED = 43
+FULL_EVAL_STEPS = (800, 2000, 4000, 8000) + tuple(range(12000, 40001, 4000))
+
+
+class FixedEval:
+    """Fixed fit-window view for train-side scoring with the same metric code."""
+
+    def __init__(self, data, ids):
+        self.data = data
+        self.ids = list(ids)
+
+    def evaluation(self, fold, cap):
+        return self.ids
+
+    def __getattr__(self, key):
+        return getattr(self.data, key)
+
+
+def fit_eval_ids(data):
+    """Two separated fit windows per eligible fit video; all videos enter paired metrics."""
+    ids = []
+    for key, rows in sorted(data.pools["fit"].items()):
+        order = sorted(rows, key=data.time)
+        if len(order) >= 2 and data.time(order[-1]) - data.time(order[0]) >= 5:
+            ids.extend([order[0], order[-1]])
+    return ids
 
 
 def source():
@@ -68,6 +95,15 @@ def inputs(a):
         or meta["plan"] != asdict(Plan())
     ):
         raise ValueError("H4 anchor mismatch")
+    stride = int(os.environ.get("V228_WINDOW_STRIDE", "1"))
+    if stride > 1:
+        rows = [r for r in raw.rows if r["future"][0] % stride == 0]
+        subset = copy.copy(raw)
+        subset.rows = rows
+        subset.partition(rows)
+        raw = subset
+        if stride == 4 and len(raw.pairs) != 40067:
+            raise ValueError(f"unexpected stride4 pair count {len(raw.pairs)}")
     return raw
 
 
@@ -139,15 +175,41 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
     path.mkdir()
     curve = []
 
-    early = getattr(a, "suite", None) == "g0early"
+    full = getattr(a, "suite", None) == "g0early" and os.environ.get("V228_FULL_EPOCH") == "1"
+    early = getattr(a, "suite", None) == "g0early" and not full
     best = last = None
+    train_ids = fit_eval_ids(data) if full else []
+    train_view = FixedEval(data, train_ids) if full else None
+    evals = path / "evals"
+    if full:
+        evals.mkdir(exist_ok=True)
 
     def observe(model, step):
         nonlocal best, last
         m = score(model, data, dev, CAP)
-        curve.append(describe(model, m, step))
+        item = describe(model, m, step)
+        if full:
+            tm = score(model, train_view, dev, len(train_ids))
+            tm = dict(tm, fold="fit_eval")
+            item.update(
+                train_score=tm["score"],
+                train_text=tm["text"],
+                train_delta=tm["delta"],
+                train_drops=tm["drops"],
+                train_future_rank=tm["spectra"]["5.future"]["rank"],
+                train_video_mse=tm["video"]["mse"],
+                train_video_copy_mse=tm["video"]["copy_mse"],
+                train_audio_mse=tm["audio"]["mse"],
+                train_audio_copy_mse=tm["audio"]["copy_mse"],
+            )
+            dump(evals / f"step_{step:05d}.json", dict(step=step, search=m, train=tm))
+        curve.append(item)
         last = m
-        if early:
+        if full:
+            if best is None or m["score"] > best["score"]:
+                save(path / "model.pt", model.state_dict())
+                best = curve[-1]
+        elif early:
             gain, stop = decision(
                 curve[-2]["score"] if len(curve) > 1 else None, m["score"]
             )
@@ -161,7 +223,10 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
 
     smoke = a.task == "smoke"
     stats = fit(
-        model, data, dev, path, pairs, SEED, None if smoke else observe, early=early
+        model, data, dev, path, pairs, SEED, None if smoke else observe,
+        early=early,
+        evaluations=FULL_EVAL_STEPS if full else None,
+        checkpoint_every=2000 if full else None,
     )
     row = {
         "mode": mode,
@@ -180,7 +245,22 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
         if not curve or curve[-1]["step"] != stats["steps"]:
             observe(model, stats["steps"])
         row["search"] = last
-        if early:
+        if full:
+            save(path / "final.pt", model.state_dict())
+            row.update(
+                best_step=best["step"],
+                best_score=best["score"],
+                final_step=stats["steps"],
+                final_score=last["score"],
+                stop_reason="full_epoch",
+            )
+            if best != curve[-1]:
+                model.load_state_dict(load(path / "model.pt"))
+                row["search"] = score(model, data, dev, CAP)
+                row["history_gates"] = model.gates()
+            row["sha"] = sha(path / "model.pt")
+            row["final_sha"] = sha(path / "final.pt")
+        elif early:
             row.update(
                 best_step=best["step"],
                 best_score=best["score"],
@@ -201,7 +281,7 @@ def trial(a, mode, front, archive, dev, pairs, groups, labels, contract):
         if mode != "m0":
             row["memory"] = memory_test(model, data, dev, CAP)
         row["probes"] = probes.probe(model, data, groups, dev, labels)
-        if mode in a.keep and not early:
+        if mode in a.keep and not early and not full:
             save(path / "model.pt", model.state_dict())
             row["sha"] = sha(path / "model.pt")
         row["peak_gib"] = max(row["peak_gib"], safety(dev))
@@ -712,7 +792,8 @@ def cli():
     if a.suite == "geometry" and tuple(a.modes) != SUITES["geometry"]:
         p.error("geometry requires both d4 and g0")
     if a.suite == "g0early":
-        a.steps = 8000
+        if a.task == "study" and os.environ.get("V228_FULL_EPOCH") != "1":
+            a.steps = 8000
         if a.task == "study":
             a.keep = ["g0"]
     elif "g0" in a.modes and "d4" not in a.modes[: a.modes.index("g0")]:
