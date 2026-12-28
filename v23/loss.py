@@ -11,6 +11,7 @@ from v228m.train import Capture, contribution, control_loss, dynamics, objective
 
 from .data import Carry
 from .model import ORDERED, STAGES, detached
+from .monitor import monitor, text_hinge, text_refs
 
 TIME = {
     "flat": (0.25,) * 4,
@@ -30,6 +31,7 @@ AUX = {
     "diversity": 0.01,
     "utility": 0.03,
     "hard": 0.10,
+    "text_use": 0.05,
 }
 
 
@@ -70,18 +72,18 @@ def future(net, out, y):
     return parts, joint
 
 
-def combine(parts, aux, guide, weights):
+def combine(parts, aux, guide, weights, *, probe_net=None):
     """No second copy of the uniform future loss. Log every active product."""
     if len(weights) != 4 or min(weights) < 0 or abs(sum(weights) - 1) > 1e-6:
         raise ValueError("invalid horizon weights")
     terms = {}
-    products = []
+    products = {}
 
     def add(key, val, w):
         terms["r_" + key] = val.detach()
         terms["w_" + key] = val.new_tensor(w)
-        products.append(val * w)
-        terms["c_" + key] = products[-1].detach()
+        products[key] = val * w
+        terms["c_" + key] = products[key].detach()
 
     for t, w in enumerate(weights):
         for key, k in SPACE.items():
@@ -95,7 +97,9 @@ def combine(parts, aux, guide, weights):
     for key, w in WEIGHTS.items():
         terms["guide_" + key + "_n"] = guide[key + "_n"]
         add("guide_" + key, 1 - guide[key], MAX_WEIGHT * w)
-    total = torch.stack(products).sum()
+    if probe_net is not None:
+        terms.update(monitor(probe_net, products))
+    total = torch.stack(list(products.values())).sum()
     return total, terms
 
 
@@ -184,11 +188,16 @@ class Step:
             x = (*x[:-1], past)
             net.prefix = prefix
         try:
-            return self.weighted(net, x, y, step)
+            probe_text = (
+                net.arm in ("ramp_text", "a5_text")
+                and step % 4 == 2
+                and bool(data.rows[ids[1]]["past_ids"])
+            )
+            return self.weighted(net, x, y, step, probe_text)
         finally:
             net.prefix = None
 
-    def weighted(self, net, x, y, step):
+    def weighted(self, net, x, y, step, probe_text=False):
         if net.arm == "a6_mask" and step % 4 == 2:
             x = masked_recent(x, step // 4)
         probe = None
@@ -198,6 +207,7 @@ class Step:
             m = (step // 16) % 3
             second = probe_second(x[3], m, step // 48)
             probe = m, second, contribution(net, x, y, m, second)
+        refs = text_refs(net, x, y) if probe_text else None
         capture = Capture(net)
         with torch.autocast(
             x[0].device.type, dtype=torch.bfloat16, enabled=x[0].is_cuda
@@ -227,9 +237,20 @@ class Step:
                 aux["utility_n"] = selected.sum()
         if net.arm == "a6_hard":
             aux["hard"], aux["hard_gap"] = hard_pair(x, y, out)
+        if net.arm in ("ramp_text", "a5_text"):
+            aux["text_pairs"] = mem["gate"].new_tensor(float(refs is not None))
+            aux["text_used"] = aux["text_pairs"].new_zeros(())
+            if refs is not None:
+                matched = av_error(out, y)[1].mean()
+                aux["text_use"], aux["text_used"] = text_hinge(matched, *refs)
+                aux["text_wrong_gap"] = refs[0] - matched.detach()
         score, guide = training_score(out, y)
         loss, terms = combine(
-            parts, aux, guide, horizon_weights(net.arm, step, self.steps)
+            parts,
+            aux,
+            guide,
+            horizon_weights(net.arm, step, self.steps),
+            probe_net=net if step % 2000 in (1, 2, 8) else None,
         )
         terms.update({k: v.detach() for k, v in aux.items() if k not in SPACE})
         terms.update(

@@ -215,6 +215,7 @@ def fit(
     guide=None,
     checks=None,
     step_loss=None,
+    journal=None,
 ):
     net.train()
     net.ema.eval()
@@ -236,13 +237,20 @@ def fit(
                 or data.time(j) - data.time(i) < 5
             ):
                 raise ValueError("guide requires distinct same-video fit windows")
+    previous = journal.start(net, opt, step_loss, pairs) if journal else {}
+    done = previous.get("step", 0)
     stream = hashlib.sha256()
-    clips = 0
-    grad_norms = []
-    active = set()
-    learned = set()
-    probes = 0
-    front = set()
+    for ids in pairs[:done]:
+        stream.update(str([ids]).encode())
+    clips = previous.get("clips", 0)
+    grad_norms = previous.get("grad_norms", [])
+    active = set(previous.get("active", []))
+    learned = set(previous.get("learned", []))
+    probes = previous.get("probes", 0)
+    front = set(previous.get("front", []))
+    peak = previous.get("peak_gib", 0.0)
+    if net.level:
+        mem = net.predictor.long_term
     branches = (
         "reduce",
         "gru",
@@ -254,9 +262,11 @@ def fit(
         "project",
         "query",
     )
-    start = time.monotonic()
-    with (folder / "steps.jsonl").open("x", encoding="utf8") as log:
-        for step, ids in enumerate(pairs, 1):
+    start = time.monotonic() - previous.get("elapsed", 0.0)
+    with (folder / "steps.jsonl").open("a" if done else "x", encoding="utf8") as log:
+        for step, ids in enumerate(pairs[done:], done + 1):
+            if journal and (step - 1) % journal.period == 0:
+                step_loss.carry.lanes.clear()
             stream.update(str([ids]).encode())
             for g in opt.param_groups:
                 g["lr"] = (
@@ -284,6 +294,9 @@ def fit(
                 "loss": float(loss.detach()),
                 **{k: float(t.detach()) for k, t in terms.items()},
             }
+            if journal:
+                row["lr"] = max(g["lr"] for g in opt.param_groups)
+                row["epoch"] = 1 + (step - 1) // journal.period
             if step == 1 or step % 500 == 0 or step == steps:
                 norms = gradients(net)
                 if not all(
@@ -327,13 +340,14 @@ def fit(
             opt.step()
             net.update()
             row["peak_gib"] = safety(dev)
+            peak = max(peak, row["peak_gib"])
             print(json.dumps(row, allow_nan=False), file=log, flush=True)
             del x, y, loss, terms
             if step == 1 or step % 250 == 0 or step == steps:
                 print(
                     net.mode, step, round(row["loss"], 5), row["peak_gib"], flush=True
                 )
-            if observe and step in checks and step < steps:
+            if observe and step in checks and (step < steps or journal is not None):
                 opt.zero_grad(set_to_none=True)
                 with (
                     torch.random.fork_rng(
@@ -347,6 +361,27 @@ def fit(
                     break
                 net.train()
                 net.ema.eval()
+            if journal and (
+                step in checks or step % journal.interval == 0 or step == steps
+            ):
+                journal.commit(
+                    net,
+                    opt,
+                    step_loss,
+                    log,
+                    {
+                        "step": step,
+                        "stream": stream.hexdigest(),
+                        "elapsed": time.monotonic() - start,
+                        "active": sorted(active),
+                        "front": sorted(front),
+                        "learned": sorted(learned),
+                        "grad_norms": grad_norms,
+                        "probes": probes,
+                        "clips": clips,
+                        "peak_gib": peak,
+                    },
+                )
     if net.dynamic:
         missing = set(dict(net.predictor.reader.named_children())) - learned
         if missing:
@@ -372,5 +407,5 @@ def fit(
         "active_reader": sorted(learned),
         "contribution_probes": probes,
         "seconds": time.monotonic() - start,
-        "peak_gib": safety(dev),
+        "peak_gib": max(peak, safety(dev)),
     }

@@ -15,6 +15,8 @@ STAGES = {
     "score": 0,
     "flat": 0,
     "ramp": 0,
+    "ramp_text": 0,
+    "a5_text": 5,
     "last": 0,
     "curriculum": 0,
     "a1": 1,
@@ -27,7 +29,7 @@ STAGES = {
     "a6_mask": 6,
     "a6_hard": 6,
 }
-ORDERED = ("reset", "a5", "a6", "a6_mask", "a6_hard")
+ORDERED = ("a5_text", "reset", "a5", "a6", "a6_mask", "a6_hard")
 
 
 class Bank(NamedTuple):

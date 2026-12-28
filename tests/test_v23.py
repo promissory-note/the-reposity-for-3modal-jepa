@@ -113,7 +113,16 @@ def test_study(tmp_path):
     save(anchor, Core("demo", Plan()).state_dict())
     folder = tmp_path / "a6"
     cpu = torch.device("cpu")
-    r = trial("a6", 8, 43, anchor, data, cpu, folder, small=True)
+    from v23.recovery import Paused
+
+    with pytest.raises(Paused):
+        trial("a6", 8, 43, anchor, data, cpu, folder, small=True, pause_at=4)
+    assert (folder / "recover.pt").is_file()
+    assert not (folder / "model.pt").exists()
+    r = trial("a6", 8, 43, anchor, data, cpu, folder, small=True, resume=True)
+    assert restore(folder, cpu, small=True, best=True).arm == "a6"
+    assert r["best_score"] >= r["search"]["score"]
+    assert r["best_step"] in (4, 8)
     assert len(r["horizon_metrics"]["mse"]["av"]) == 4
     assert r["replay"]["windows"] == 8
     assert set(data.calls) == {"search"}
