@@ -112,7 +112,7 @@ def control_loss(decision, terms, probe):
     return loss
 
 
-def objective(net, x, y, step, queue):
+def objective(net, x, y, step, queue, *, guide=None):
     probe = None
     if net.reader_mode in ("d3", "d4") and net.training and step % 16 == 1:
         m = (step // 16) % 3
@@ -141,6 +141,10 @@ def objective(net, x, y, step, queue):
     if net.level >= 6:
         terms["qq"] = queue.qq(out["latent"], step)
         loss = loss + 0.025 * terms["qq"]
+    if guide is not None:
+        from .guidance import augment
+
+        loss = augment(loss, terms, out, y, guide)
     return loss, terms
 
 
@@ -198,13 +202,39 @@ def optimizer(net, dev):
 EARLY_CHECKS = {800, 2000, 4000}
 
 
-def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):
+def fit(
+    net,
+    data,
+    dev,
+    folder,
+    pairs,
+    seed,
+    observe,
+    *,
+    early=False,
+    guide=None,
+    checks=None,
+):
     net.train()
     net.ema.eval()
     opt = optimizer(net, dev)
     params = [p for g in opt.param_groups for p in g["params"]]
     queue = Queue(128, seed)
     steps = len(pairs)
+    if checks is None:
+        checks = EARLY_CHECKS if early else {800, 4000}
+    if guide is not None:
+        if net.mode != "g0" or early:
+            raise ValueError("score study requires fixed-budget G0")
+        for i, j in pairs:
+            a, b = data.rows[i], data.rows[j]
+            if (
+                a["fold"] != "fit"
+                or b["fold"] != "fit"
+                or a["video_id"] != b["video_id"]
+                or data.time(j) - data.time(i) < 5
+            ):
+                raise ValueError("guide requires distinct same-video fit windows")
     stream = hashlib.sha256()
     clips = 0
     grad_norms = []
@@ -236,7 +266,12 @@ def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):
                 )
             opt.zero_grad(set_to_none=True)
             x, y = data.batch(ids, dev)
-            loss, terms = objective(net, x, y, step, queue)
+            strength = (
+                None
+                if guide is None
+                else guide * min(1.0, step / max(1.0, 0.05 * steps))
+            )
+            loss, terms = objective(net, x, y, step, queue, guide=strength)
             if not torch.isfinite(loss):
                 raise FloatingPointError("nonfinite loss")
             loss.backward()
@@ -294,11 +329,7 @@ def fit(net, data, dev, folder, pairs, seed, observe, *, early=False):
                 print(
                     net.mode, step, round(row["loss"], 5), row["peak_gib"], flush=True
                 )
-            if (
-                observe
-                and step in (EARLY_CHECKS if early else {800, 4000})
-                and step < steps
-            ):
+            if observe and step in checks and step < steps:
                 opt.zero_grad(set_to_none=True)
                 with (
                     torch.random.fork_rng(
