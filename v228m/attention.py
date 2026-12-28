@@ -295,15 +295,20 @@ def encode_recent(net, x, drop, state, policy):
     return (streams, private, base, mask), decision
 
 
-def sparse_read(mem, q, values, recall):
+def sparse_read(mem, q, values, recall, valid=None):
     """Cheap similarity scan across all slots, then K/V projection of 8, 16 or 32."""
     n = 8 + 8 * (recall >= 0.45).long() + 16 * (recall >= 0.55).long()
     width = int(n.max().item())
     keys = values + mem.identity
     affinity = F.cosine_similarity(q, keys, dim=-1)
+    if valid is not None:
+        affinity = affinity.masked_fill(~valid, -torch.inf)
     ids = affinity.argsort(dim=-1, descending=True, stable=True)[:, :width]
     row = torch.arange(len(n), device=n.device)[:, None]
     pad = torch.arange(width, device=n.device)[None] >= n[:, None]
+    if valid is not None:
+        pad = pad | ~valid[row, ids]
+        pad[:, 0] = False  # the caller gates empty banks off
     y, w = mem.attend(
         q, keys[row, ids], values[row, ids], key_padding_mask=pad, need_weights=True
     )

@@ -119,6 +119,7 @@ class SharedMemory(nn.Module):
 
     def read(self, current, state, route=None):
         q = self.query(current[:, -1:])
+        valid = getattr(state, "used", None)
         if self.level >= 3:
             values = unit(state.slots)
             if (
@@ -127,17 +128,24 @@ class SharedMemory(nn.Module):
                 and not route["full_slots"]
             ):
                 retrieved, weights, n, width = sparse_read(
-                    self, q, values, route["recall"]
+                    self, q, values, route["recall"], valid
                 )
                 route.update(slot_count=n, padded_slots=width)
             else:
+                pad = None if valid is None else ~valid
+                if pad is not None:
+                    pad[:, 0] &= valid.any(1)
                 retrieved, weights = self.attend(
-                    q, values + self.identity, values, need_weights=True
+                    q,
+                    values + self.identity,
+                    values,
+                    need_weights=True,
+                    key_padding_mask=pad,
                 )
         else:
             retrieved = state.hidden[:, None]
             weights = q.new_ones((len(q), 1, 1))
-        active = (state.count > 0)[:, None, None]
+        active = ((state.count > 0) if valid is None else valid.any(1))[:, None, None]
         gate_logit = self.gate(torch.cat([q, retrieved], -1))
         if route is not None and route["recall"] is not None:
             gate_logit = gate_logit + (route["recall"][:, None, None] - 0.5)

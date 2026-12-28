@@ -214,6 +214,7 @@ def fit(
     early=False,
     guide=None,
     checks=None,
+    step_loss=None,
 ):
     net.train()
     net.ema.eval()
@@ -271,7 +272,10 @@ def fit(
                 if guide is None
                 else guide * min(1.0, step / max(1.0, 0.05 * steps))
             )
-            loss, terms = objective(net, x, y, step, queue, guide=strength)
+            if step_loss is None:
+                loss, terms = objective(net, x, y, step, queue, guide=strength)
+            else:
+                loss, terms = step_loss(net, data, ids, x, y, step)
             if not torch.isfinite(loss):
                 raise FloatingPointError("nonfinite loss")
             loss.backward()

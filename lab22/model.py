@@ -87,6 +87,8 @@ class Structured(TransformerForecast):
                 state = state + alpha * (x - state)
             past = past + self.gate.tanh() * state
         base = self.future_query + self.future_time + past
+        if getattr(self, "query_context", None) is not None:
+            base = self.query_context(base)
         causal = (
             torch.ones(
                 self.future, self.future, dtype=torch.bool, device=h.device
