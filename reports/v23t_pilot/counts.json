@@ -1,0 +1,107 @@
+{
+  "t0": {
+    "total": 562427384,
+    "trainable": 557377527,
+    "predictor": 326098762
+  },
+  "t1": {
+    "total": 562528760,
+    "trainable": 557478903,
+    "predictor": 326200138
+  },
+  "t2": {
+    "total": 562595354,
+    "trainable": 557545497,
+    "predictor": 326266732
+  },
+  "t2_mask": {
+    "total": 562595354,
+    "trainable": 557545497,
+    "predictor": 326266732
+  },
+  "t3_only": {
+    "total": 562433528,
+    "trainable": 557383671,
+    "predictor": 326104906
+  },
+  "t3": {
+    "total": 562601498,
+    "trainable": 557551641,
+    "predictor": 326272876
+  },
+  "t4_fixed": {
+    "total": 562601498,
+    "trainable": 557551641,
+    "predictor": 326272876
+  },
+  "t4": {
+    "total": 562601507,
+    "trainable": 557551650,
+    "predictor": 326272885
+  },
+  "t5_self": {
+    "total": 562601797,
+    "trainable": 557551940,
+    "predictor": 326273175
+  },
+  "t5": {
+    "total": 562601797,
+    "trainable": 557551940,
+    "predictor": 326273175
+  },
+  "t6": {
+    "total": 562601498,
+    "trainable": 557551641,
+    "predictor": 326272876
+  },
+  "t6_lag": {
+    "total": 562667098,
+    "trainable": 557617241,
+    "predictor": 326338476
+  },
+  "t7": {
+    "total": 562601579,
+    "trainable": 557551722,
+    "predictor": 326272957
+  },
+  "t8_a3": {
+    "total": 562865437,
+    "trainable": 557815580,
+    "predictor": 326536815
+  },
+  "t8_a4": {
+    "total": 562873694,
+    "trainable": 557823837,
+    "predictor": 326545072
+  },
+  "t8_reset": {
+    "total": 562873694,
+    "trainable": 557823837,
+    "predictor": 326545072
+  },
+  "t8_a5": {
+    "total": 562873694,
+    "trainable": 557823837,
+    "predictor": 326545072
+  },
+  "t8_a6": {
+    "total": 563137376,
+    "trainable": 558087519,
+    "predictor": 326808754
+  },
+  "t9_one": {
+    "total": 562643867,
+    "trainable": 557594010,
+    "predictor": 326315245
+  },
+  "t9": {
+    "total": 562652317,
+    "trainable": 557602460,
+    "predictor": 326323695
+  },
+  "combined": {
+    "total": 563203356,
+    "trainable": 558153499,
+    "predictor": 326874734
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "cache": "d77011c3b6f9821a05d23546ca699feb6cfe0875ff2cb1c79da2db0d68eef4f4",
+  "fit_eligible": 40212,
+  "epoch_steps": 39017,
+  "unique_fit": 40149,
+  "fit_plan": "b5cad5a37d348080408bf390ace2aa30941c1389aed0c3684c9ba33f19316c4b",
+  "legacy_search": 458,
+  "matched_search": 341,
+  "search_pairs": 205,
+  "participants": 5,
+  "targets": "2ca2f3c47f9d45d5042dddb8aaecf7f1d19498ae27d5ee2996423fa6e80aeccd",
+  "memory_fit": {
+    "n": 40149,
+    "full": 35977,
+    "empty": 287,
+    "mean_seconds": 56.63742558967845,
+    "max_seconds": 60
+  },
+  "memory_search": {
+    "n": 341,
+    "full": 144,
+    "empty": 115,
+    "mean_seconds": 31.765395894428153,
+    "max_seconds": 60
+  },
+  "fit_diagnostic_windows": 604,
+  "summary": {
+    "fit": {
+      "videos": 306,
+      "windows": 81196,
+      "history_text": 80923,
+      "seconds": 164358,
+      "max_seconds": 3350,
+      "segments": 306,
+      "segments_at_least": {
+        "60": 272,
+        "300": 169,
+        "900": 55,
+        "1800": 15
+      }
+    },
+    "search": {
+      "videos": 115,
+      "windows": 20586,
+      "history_text": 20491,
+      "seconds": 41907,
+      "max_seconds": 2464,
+      "segments": 115,
+      "segments_at_least": {
+        "60": 94,
+        "300": 44,
+        "900": 11,
+        "1800": 2
+      }
+    }
+  },
+  "records_hash": "d871870c64235def998ebd5954b10b0b8c1511b3878cd516fc6c1a6a21382ec7"
+}
