@@ -11,6 +11,7 @@ from v23r.readout import history, mix
 from v23t.evaluate import forecast, trajectory
 from v228m.train import safety
 
+from .dynamics import change_scores
 from .pairs import assignment, pair_indices, summarize
 
 
@@ -170,4 +171,9 @@ def evaluate(net, data, dev, gate=None):
     for (h, m), cols in buffers.items():
         table = {k: torch.cat(v) for k, v in cols.items()}
         scores.setdefault(str(h), {})[m] = compare_vectors(table, compact, people)
+        # The 10 s output has only a single bin. Never fabricate time structure.
+        if h in (1, 4) and m in ("video", "audio"):
+            scores[str(h)][m + "_change"] = change_scores(
+                table, compact, people, compare_vectors
+            )
     return {"design": layout, "scores": scores}

@@ -174,6 +174,10 @@ def test_full_pipeline(extended, tmp_path):
     for name, record in result["runs"].items():
         assert ("10" in record["scores"]) == (name == "t3_only")
         assert record["scores"]["1"]["video"]["original"]["n"] == 4
+        assert record["scores"]["1"]["video_change"]["copy"]["pair_skill"] == 0
+        assert record["scores"]["4"]["audio_change"]["copy"]["micro"] == 0.5
+        assert "text_change" not in record["scores"]["4"]
+        assert "video_change" not in record["scores"].get("10", {})
         assert record["scores"]["4"]["audio"]["adaptive_vs_adaptive_no_delta"]["n"] == 4
         assert record["scores"]["4"]["text"]["original"]["n"] == 0
     with zipfile.ZipFile(tmp_path / "symmetric-metrics.zip") as z:

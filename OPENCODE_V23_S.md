@@ -22,9 +22,9 @@ test -s "$AUDIT23/audit.json"
 test -s "$AUDITT/segments.json"
 test -x "$V21_PYTHON"
 nvidia-smi
-git fetch --no-tags origin refs/heads/research/hades-v23-s
+git fetch --no-tags origin refs/heads/research/hades-v23-s-av
 REV=$(git rev-parse FETCH_HEAD)
-git merge-base --is-ancestor ec7fba0b63dfe819b579420c109f4421107dd0d1 "$REV"
+git merge-base --is-ancestor 4075b3ff2f55e9093f4d61a256e0cc25a5f8f880 "$REV"
 SDIR=$(mktemp -d "$HOME/jepa-v23s-XXXXXXXX")
 GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach "$SDIR/src" "$REV"
 cd "$SDIR/src"
@@ -64,3 +64,7 @@ cat "$RDIR/symmetric/REPORT.md"
 返回 SDIR、RDIR 的本地位置和中文结论。仅把 revision-s.txt、fixed-metrics.zip、adapt-metrics.zip、symmetric-metrics.zip 交给用户。权重、路径文件、视频、标注和原始日志仅在本机保留。在用户另行授权之前不要上传。
 
 按 [判读规则](docs/V23_S.md) 分开汇报视频、音频、文字。主看第 4 秒，附第 1 秒和可用的第 10 秒。先核对 R 的 MSE 与辨别率，再看 S 中同题配对变化，尤其是 adaptive 对 adaptive_no_delta，original 对 copy、mean、without_text。列出有效题数、人数、逐人方向、翻对及翻错数量。没有合格题目就说明覆盖不足，禁止降低间隔或把空值当作零。分清冻结编码器、简单平滑与 JEPA 贡献。不要启动下一轮。
+
+## 4. 变化量核对
+
+若已执行原版 V23-S，不要重复执行，先交付已有结果，标明是否含变化量。本分支把新指标并入原来的 frozen 步骤，共用同一次前向。按 [说明](docs/V23_S_AV.md) 单独报告第 1、4 秒 video_change 和 audio_change 的配对率、pair_skill、pair_skill_macro 及每人方向。copy 应为 50% 和零增益，若真实差分无能量，增益为空。只在有实际配对时核验。第 10 秒只有单个汇总，不做这项检查。本机无需运行云端 CREMA-D 对照。

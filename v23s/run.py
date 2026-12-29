@@ -24,6 +24,9 @@ def report(result):
         "Non-reused pairs, same video, 74 s minimum separation. A tie scores 0.5.",
         "Positive contrasts favor the first method. Delta is a correction vector only.",
         "Each row shows pair count, pair mean, and equal-participant mean. Empty means no eligible pair.",
+        "Change rows remove each trajectory's own mean over four bins.",
+        "Pair skill measures squared change prediction gain over a time-constant output.",
+        "Zero target energy or an inapplicable comparison gives NA.",
         "Do not compare to the original one-way score. No independent capability test.",
         "",
     ]
@@ -34,19 +37,19 @@ def report(result):
                 "",
                 f"Eligible pairs {record['design']['after_boundary_exclusion']}",
                 "",
-                "| second | channel | method | pairs | micro | macro |",
-                "|---|---|---|---|---|---|",
+                "| second | channel | method | pairs | micro | macro | pair skill |",
+                "|---|---|---|---|---|---|---|",
             ]
         )
         for h, channels in record["scores"].items():
             for channel, rows in channels.items():
                 for name, row in rows.items():
                     vals = [
-                        "NA" if row[k] is None else f"{row[k]:.6f}"
-                        for k in ("micro", "macro")
+                        "NA" if row.get(k) is None else f"{row[k]:.6f}"
+                        for k in ("micro", "macro", "pair_skill")
                     ]
                     lines.append(
-                        f"| {h} | {channel} | {name} | {row['n']} | {vals[0]} | {vals[1]} |"
+                        f"| {h} | {channel} | {name} | {row['n']} | {vals[0]} | {vals[1]} | {vals[2]} |"
                     )
         lines.append("")
     return "\n".join(lines)
