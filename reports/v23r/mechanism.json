@@ -1,0 +1,49 @@
+{
+  "kind": "synthetic readout sensitivity only, no evidence of JEPA performance",
+  "informative": [
+    {
+      "seed": 42,
+      "history_gate": 0.11675627529621124,
+      "adaptive_no_delta": 0.1167573481798172,
+      "adaptive": 0.03797214478254318,
+      "mean_beta": 1.1192984580993652
+    },
+    {
+      "seed": 43,
+      "history_gate": 0.11746571958065033,
+      "adaptive_no_delta": 0.11693915724754333,
+      "adaptive": 0.037775471806526184,
+      "mean_beta": 1.1206032037734985
+    },
+    {
+      "seed": 44,
+      "history_gate": 0.11758202314376831,
+      "adaptive_no_delta": 0.1173500046133995,
+      "adaptive": 0.038763366639614105,
+      "mean_beta": 1.1293213367462158
+    }
+  ],
+  "noise": [
+    {
+      "seed": 42,
+      "history_gate": 0.11690404266119003,
+      "adaptive_no_delta": 0.1171124279499054,
+      "adaptive": 0.11711776256561279,
+      "mean_beta": 0.002729605883359909
+    },
+    {
+      "seed": 43,
+      "history_gate": 0.11733970046043396,
+      "adaptive_no_delta": 0.11763317883014679,
+      "adaptive": 0.11763079464435577,
+      "mean_beta": 0.006791437044739723
+    },
+    {
+      "seed": 44,
+      "history_gate": 0.11763995885848999,
+      "adaptive_no_delta": 0.1178135871887207,
+      "adaptive": 0.11783307790756226,
+      "mean_beta": 0.010071858763694763
+    }
+  ]
+}
