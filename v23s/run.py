@@ -27,6 +27,10 @@ def report(result):
         "Change rows remove each trajectory's own mean over four bins.",
         "Pair skill measures squared change prediction gain over a time-constant output.",
         "Zero target energy or an inapplicable comparison gives NA.",
+        "Replay uses the last observed second. Reverse flips the forecast in time.",
+        "Shared uses the training EMA target. shared_av_control omits text in the",
+        "teacher and history controls only. Private rows use the corresponding EMA layer.",
+        "Compare only within a checkpoint, horizon and channel.",
         "Do not compare to the original one-way score. No independent capability test.",
         "",
     ]

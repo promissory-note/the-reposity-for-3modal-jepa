@@ -10,6 +10,7 @@ from v23r.readout import Gate
 from v23r.run import fingerprint
 from v23s.events import Case, Event, crossfit, features, novel_mask, windows
 from v23s.frozen import chunks, design, evaluate
+from v23s.internal import latent_chunks
 from v23s.pairs import assignment, pair_indices
 from v23s.run import study
 from v23t.data import Matched
@@ -117,11 +118,27 @@ def test_no_future_mask_in_prediction(extended):
     out = net(x)
     blank = net(x, drop=2)
     far = extended.far(extended.search[:2], "cpu")
+    from v23.loss import future
+
+    internal = list(latent_chunks(net, x, y, out, blank))
+    _, joint = future(net, out, y)
+    for h, name, views in internal:
+        if name == "shared":
+            z = joint[:, (h - 1) * 4 : h * 4].flatten(1)
+            torch.testing.assert_close(views["truth"], z / (z.size(1) ** 0.5))
     before = list(chunks(x, y, far, out, blank, None))
     for target in (y, far):
         target[2].normal_()
         target[3][:, :, 2].logical_not_()
     after = list(chunks(x, y, far, out, blank, None))
+    y[0].normal_()
+    y[1].normal_()
+    for (_, _, a), (_, _, b) in zip(
+        internal, latent_chunks(net, x, y, out, blank), strict=True
+    ):
+        assert not torch.equal(a["truth"], b["truth"])
+        for k in a.keys() - {"truth"}:
+            assert torch.equal(a[k], b[k])
     for (_, m, a), (_, _, b) in zip(before, after, strict=True):
         for k in a.keys() - {"truth", "eligible"}:
             assert torch.equal(a[k], b[k])
@@ -176,10 +193,30 @@ def test_full_pipeline(extended, tmp_path):
         assert record["scores"]["1"]["video"]["original"]["n"] == 4
         assert record["scores"]["1"]["video_change"]["copy"]["pair_skill"] == 0
         assert record["scores"]["4"]["audio_change"]["copy"]["micro"] == 0.5
+        for ch in (
+            "private_video",
+            "private_audio",
+            "shared",
+            "shared_av_control",
+            "video",
+            "audio",
+        ):
+            for t in ("1", "4"):
+                row = record["scores"][t][ch + "_change"]
+                assert row["copy"]["pair_skill"] == 0 and row["copy"]["micro"] == 0.5
+                assert (
+                    row["original_vs_reverse"]["n"]
+                    == row["original_vs_replay"]["n"]
+                    == 4
+                )
+                assert "pair_rms_ratio" in row["original"]
         assert "text_change" not in record["scores"]["4"]
         assert "video_change" not in record["scores"].get("10", {})
         assert record["scores"]["4"]["audio"]["adaptive_vs_adaptive_no_delta"]["n"] == 4
         assert record["scores"]["4"]["text"]["original"]["n"] == 0
+    from scripts.v23rs_review import check_motion
+
+    check_motion(result, result)
     with zipfile.ZipFile(tmp_path / "symmetric-metrics.zip") as z:
         assert sorted(z.namelist()) == ["REPORT.md", "result.json"] and not z.testzip()
     prior["runs"]["t0"]["gate_sha"] = "corrupt"

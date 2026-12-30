@@ -7,11 +7,13 @@ import torch
 import torch.nn.functional as F
 
 from v20.common import digest
+from v20.world import unit
 from v23r.readout import history, mix
 from v23t.evaluate import forecast, trajectory
 from v228m.train import safety
 
 from .dynamics import change_scores
+from .internal import latent_chunks
 from .pairs import assignment, pair_indices, summarize
 
 
@@ -85,11 +87,11 @@ def chunks(x, y, far, out, blank, gate):
                 z = src[m].expand_as(truth[m])[:, bins].float().flatten(1)
                 return z / math.sqrt(z.size(1))
 
-            yield (
-                h,
-                name,
-                {"truth": window(truth), **{k: window(v) for k, v in av.items()}},
-            )
+            views = {"truth": window(truth), **{k: window(v) for k, v in av.items()}}
+            if h != 10:
+                replay = unit(x[m][:, -4:]).flatten(1)
+                views["replay"] = replay / math.sqrt(replay.size(1))
+            yield h, name, views
         ref = far if h == 10 else y
         span = slice(-1, None) if h == 10 else bins
         valid = ref[3][:, span, 2]
@@ -128,9 +130,11 @@ def compare_vectors(values, pairs, people):
         ("original", "copy"),
         ("original", "mean"),
         ("original", "without_text"),
+        ("original", "replay"),
+        ("original", "reverse"),
         ("adaptive", "adaptive_no_delta"),
     ):
-        if ref in grades:
+        if ref in grades and alt in grades:
             diff = grades[ref] - grades[alt]
             rows[ref + "_vs_" + alt] = {
                 **summarize(diff, groups),
@@ -165,6 +169,9 @@ def evaluate(net, data, dev, gate=None):
         for h, m, views in chunks(x, y, far, out, blank, gate):
             for name, z in views.items():
                 buffers[h, m][name].append(z.cpu())
+        for h, m, views in latent_chunks(net, x, y, out, blank):
+            for name, z in views.items():
+                buffers[h, m][name].append(z.cpu())
         del out, blank
         safety(dev)
     scores = {}
@@ -172,7 +179,7 @@ def evaluate(net, data, dev, gate=None):
         table = {k: torch.cat(v) for k, v in cols.items()}
         scores.setdefault(str(h), {})[m] = compare_vectors(table, compact, people)
         # The 10 s output has only a single bin. Never fabricate time structure.
-        if h in (1, 4) and m in ("video", "audio"):
+        if h in (1, 4) and m != "text":
             scores[str(h)][m + "_change"] = change_scores(
                 table, compact, people, compare_vectors
             )

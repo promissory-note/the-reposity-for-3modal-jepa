@@ -1,0 +1,174 @@
+{
+  "pilot": "2977abefec20654ed48da9e14db4eff49a031db3",
+  "coverage": {
+    "cache": "d77011c3b6f9821a05d23546ca699feb6cfe0875ff2cb1c79da2db0d68eef4f4",
+    "fit_eligible": 40212,
+    "epoch_steps": 39017,
+    "unique_fit": 40149,
+    "fit_plan": "b5cad5a37d348080408bf390ace2aa30941c1389aed0c3684c9ba33f19316c4b",
+    "legacy_search": 458,
+    "matched_search": 341,
+    "search_pairs": 205,
+    "participants": 5,
+    "targets": "2ca2f3c47f9d45d5042dddb8aaecf7f1d19498ae27d5ee2996423fa6e80aeccd"
+  },
+  "runs": {
+    "t0": {
+      "design": {
+        "search_windows": 341,
+        "nonreused_at_14s": 107,
+        "nonreused_at_74s": 77,
+        "after_boundary_exclusion": 69,
+        "pair_layout": "a0c49613d3fdb78842730cea9026641e7ad7ca5d99b82b393ef0c2389eab8c79"
+      },
+      "horizons": {
+        "1": {
+          "fractional_mse_reduction": 0.237567401107592,
+          "fraction_retained_without_delta": 0.9996472477181579,
+          "additional_reduction_over_no_delta": 0.00010990247906172979,
+          "geometry": {
+            "video": {
+              "rms_ratio": 0.13847933376806942,
+              "cos": 0.022230896825711912,
+              "partial_cos": 0.0210441058416978
+            },
+            "audio": {
+              "rms_ratio": 0.18693268318866332,
+              "cos": 0.06687729624444952,
+              "partial_cos": -0.017376723738115576
+            }
+          },
+          "adaptive_vs_no_delta_flips": {
+            "video": [
+              0,
+              0
+            ],
+            "audio": [
+              0,
+              0
+            ]
+          }
+        },
+        "4": {
+          "fractional_mse_reduction": 0.2600864171599737,
+          "fraction_retained_without_delta": 0.9940147896043366,
+          "additional_reduction_over_no_delta": 0.002099439482227461,
+          "geometry": {
+            "video": {
+              "rms_ratio": 0.10725206790726152,
+              "cos": 0.051379849822585644,
+              "partial_cos": 0.053993524594992216
+            },
+            "audio": {
+              "rms_ratio": 0.18132348141155266,
+              "cos": 0.08120268968908027,
+              "partial_cos": -0.00020511865880917208
+            }
+          },
+          "adaptive_vs_no_delta_flips": {
+            "video": [
+              0,
+              0
+            ],
+            "audio": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "t3_only": {
+      "design": {
+        "search_windows": 341,
+        "nonreused_at_14s": 107,
+        "nonreused_at_74s": 77,
+        "after_boundary_exclusion": 69,
+        "pair_layout": "a0c49613d3fdb78842730cea9026641e7ad7ca5d99b82b393ef0c2389eab8c79"
+      },
+      "horizons": {
+        "1": {
+          "fractional_mse_reduction": 0.2389013543138776,
+          "fraction_retained_without_delta": 1.000569799253563,
+          "additional_reduction_over_no_delta": -0.00017888635748586346,
+          "geometry": {
+            "video": {
+              "rms_ratio": 0.1438365022040289,
+              "cos": 0.021814948751072975,
+              "partial_cos": 0.010491398638192328
+            },
+            "audio": {
+              "rms_ratio": 0.18996942703202793,
+              "cos": 0.06674367030865166,
+              "partial_cos": -0.02033982786662977
+            }
+          },
+          "adaptive_vs_no_delta_flips": {
+            "video": [
+              0,
+              0
+            ],
+            "audio": [
+              0,
+              0
+            ]
+          }
+        },
+        "4": {
+          "fractional_mse_reduction": 0.2599136057060044,
+          "fraction_retained_without_delta": 0.9965156199452688,
+          "additional_reduction_over_no_delta": 0.001222196386020391,
+          "geometry": {
+            "video": {
+              "rms_ratio": 0.11146549701616432,
+              "cos": 0.05087069012354509,
+              "partial_cos": 0.04109081127120395
+            },
+            "audio": {
+              "rms_ratio": 0.18439735898820522,
+              "cos": 0.08264589386375729,
+              "partial_cos": -0.0010792911961204194
+            }
+          },
+          "adaptive_vs_no_delta_flips": {
+            "video": [
+              0,
+              0
+            ],
+            "audio": [
+              0,
+              0
+            ]
+          }
+        },
+        "10": {
+          "fractional_mse_reduction": 0.29747882613553545,
+          "fraction_retained_without_delta": 0.9935530239347352,
+          "additional_reduction_over_no_delta": 0.0027225051954019586,
+          "geometry": {
+            "video": {
+              "rms_ratio": 0.11252816289777219,
+              "cos": 0.06899425478872301,
+              "partial_cos": 0.055872652446034385
+            },
+            "audio": {
+              "rms_ratio": 0.22023482383544069,
+              "cos": 0.12970723490726427,
+              "partial_cos": 0.040848171972135104
+            }
+          },
+          "adaptive_vs_no_delta_flips": {
+            "video": [
+              0,
+              0
+            ],
+            "audio": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}
