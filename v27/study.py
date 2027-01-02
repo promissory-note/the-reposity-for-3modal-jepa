@@ -19,7 +19,7 @@ def contract():
 
 
 @torch.no_grad()
-def evaluate(net, data, fit_pairs, test_pairs, dev, load_search):
+def evaluate(net, data, fit_pairs, test_pairs, dev, load_search, *, on_fit=None):
     validate(data, fit_pairs, test_pairs)
     if net is not None:
         require(
@@ -29,6 +29,8 @@ def evaluate(net, data, fit_pairs, test_pairs, dev, load_search):
     elif dev.type != "cpu":
         raise ValueError("raw track runs on CPU")
     xf, yf, pf = collect(net, data, fit_pairs, dev, "fit", extra=events.event_inputs)
+    if on_fit is not None:
+        on_fit(xf, yf, pf)
     base = bands.fit(xf, yf, pf)
     event = events.fit(xf, yf, pf)
     x, y, people = load_search(net, data, test_pairs, dev)

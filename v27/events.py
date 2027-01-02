@@ -56,13 +56,17 @@ def event_inputs(x):
 
 def stack(oof, target):
     """Nonnegative fit-only regression per temporal mode, with unit L1 cap."""
-    n = len(oof)
     bank = torch.stack(oof, dim=0).transpose(1, 2).transpose(0, 1).flatten(2)
     t = target.transpose(0, 1).flatten(1)
     scale = t.square().sum(1).clamp_min(1e-12)
     gram = (bank @ bank.mT) / scale[:, None, None]
-    gram += 0.001 * torch.eye(n, dtype=gram.dtype)
     rhs = (bank @ t.unsqueeze(-1)).squeeze(-1) / scale[:, None]
+    return solve(gram, rhs)
+
+
+def solve(gram, rhs):
+    n = gram.size(1)
+    gram = gram + 0.001 * torch.eye(n, dtype=gram.dtype)
     # Projected gradient descent onto the simplex with a zero-output slack option.
     rate = 1 / torch.linalg.eigvalsh(gram)[:, -1:]
     weights = torch.zeros_like(rhs)
@@ -78,22 +82,59 @@ def stack(oof, target):
     return weights
 
 
-def fit(features, y, people):
+def moments(operators, target):
+    """Compute exact inner products of cross-fitted predictions using only N x N matrices."""
+    weights = torch.stack(operators)
+    flat = weights.flatten(1)
+    gram = []
+    rhs = []
+    for band in target.unbind(1):
+        yy = band @ band.T
+        mapped = weights @ yy
+        gram.append(mapped.flatten(1) @ flat.T)
+        rhs.append(mapped.diagonal(dim1=-2, dim2=-1).sum(-1))
+    return torch.stack(gram), torch.stack(rhs)
+
+
+def combine(oof, target):
+    gram, rhs = moments([oof[k] for k in ARMS], target)
+    power = gram.diagonal(dim1=-2, dim2=-1)
+    gains = (rhs / power.clamp_min(1e-12)).clamp(0, 1)
+    scale = target.square().sum((0, 2)).clamp_min(1e-12)
+    mixes = {}
+    for name, keys in POOLS.items():
+        ids = [ARMS.index(k) for k in keys]
+        mixes[name] = solve(
+            gram[:, ids][:, :, ids] / scale[:, None, None], rhs[:, ids] / scale[:, None]
+        )
+    return dict(zip(ARMS, gains.T, strict=True)), mixes
+
+
+def fit(features, y, people, *, compact=None):
     """Estimate combination weights on cross-fitted predictions, not search."""
     target = b.diff(b.decompose(y.double()))
     group = b.folds(people)
+    if compact is None:
+        compact = target.size(-1) >= len(target)
     params = {}
     oof = {}
     for name in ARMS:
         z = b.diff(features[name].double())
         gram = z @ z.T
         w = b.crossfit(gram, group)
-        oof[name] = (w @ target.flatten(1)).reshape_as(target)
-        gain = b.calibrate(w, target)
-        params[name] = (z, b.inverse_reg(gram), gain)
-    mixes = {
-        name: stack([oof[k] for k in keys], target) for name, keys in POOLS.items()
-    }
+        oof[name] = w if compact else (w @ target.flatten(1)).reshape_as(target)
+        params[name] = (
+            z,
+            b.inverse_reg(gram),
+            None if compact else b.calibrate(w, target),
+        )
+    if compact:
+        gains, mixes = combine(oof, target)
+        params = {k: (z, inv, gains[k]) for k, (z, inv, _) in params.items()}
+    else:
+        mixes = {
+            name: stack([oof[k] for k in keys], target) for name, keys in POOLS.items()
+        }
     return params, target, mixes
 
 

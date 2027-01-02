@@ -43,9 +43,9 @@ class Experiment:
         return self._bank
 
     @torch.no_grad()
-    def study(self, net, data, fit_pairs, test_pairs, dev):
+    def study(self, net, data, fit_pairs, test_pairs, dev, *, on_fit=None):
         row, x, y, people, preds = previous.evaluate(
-            net, data, fit_pairs, test_pairs, dev, self._search
+            net, data, fit_pairs, test_pairs, dev, self._search, on_fit=on_fit
         )
         extra, g = reliability.predict(x, preds)
         scores = row["scores"]

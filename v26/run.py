@@ -91,8 +91,11 @@ def package(out, cfg, rows):
 
 
 def main(*, extension=None):
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("track", choices=("cpu", "jepa"))
+    edition = extension.EDITION if extension else "v26"
+    p = argparse.ArgumentParser(
+        description=f"{edition.upper()} matched CPU or frozen JEPA diagnostics"
+    )
+    p.add_argument("track", choices=getattr(extension, "TRACKS", ("cpu", "jepa")))
     for k in ("cache", "anchor", "audit23", "audit", "out", "d0", "inventory"):
         p.add_argument("--" + k, type=Path, required=k not in ("inventory", "d0"))
     a = p.parse_args()
@@ -131,6 +134,8 @@ def main(*, extension=None):
     }
     if extension is not None:
         cfg.update(edition=extension.EDITION, extension_source=extension.contract())
+        if hasattr(extension, "FIT_LIMIT"):
+            cfg.update(candidate_pairs=FIT, fit_pairs=extension.FIT_LIMIT)
     run_study = study if extension is None else extension.study
     net = None
     if a.d0:
