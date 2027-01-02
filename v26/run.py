@@ -34,7 +34,7 @@ def contract():
 
 def report(cfg, rows, status):
     lines = [
-        "# V26 · " + cfg["track"],
+        "# " + cfg.get("edition", "v26").upper() + " · " + cfg["track"],
         "",
         status,
         "",
@@ -71,7 +71,7 @@ def package(out, cfg, rows):
         "result.json": json.dumps(payload, allow_nan=False, indent=2).encode(),
         "REPORT.md": report(cfg, rows, status).encode(),
     }
-    path = out / ("v26-" + cfg["track"] + "-metrics.zip")
+    path = out / (cfg.get("edition", "v26") + "-" + cfg["track"] + "-metrics.zip")
     require(not path.is_symlink(), "linked archive")
 
     def write(tmp):
@@ -90,7 +90,7 @@ def package(out, cfg, rows):
     print(status, path)
 
 
-def main():
+def main(*, extension=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("track", choices=("cpu", "jepa"))
     for k in ("cache", "anchor", "audit23", "audit", "out", "d0", "inventory"):
@@ -129,6 +129,9 @@ def main():
         "torch": str(torch.__version__),
         "threads": torch.get_num_threads(),
     }
+    if extension is not None:
+        cfg.update(edition=extension.EDITION, extension_source=extension.contract())
+    run_study = study if extension is None else extension.study
     net = None
     if a.d0:
         require(
@@ -151,7 +154,11 @@ def main():
     rows = {}
     for name, pairs in plans.items():
         rows[name] = stage(
-            out, cfg, name, lambda pairs=pairs: study(net, data, pairs, test, dev), dev
+            out,
+            cfg,
+            name,
+            lambda pairs=pairs: run_study(net, data, pairs, test, dev),
+            dev,
         )
     package(out, cfg, rows)
 

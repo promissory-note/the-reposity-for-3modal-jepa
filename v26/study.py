@@ -26,11 +26,15 @@ def validate(data, fit, test):
     require(people[0].isdisjoint(people[1]), "participant leakage")
 
 
-def collect(net, data, pairs, dev, split):
+def collect(net, data, pairs, dev, split, *, extra=None):
     bank, labels, people = [], [], []
     for step, pair in enumerate(pairs):
         x, y, who = batch(data, pair, dev, split)
         bank.append(bands.inputs(x, net(x) if net is not None else None))
+        if extra is not None:
+            add = extra(x)
+            require(bank[-1].keys().isdisjoint(add), "duplicate feature names")
+            bank[-1].update({k: v.detach().cpu() for k, v in add.items()})
         labels.append(unit(y[0][:, 12:16]).cpu())
         people.append(who)
         if step % 32 == 0:
