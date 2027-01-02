@@ -19,7 +19,7 @@ def contract():
 
 
 @torch.no_grad()
-def study(net, data, fit_pairs, test_pairs, dev):
+def evaluate(net, data, fit_pairs, test_pairs, dev, load_search):
     validate(data, fit_pairs, test_pairs)
     if net is not None:
         require(
@@ -31,9 +31,7 @@ def study(net, data, fit_pairs, test_pairs, dev):
     xf, yf, pf = collect(net, data, fit_pairs, dev, "fit", extra=events.event_inputs)
     base = bands.fit(xf, yf, pf)
     event = events.fit(xf, yf, pf)
-    x, y, people = collect(
-        net, data, test_pairs, dev, "search", extra=events.event_inputs
-    )
+    x, y, people = load_search(net, data, test_pairs, dev)
     preds = bands.predict(base, x)
     preds.update(events.predict(event, x, preds["flat"]))
     scores = score(preds, y, people)
@@ -53,7 +51,7 @@ def study(net, data, fit_pairs, test_pairs, dev):
             and stats["skill_macro"] is not None
             and stats["skill_macro"] > v
         )
-    return {
+    row = {
         "main": main,
         "checks": rules,
         "scores": scores,
@@ -71,3 +69,12 @@ def study(net, data, fit_pairs, test_pairs, dev):
         "search_participants": len(set(people)),
         "backbone_batches": 0 if net is None else len(fit_pairs) + len(test_pairs),
     }
+
+    return row, x, y, people, preds
+
+
+def study(net, data, fit_pairs, test_pairs, dev):
+    def load_search(net, data, pairs, dev):
+        return collect(net, data, pairs, dev, "search", extra=events.event_inputs)
+
+    return evaluate(net, data, fit_pairs, test_pairs, dev, load_search)[0]
